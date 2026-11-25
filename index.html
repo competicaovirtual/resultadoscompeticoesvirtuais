@@ -52,6 +52,8 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         .animate-fadeIn { animation: fadeIn .25s ease-out; }
         body.tv-mode header, body.tv-mode footer, body.tv-mode .tv-hidden { display: none !important; }
+        body.weighin-only header nav, body.weighin-only #mobile-menu, body.weighin-only .nav-toggle { display: none !important; }
+        body.weighin-only .logo-home { pointer-events: none; }
         body.tv-mode main { max-width: 100% !important; padding: 1.5rem !important; }
         .tv-only { display: none; }
         body.tv-mode .tv-only { display: flex !important; }
@@ -76,7 +78,7 @@
     <header class="sticky top-0 z-40 glass-strong tv-hidden">
         <div class="rainbow-bar"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 md:h-28 flex items-center justify-between">
-            <button onclick="switchTab('home')" class="flex items-center h-full py-2" aria-label="ISF Gymnasiade Rio 2026 – Home">
+            <button onclick="switchTab('home')" class="logo-home flex items-center h-full py-2" aria-label="ISF Gymnasiade Rio 2026 – Home">
                 <img src="gymnasiadelogo2026.png" alt="ISF Gymnasiade Rio 2026" class="h-20 md:h-24 w-auto object-contain">
             </button>
             <nav class="hidden md:flex items-center gap-1">
@@ -86,7 +88,7 @@
                 <button onclick="switchTab('weighin')" data-nav="weighin" class="tab-btn btn !py-2 text-sm"><i class="fa-solid fa-weight-scale"></i>Cycling Weigh-in</button>
                 <button onclick="switchTab('admin')" data-nav="admin" class="tab-btn btn !py-2 text-sm"><i class="fa-solid fa-shield-halved"></i>Admin</button>
             </nav>
-            <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="md:hidden p-2" aria-label="Menu"><i class="fa-solid fa-bars text-xl"></i></button>
+            <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="nav-toggle md:hidden p-2" aria-label="Menu"><i class="fa-solid fa-bars text-xl"></i></button>
         </div>
         <div id="mobile-menu" class="hidden md:hidden px-4 pb-4 space-y-2">
             <button onclick="switchTab('home')" data-nav="home" class="tab-btn btn w-full !justify-start">Home</button>
@@ -789,7 +791,10 @@
     // ============================================================
     //  NAVIGATION
     // ============================================================
+    // Exclusive weigh-in link: .../#weighin (or ?weighin) opens only the Cycling Weigh-in page, without the site menu.
+    const WEIGHIN_ONLY = /^#\/?weighin$/i.test(location.hash) || new URLSearchParams(location.search).has('weighin');
     function switchTab(tab) {
+        if (WEIGHIN_ONLY) tab = 'weighin';
         currentTab = tab;
         ['home', 'schedule', 'results', 'weighin', 'admin'].forEach(t => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
         document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === tab));
@@ -2229,10 +2234,12 @@
         $('m-country').innerHTML = countryOptions(true);
         bindTimeInput($('m-time'));
         $('a-tbody').addEventListener('focusout', () => setTimeout(() => { if (adminTableDeferred && !$('a-tbody').contains(document.activeElement)) renderAdminTable(); }, 120));
+        if (WEIGHIN_ONLY) { document.body.classList.add('weighin-only'); document.title = 'Cycling Weigh-in – ISF Gymnasiade Rio 2026'; }
         switchTab('home');
         setResultsSport('CYCLING');
         renderCountdown(); setInterval(renderCountdown, 60000);
         await loadSettings();
+        if (WEIGHIN_ONLY) renderWeighinPage();
         await loadEntries();
         await loadSchedule();
         setInterval(() => { if (currentTab === 'schedule') renderSchedule(); }, 60000);
