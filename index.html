@@ -2235,13 +2235,16 @@
         bindTimeInput($('m-time'));
         $('a-tbody').addEventListener('focusout', () => setTimeout(() => { if (adminTableDeferred && !$('a-tbody').contains(document.activeElement)) renderAdminTable(); }, 120));
         if (WEIGHIN_ONLY) { document.body.classList.add('weighin-only'); document.title = 'Cycling Weigh-in – ISF Gymnasiade Rio 2026'; }
-        switchTab('home');
+        // Direct links: #schedule and #results open that page (e.g. .../#schedule for the test-event schedule).
+        const START_TAB = (location.hash.match(/^#\/?(schedule|results)$/i) || [])[1];
+        switchTab(START_TAB ? START_TAB.toLowerCase() : 'home');
         setResultsSport('CYCLING');
         renderCountdown(); setInterval(renderCountdown, 60000);
         await loadSettings();
         if (WEIGHIN_ONLY) renderWeighinPage();
         await loadEntries();
         await loadSchedule();
+        if (currentTab === 'schedule') renderSchedule();
         setInterval(() => { if (currentTab === 'schedule') renderSchedule(); }, 60000);
         await refreshAdmin();
         sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') setTimeout(() => { isAdmin = false; $('admin-panel').classList.add('hidden'); $('admin-login').classList.remove('hidden'); }, 0); });
