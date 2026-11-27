@@ -742,10 +742,13 @@
     async function loadSchedule() {
         const { data, error } = await sb.from('config').select('valor').eq('chave', 'gym_schedule').maybeSingle();
         if (error) { console.warn(error.message); return; }
-        const ev = Array.isArray(data?.valor?.events) ? data.valor.events : [];
-        // Until the test event ends, show the same schedule moved 7 days earlier (5–6 Dec -> 28–29 Nov).
-        const shift = isTestEventPeriod() ? TEST_EVENT_SHIFT_MS : 0;
-        schedule = ev.filter(e => e.start).map(e => ({ ...e, test: shift !== 0, _start: new Date(new Date(e.start).getTime() - shift), _end: new Date(new Date(e.end || e.start).getTime() - shift) }))
+        // Until the test event ends: use valor.test_events (own dates) if present,
+        // otherwise the competition schedule moved 7 days earlier (5–6 Dec -> 28–29 Nov).
+        const testEv = Array.isArray(data?.valor?.test_events) ? data.valor.test_events : null;
+        const useTest = isTestEventPeriod() && testEv && testEv.length;
+        const ev = useTest ? testEv : (Array.isArray(data?.valor?.events) ? data.valor.events : []);
+        const shift = (isTestEventPeriod() && !useTest) ? TEST_EVENT_SHIFT_MS : 0;
+        schedule = ev.filter(e => e.start).map(e => ({ ...e, test: isTestEventPeriod(), _start: new Date(new Date(e.start).getTime() - shift), _end: new Date(new Date(e.end || e.start).getTime() - shift) }))
             .sort((a, b) => a._start - b._start || (a.gender === 'GIRLS' ? -1 : 1));
         renderSchedule();
     }
@@ -871,7 +874,7 @@
         list.forEach(e => (days[rioDayKey(e._start)] ||= []).push(e));
         const testBanner = list[0].test ? `<div class="glass rounded-3xl p-6 border-2 border-[var(--pink)]">
                 <p class="text-2xl font-black"><i class="fa-solid fa-flask mr-2 text-[var(--pink)]"></i>TEST EVENT · 28–29 November 2026</p>
-                <p class="text-sm text-white/75 mt-1">Same heats and times as the official competition (Virtual Rowing 5 Dec · Virtual Cycling 6 Dec). The official schedule returns here after the test event.</p>
+                <p class="text-sm text-white/75 mt-1">Schedule of the test event (Virtual Rowing 28 Nov · Virtual Cycling 29 Nov). On 5 Dec the Iran, Saudi Arabia and Uganda rowing heats start 1h20 earlier; the official schedule returns here after the test event.</p>
             </div>` : '';
         box.innerHTML = testBanner + Object.keys(days).sort().map(k => {
             const evs = days[k];
