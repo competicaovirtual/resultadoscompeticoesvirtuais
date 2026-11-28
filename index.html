@@ -58,6 +58,11 @@
         .tv-only { display: none; }
         body.tv-mode .tv-only { display: flex !important; }
         body.tv-mode #leaderboard-container td { font-size: 1.05rem; }
+        /* OBS overlay (#obs / #obs-latest): transparent page, opaque panels, no exit button */
+        html.obs, html.obs body { background: transparent !important; }
+        body.obs-mode > button.tv-only { display: none !important; }
+        body.obs-mode .glass { background: rgba(22, 6, 52, .9) !important; }
+        body.obs-mode .glass-strong { background: rgba(22, 6, 52, .94) !important; }
         select.field option { background: var(--p900); }
         /* Sport pictograms (equipment photos on a light tile so the black parts stay visible on purple) */
         .picto { display: inline-block; flex-shrink: 0; background-color: #fff; background-repeat: no-repeat; background-position: center; background-size: contain; background-origin: content-box; border-radius: .5rem; padding: .12rem .22rem; box-shadow: 0 1px 2px rgba(0,0,0,.25); vertical-align: middle; }
@@ -557,7 +562,7 @@
     function isTestEventPeriod() { return new Date() <= TEST_EVENT_END; }
     const VIDEO_BUCKET = 'gym-weighins';
     const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
-    const COLS = 'id,sport,first_name,last_name,username,country,gender,category,heat,time_ms,status';
+    const COLS = 'id,sport,first_name,last_name,username,country,gender,category,heat,time_ms,status,updated_at';
     const FIELDS = ['sport', 'first_name', 'last_name', 'username', 'country', 'gender', 'category', 'heat', 'time_ms', 'status'];
     const SPORT_LABEL = { CYCLING: 'Virtual Cycling', ROWING: 'Virtual Rowing' };
     const GENDER_LABEL = { BOYS: 'Boys', GIRLS: 'Girls' };
@@ -1054,7 +1059,32 @@
         if (tvSteps.length) showTVStep(tvSteps[0]);
         else renderLeaderboard();
     }
+    // OBS overlay: #obs = TV-mode rotation on a transparent page; #obs-latest = only the most recent heat with results.
+    const OBS_MODE = (location.hash.match(/^#\/?(obs|obs-latest)$/i) || [])[1];
+    function latestTVStep() {
+        const withRes = buildTVSteps().filter(tvStepHasResults);
+        if (!withRes.length) return null;
+        // most recently updated result wins (updated_at is touched by a DB trigger when time/status change)
+        const t = s => Math.max(0, ...leaderboardGroups(s.sport, s.gender, s.cat, s.heat).flatMap(g => g.list)
+            .filter(e => (e.status === 'OK' && e.time_ms) || (e.status && e.status !== 'OK')).map(e => Date.parse(e.updated_at) || 0));
+        return withRes.reduce((a, b) => (t(b) >= t(a) ? b : a));
+    }
+    function obsLatestTick() {
+        const s = latestTVStep();
+        if (s) showTVStep(s); else $('leaderboard-container').innerHTML = '';
+    }
+    function startOBSMode() {
+        document.documentElement.classList.add('obs');
+        document.body.classList.add('obs-mode');
+        if (up(OBS_MODE) === 'OBS-LATEST') {
+            if (currentTab !== 'results') switchTab('results');
+            document.body.classList.add('tv-mode');
+            obsLatestTick();
+            tvTimer = setInterval(obsLatestTick, 3000);
+        } else startTVMode();
+    }
     function stopTVMode() {
+        if (OBS_MODE) return;
         clearInterval(tvTimer); tvTimer = null;
         document.body.classList.remove('tv-mode');
         $('f-gender').value = 'ALL'; $('f-category').value = 'ALL'; $('f-heat').value = 'ALL';
@@ -2248,6 +2278,7 @@
         await loadEntries();
         await loadSchedule();
         if (currentTab === 'schedule') renderSchedule();
+        if (OBS_MODE) startOBSMode();
         setInterval(() => { if (currentTab === 'schedule') renderSchedule(); }, 60000);
         await refreshAdmin();
         sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') setTimeout(() => { isAdmin = false; $('admin-panel').classList.add('hidden'); $('admin-login').classList.remove('hidden'); }, 0); });
