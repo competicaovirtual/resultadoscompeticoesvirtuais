@@ -444,7 +444,10 @@
                 <!-- Weigh-ins -->
                 <div data-admin-pane="weighins" class="hidden glass rounded-3xl p-6 space-y-4">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <h4 class="text-lg font-black"><i class="fa-solid fa-weight-scale text-[var(--pink)] mr-2"></i>Cycling weigh-ins</h4>
+                        <div>
+                            <h4 class="text-lg font-black"><i class="fa-solid fa-weight-scale text-[var(--pink)] mr-2"></i>Cycling weigh-ins</h4>
+                            <p class="text-xs text-white/55"><i class="fa-solid fa-clock mr-1"></i>All weigh-in videos (Drive and storage) are deleted automatically on 8 Dec 2026, 12:00 Rio time – 48 h after the cycling races.</p>
+                        </div>
                         <div class="flex gap-2">
                             <select id="wi-filter" class="field !py-2 text-sm" onchange="renderWeighins()">
                                 <option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option><option value="ALL">All</option>
@@ -2005,6 +2008,27 @@
                list.find(e => compact(e.last_name) === l && compact(e.first_name) === f) ||
                list.filter(e => compact(e.last_name) === l && (!w.country || e.country === w.country)).length === 1 && list.find(e => compact(e.last_name) === l && (!w.country || e.country === w.country)) || null;
     }
+    // Estimated sustainable power (admin only, after approval): lean body mass (Boer formula, uses weight,
+    // height and gender) x 3.5-4.5 W per kg of lean mass (typical range for trained U18 cyclists).
+    function weighinPower(w) {
+        const W = Number(w.weight_kg), H = Number(w.height_cm);
+        if (!(W > 0 && H > 0)) return null;
+        const e = w.entry_id ? entries.find(x => x.id === w.entry_id) : suggestEntryFor(w);
+        const g = e?.gender || null;
+        const calc = gen => { const lbm = gen === 'GIRLS' ? 0.252 * W + 0.473 * H - 48.3 : 0.407 * W + 0.267 * H - 19.2;
+            return { lbm, low: Math.round(lbm * 3.5), mid: Math.round(lbm * 4.0), high: Math.round(lbm * 4.5) }; };
+        return { gender: g, boys: calc('BOYS'), girls: calc('GIRLS') };
+    }
+    function powerBlock(w) {
+        const p = weighinPower(w); if (!p) return '';
+        const row = (lab, c) => `<div class="flex justify-between items-baseline gap-2"><span class="text-xs text-white/60">${lab} · lean mass ${c.lbm.toFixed(1)} kg</span><span class="font-black text-[var(--yellow)]">${c.mid} W <span class="text-xs font-bold text-white/60">(${c.low}–${c.high} W · ${(c.mid / w.weight_kg).toFixed(2)} W/kg)</span></span></div>`;
+        const body = p.gender ? row(p.gender === 'GIRLS' ? 'Girls' : 'Boys', p.gender === 'GIRLS' ? p.girls : p.boys)
+            : row('If Boys', p.boys) + row('If Girls', p.girls) + `<p class="text-[10px] text-white/45">Link the athlete to use the right gender.</p>`;
+        return `<div class="rounded-xl bg-[var(--yellow)]/10 border border-[var(--yellow)]/30 p-3 space-y-1">
+                    <p class="text-[10px] font-bold tracking-wider text-[var(--yellow)]"><i class="fa-solid fa-bolt mr-1"></i>ESTIMATED POWER (ADMIN ONLY)</p>${body}
+                    <p class="text-[10px] text-white/45">Lean body mass (Boer: weight, height, gender) × 3.5–4.5 W/kg. Reference only.</p>
+                </div>`;
+    }
     function renderWeighins() {
         const filter = $('wi-filter').value;
         const list = weighins.filter(w => filter === 'ALL' || w.status === filter);
@@ -2027,6 +2051,7 @@
                     <div class="rounded-xl bg-black/20 py-2"><span class="block text-[10px] text-white/50 font-bold">WEIGHT</span><span class="font-black">${esc(w.weight_kg)} kg</span></div>
                     <div class="rounded-xl bg-black/20 py-2"><span class="block text-[10px] text-white/50 font-bold">BMI</span><span class="font-black">${bmi}</span></div>
                 </div>
+                ${w.status === 'APPROVED' ? powerBlock(w) : ''}
                 <p class="text-xs text-white/50">Submitted ${new Date(w.submitted_at).toLocaleString('en-GB')}${w.reviewed_at ? ` · reviewed ${new Date(w.reviewed_at).toLocaleString('en-GB')}` : ''}</p>
                 ${w.review_note ? `<p class="text-xs"><strong>Note:</strong> ${esc(w.review_note)}</p>` : ''}
                 <div>
@@ -2035,10 +2060,10 @@
                     ${sug ? `<button data-wi-suggest="${w.id}" data-entry="${sug.id}" class="mt-1 text-xs text-[var(--yellow)] hover:underline">Suggested: ${esc(sortName(sug))} — link</button>` : ''}
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button data-wi-video="${w.id}" class="btn btn-ghost !py-1.5 text-xs"><i class="${w.drive_url ? 'fa-brands fa-google-drive' : 'fa-solid fa-play'}"></i>${w.drive_url ? 'Watch in Drive' : 'Watch video'}</button>
-                    <span class="chip ${w.drive_url ? 'bg-[var(--green)]/25 text-white' : w.drive_error ? 'bg-[var(--orange)]/30 text-white' : 'bg-white/10 text-white/70'}" title="${esc(w.drive_error || '')}">${w.drive_url ? '<i class="fa-brands fa-google-drive"></i>In Drive' : w.drive_error ? '<i class="fa-solid fa-triangle-exclamation"></i>Drive copy failed – retrying' : '<i class="fa-solid fa-hourglass-half"></i>Copying to Drive…'}</span>
+                    ${w.video_purged_at ? `<span class="chip bg-white/10 text-white/70"><i class="fa-solid fa-trash"></i>Video deleted ${new Date(w.video_purged_at).toLocaleDateString('en-GB')}</span>` : `<button data-wi-video="${w.id}" class="btn btn-ghost !py-1.5 text-xs"><i class="${w.drive_url ? 'fa-brands fa-google-drive' : 'fa-solid fa-play'}"></i>${w.drive_url ? 'Watch in Drive' : 'Watch video'}</button>
+                    <span class="chip ${w.drive_url ? 'bg-[var(--green)]/25 text-white' : w.drive_error ? 'bg-[var(--orange)]/30 text-white' : 'bg-white/10 text-white/70'}" title="${esc(w.drive_error || '')}">${w.drive_url ? '<i class="fa-brands fa-google-drive"></i>In Drive' : w.drive_error ? '<i class="fa-solid fa-triangle-exclamation"></i>Drive copy failed – retrying' : '<i class="fa-solid fa-hourglass-half"></i>Copying to Drive…'}</span>`}
                     ${w.status !== 'APPROVED' ? `<button data-wi-approve="${w.id}" class="btn btn-green !py-1.5 text-xs"><i class="fa-solid fa-check"></i>Approve</button>` : ''}
-                    ${w.status !== 'REJECTED' ? `<button data-wi-reject="${w.id}" class="btn btn-red !py-1.5 text-xs"><i class="fa-solid fa-xmark"></i>Reject</button>` : ''}
+                    ${w.status === 'PENDING' ? `<button data-wi-reject="${w.id}" class="btn btn-red !py-1.5 text-xs"><i class="fa-solid fa-xmark"></i>Reject</button>` : ''}
                 </div>
             </div>`;
         }).join('') : `<p class="text-white/50 text-sm md:col-span-2 text-center py-8">No ${filter === 'ALL' ? '' : filter.toLowerCase() + ' '}weigh-ins.</p>`;
