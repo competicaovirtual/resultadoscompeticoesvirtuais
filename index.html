@@ -885,8 +885,9 @@
     function allCountryTimes(e) {
         let codes = [...new Set(schedule.map(x => x.country).filter(c => c && COUNTRY_TZ[c]))];
         if (!codes.length) codes = Object.keys(COUNTRY_TZ);
-        return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1.5 text-xs">${codes.map(c =>
-            `<span class="inline-flex items-center gap-2 whitespace-nowrap" title="${esc(countryName(c))}${c === 'CA' ? ' (Quebec)' : ''}">${countryDisplay(c)}<span class="font-mono text-white/85">${tzTime(e._start, COUNTRY_TZ[c])}–${tzTime(e._end, COUNTRY_TZ[c])}</span></span>`).join('')}</div>`;
+        // One line per country: flag | ISO3 (fixed width) | local time. Two columns only on wide screens.
+        return `<div class="grid grid-cols-1 xl:grid-cols-2 gap-x-6 gap-y-1 text-xs min-w-[150px]">${codes.map(c =>
+            `<span class="grid grid-cols-[24px_34px_auto] items-center gap-2 whitespace-nowrap" title="${esc(countryName(c))}${c === 'CA' ? ' (Quebec)' : ''}"><img src="https://flagcdn.com/w40/${c.toLowerCase()}.png" alt="" class="w-6 h-4 object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold">${esc(COUNTRY_BY_ISO2[c]?.iso3 || c)}</span><span class="font-mono text-white/85">${tzTime(e._start, COUNTRY_TZ[c])}–${tzTime(e._end, COUNTRY_TZ[c])}</span></span>`).join('')}</div>`;
     }
     // Lane (position in the EXR lobby) of each athlete in a rowing country heat.
     function laneRow(e, showYours) {
