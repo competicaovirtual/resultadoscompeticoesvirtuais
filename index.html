@@ -808,10 +808,14 @@
     //  NAVIGATION
     // ============================================================
     // Exclusive weigh-in link: .../#weighin (or ?weighin) opens only the Cycling Weigh-in page, without the site menu.
-    const WEIGHIN_ONLY = /^#\/?weighin$/i.test(location.hash) || new URLSearchParams(location.search).has('weighin');
+    // Clean paths (virtualsportsresults.com/schedule, /results, /cyclingweigh-in, /admin) are served by _redirects.
+    const PATH_ROUTE = ({ 'schedule': 'schedule', 'results': 'results', 'admin': 'admin', 'cyclingweigh-in': 'weighin', 'weighin': 'weighin', 'obs': 'obs', 'obs-latest': 'obs-latest' })[location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase()] || null;
+    const TAB_PATHS = { home: '/', schedule: '/schedule', results: '/results', admin: '/admin' };
+    const WEIGHIN_ONLY = /^#\/?weighin$/i.test(location.hash) || new URLSearchParams(location.search).has('weighin') || PATH_ROUTE === 'weighin';
     function switchTab(tab) {
         if (WEIGHIN_ONLY) tab = 'weighin';
         currentTab = tab;
+        if (!WEIGHIN_ONLY && !OBS_MODE && TAB_PATHS[tab] && location.pathname !== TAB_PATHS[tab]) { try { history.replaceState(null, '', TAB_PATHS[tab]); } catch (e) {} }
         ['home', 'schedule', 'results', 'weighin', 'admin'].forEach(t => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
         document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === tab));
         $('mobile-menu').classList.add('hidden');
@@ -1068,7 +1072,7 @@
         else renderLeaderboard();
     }
     // OBS overlay: #obs = TV-mode rotation on a transparent page; #obs-latest = only the most recent heat with results.
-    const OBS_MODE = (location.hash.match(/^#\/?(obs|obs-latest)$/i) || [])[1];
+    const OBS_MODE = (location.hash.match(/^#\/?(obs|obs-latest)$/i) || [])[1] || (PATH_ROUTE === 'obs' || PATH_ROUTE === 'obs-latest' ? PATH_ROUTE : undefined);
     function latestTVStep() {
         const withRes = buildTVSteps().filter(tvStepHasResults);
         if (!withRes.length) return null;
@@ -2299,7 +2303,7 @@
         $('a-tbody').addEventListener('focusout', () => setTimeout(() => { if (adminTableDeferred && !$('a-tbody').contains(document.activeElement)) renderAdminTable(); }, 120));
         if (WEIGHIN_ONLY) { document.body.classList.add('weighin-only'); document.title = 'Cycling Weigh-in – ISF Gymnasiade Rio 2026'; }
         // Direct links: #schedule and #results open that page (e.g. .../#schedule for the test-event schedule).
-        const START_TAB = (location.hash.match(/^#\/?(schedule|results)$/i) || [])[1];
+        const START_TAB = (location.hash.match(/^#\/?(schedule|results|admin)$/i) || [])[1] || (['schedule', 'results', 'admin'].includes(PATH_ROUTE) ? PATH_ROUTE : null);
         switchTab(START_TAB ? START_TAB.toLowerCase() : 'home');
         setResultsSport('CYCLING');
         renderCountdown(); setInterval(renderCountdown, 60000);
