@@ -823,7 +823,7 @@
     // Exclusive weigh-in link: .../#weighin (or ?weighin) opens only the Cycling Weigh-in page, without the site menu.
     // Clean paths (virtualsportsresults.com/schedule, /results, /cyclingweigh-in, /admin) are served by _redirects.
     const PATH_ROUTE = ({ 'schedule': 'schedule', 'results': 'results', 'admin': 'admin', 'cyclingweigh-in': 'weighin', 'weighin': 'weighin', 'obs': 'obs', 'obs-latest': 'obs-latest' })[location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase()] || null;
-    const TAB_PATHS = { home: '/', schedule: '/schedule', results: '/results', admin: '/admin' };
+    const TAB_PATHS = { home: '/', schedule: '/schedule', results: '/results', weighin: '/cyclingweigh-in', admin: '/admin' };
     const WEIGHIN_ONLY = /^#\/?weighin$/i.test(location.hash) || new URLSearchParams(location.search).has('weighin') || PATH_ROUTE === 'weighin';
     function switchTab(tab) {
         if (WEIGHIN_ONLY) tab = 'weighin';
