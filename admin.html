@@ -882,14 +882,19 @@
     // Time zone of each competing country (Canada = Quebec), used for races where all countries compete together
     const COUNTRY_TZ = { IR: 'Asia/Tehran', SA: 'Asia/Riyadh', UG: 'Africa/Kampala', HU: 'Europe/Budapest', DZ: 'Africa/Algiers', CA: 'America/Toronto', HT: 'America/Port-au-Prince', BR: 'America/Sao_Paulo' };
     function tzTime(d, tz) { return d.toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }); }
-    function allCountryTimes(e) {
+    function allCountryTimes(e, compact) {
         let codes = [...new Set(schedule.map(x => x.country).filter(c => c && COUNTRY_TZ[c]))];
         if (!codes.length) codes = Object.keys(COUNTRY_TZ);
         // One line per country: flag | ISO3 (fixed width) | local time; two fixed-width columns (no overlap).
-        return `<div class="grid grid-cols-2 gap-x-5 gap-y-1 text-xs min-w-[330px]">${codes.map(c =>
-            `<span class="grid grid-cols-[24px_34px_auto] items-center gap-2 whitespace-nowrap" title="${esc(countryName(c))}${c === 'CA' ? ' (Quebec)' : ''}"><img src="https://flagcdn.com/w40/${c.toLowerCase()}.png" alt="" class="w-6 h-4 object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold">${esc(COUNTRY_BY_ISO2[c]?.iso3 || c)}</span><span class="font-mono text-white/85">${tzTime(e._start, COUNTRY_TZ[c])}–${tzTime(e._end, COUNTRY_TZ[c])}</span></span>`).join('')}</div>`;
+        return `<div class="grid grid-cols-2 ${compact ? 'gap-x-3 gap-y-1.5 text-[11px]' : 'gap-x-5 gap-y-1 text-xs min-w-[330px]'}">${codes.map(c =>
+            `<span class="grid ${compact ? 'grid-cols-[20px_30px_auto] gap-1.5' : 'grid-cols-[24px_34px_auto] gap-2'} items-center whitespace-nowrap" title="${esc(countryName(c))}${c === 'CA' ? ' (Quebec)' : ''}"><img src="https://flagcdn.com/w40/${c.toLowerCase()}.png" alt="" class="w-6 h-4 object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold">${esc(COUNTRY_BY_ISO2[c]?.iso3 || c)}</span><span class="font-mono text-white/85">${tzTime(e._start, COUNTRY_TZ[c])}–${tzTime(e._end, COUNTRY_TZ[c])}</span></span>`).join('')}</div>`;
     }
     // Lane (position in the EXR lobby) of each athlete in a rowing country heat.
+    function laneChips(e) {
+        if (e.sport !== 'ROWING' || /FINAL/i.test(e.heat)) return '';
+        const ls = entries.filter(x => x.sport === 'ROWING' && x.heat === e.heat && x.gender === e.gender && x.lane).sort((a, b) => a.lane - b.lane);
+        return ls.map(x => `<span class="inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-2.5 py-1 text-xs"><span class="font-black text-[var(--yellow)]">Lane ${x.lane}</span><span class="font-semibold text-white/80">${esc(titleCase(x.first_name))}</span> <span class="font-black">${esc(up(x.last_name))}</span></span>`).join('');
+    }
     function laneRow(e, showYours) {
         if (e.sport !== 'ROWING' || /FINAL/i.test(e.heat)) return '';
         const ls = entries.filter(x => x.sport === 'ROWING' && x.heat === e.heat && x.gender === e.gender && x.lane).sort((a, b) => a.lane - b.lane);
@@ -919,6 +924,7 @@
         box.innerHTML = testBanner + Object.keys(days).sort().map(k => {
             const evs = days[k];
             const sports = [...new Set(evs.map(e => SPORT_LABEL[e.sport] || e.sport))].join(' · ');
+            const cards = [];
             const rows = evs.map(e => {
                 const live = now >= e._start && now < e._end, done = now >= e._end;
                 const statusChip = live ? '<span class="chip bg-[var(--pink)] text-white"><i class="fa-solid fa-circle text-[8px] animate-pulse"></i>LIVE</span>'
@@ -928,6 +934,19 @@
                 const isFinal = /FINAL/i.test(e.heat);
                 const who = e.country ? countryDisplay(e.country) : `<span class="text-white/70 font-bold">${isFinal ? `Top ${e.finalists || 5} times` : 'All countries'}</span>`;
                 const countryTime = e.local ? esc(e.local.replace('-', '–')) : e.country ? '<span class="text-white/40">—</span>' : allCountryTimes(e);
+                const lanes = laneChips(e);
+                cards.push(`<div class="p-4 ${live ? 'bg-[var(--pink)]/15' : done ? 'opacity-60' : ''}">
+                    <div class="flex items-start justify-between gap-3">
+                        <div><div class="font-mono font-black text-[var(--yellow)] text-xl leading-none">${rioTime(e._start)}<span class="text-white/50 text-sm">–${rioTime(e._end)}</span></div>
+                        <div class="text-[10px] uppercase tracking-wider text-white/45 mt-1">Rio de Janeiro time${showYours ? ` · <span class="normal-case">you: ${viewerTime(e._start)}–${viewerTime(e._end)}</span>` : ''}</div></div>
+                        ${statusChip}</div>
+                    <div class="mt-3"><span class="font-black inline-flex items-center">${icon}${esc(e.heat)}</span>
+                        <span class="block text-xs text-white/60">${esc(SPORT_LABEL[e.sport] || e.sport)} · ${esc(GENDER_LABEL[e.gender] || e.gender || '')} ${esc(e.category || '')}</span></div>
+                    <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">${who}${e.local ? `<span class="font-mono text-white/80 text-xs">local ${esc(e.local.replace('-', '–'))}</span>` : ''}</div>
+                    ${!e.local && !e.country ? `<div class="mt-2">${allCountryTimes(e, true)}</div>` : ''}
+                    ${lanes ? `<div class="mt-3 flex flex-wrap gap-1.5">${lanes}</div>` : ''}
+                    <div class="mt-3 flex flex-wrap gap-2">${e.meet && !done ? `<a href="${esc(e.meet)}" target="_blank" rel="noopener" class="btn btn-yellow !py-2 !px-3 text-xs flex-1 justify-center"><i class="fa-solid fa-video"></i>Google Meet</a>` : ''}<button onclick="openHeat('${esc(e.sport)}','${esc(e.heat)}','${esc(e.gender || 'ALL')}')" class="btn btn-ghost !py-2 !px-3 text-xs flex-1 justify-center"><i class="fa-solid fa-trophy"></i>Results</button></div>
+                </div>`);
                 return `<tr class="${live ? 'bg-[var(--pink)]/15' : done ? 'opacity-60' : ''} hover:bg-white/5">
                     <td class="py-3 px-4 font-mono font-black text-[var(--yellow)] text-lg whitespace-nowrap">${rioTime(e._start)}<span class="text-white/50 text-sm">–${rioTime(e._end)}</span></td>
                     <td class="py-3 px-4"><span class="font-black inline-flex items-center">${icon}${esc(e.heat)}</span>
@@ -940,11 +959,12 @@
                 </tr>${laneRow(e, showYours)}`;
             }).join('');
             return `<div class="glass rounded-3xl overflow-hidden">
-                <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
-                    <h3 class="text-xl font-black">${evs[0].test ? '<span class="chip bg-[var(--pink)] text-white mr-2 align-middle">TEST EVENT</span>' : ''}${esc(rioDayLabel(evs[0]._start))}</h3>
+                <div class="px-4 md:px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
+                    <h3 class="text-lg md:text-xl font-black">${evs[0].test ? '<span class="chip bg-[var(--pink)] text-white mr-2 align-middle">TEST EVENT</span>' : ''}${esc(rioDayLabel(evs[0]._start))}</h3>
                     <span class="chip bg-[var(--yellow)] text-[var(--p900)]">${esc(sports)}</span>
                 </div>
-                <div class="overflow-x-auto"><table class="w-full text-sm">
+                <div class="md:hidden divide-y divide-white/10">${cards.join('')}</div>
+                <div class="hidden md:block overflow-x-auto"><table class="w-full text-sm">
                     <thead><tr class="text-left text-[11px] uppercase tracking-wider text-white/50">
                         <th class="py-3 px-4">Rio de Janeiro time</th><th class="py-3 px-4">Heat</th><th class="py-3 px-4">Country</th><th class="py-3 px-4">Country time</th>
                         ${showYours ? '<th class="py-3 px-4">Your time</th>' : ''}<th class="py-3 px-4">Status</th><th class="py-3 px-4"></th>
