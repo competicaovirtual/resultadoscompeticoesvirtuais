@@ -177,7 +177,7 @@
                 <div class="glass rounded-3xl p-6 space-y-3">
                     <div class="w-12 h-12 rounded-2xl bg-[var(--pink)] text-white flex items-center justify-center text-xl"><i class="fa-solid fa-video"></i></div>
                     <h3 class="text-xl font-black">Cycling Weigh-in</h3>
-                    <p class="text-sm text-white/75">Send your name, last name, country, height, weight and a weigh-in video. Check your approval status anytime.</p>
+                    <p class="text-sm text-white/75">Send your name, last name, country, gender, height, weight and a weigh-in video. Check your approval status anytime.</p>
                     <button onclick="switchTab('weighin')" class="btn btn-pink !py-2 text-sm">Submit weigh-in</button>
                 </div>
             </div>
@@ -272,9 +272,10 @@
                             <div><label class="label" for="w-first">First name *</label><input id="w-first" class="field" maxlength="80" required autocomplete="given-name"></div>
                             <div><label class="label" for="w-last">Last name (final surname) *</label><input id="w-last" class="field" maxlength="80" required autocomplete="family-name" placeholder="e.g. SILVA"></div>
                             <div><label class="label" for="w-country">Country *</label><select id="w-country" class="field" required></select></div>
-                            <div><label class="label" for="w-username">In-game username (optional)</label><input id="w-username" class="field" maxlength="60" placeholder="As shown in the app"></div>
+                            <div><label class="label" for="w-gender">Gender *</label><select id="w-gender" class="field" required><option value="">Select…</option><option value="BOYS">Male</option><option value="GIRLS">Female</option></select></div>
                             <div><label class="label" for="w-height">Height (cm) *</label><input id="w-height" type="number" class="field" min="100" max="230" step="0.1" required placeholder="e.g. 172"></div>
                             <div><label class="label" for="w-weight">Weight (kg) *</label><input id="w-weight" type="number" class="field" min="25" max="160" step="0.1" required placeholder="e.g. 61.4"></div>
+                            <div><label class="label" for="w-username">In-game username (optional)</label><input id="w-username" class="field" maxlength="60" placeholder="As shown in the app"></div>
                         </div>
                         <div>
                             <label class="label" for="w-video">Weigh-in video * (max 45 MB · MP4, MOV, WEBM)</label>
@@ -1132,13 +1133,14 @@
     }
     async function submitWeighin() {
         if (!settings.weighin_open) return;
-        const first = nn($('w-first').value), last = nn($('w-last').value), country = $('w-country').value;
+        const first = nn($('w-first').value), last = nn($('w-last').value), country = $('w-country').value, gender = $('w-gender').value;
         const height = Number($('w-height').value), weight = Number($('w-weight').value);
         const file = $('w-video').files[0];
         const errs = [];
         if (!first) errs.push('First name is required.');
         if (!last) errs.push('Last name is required.');
         if (!country) errs.push('Please select your country.');
+        if (!['BOYS', 'GIRLS'].includes(gender)) errs.push('Please select your gender (Male / Female).');
         if (!(height >= 100 && height <= 230)) errs.push('Height must be between 100 and 230 cm.');
         if (!(weight >= 25 && weight <= 160)) errs.push('Weight must be between 25 and 160 kg.');
         if (!file) errs.push('Please attach your weigh-in video.');
@@ -1156,7 +1158,7 @@
             const up1 = await sb.storage.from(VIDEO_BUCKET).upload(path, file, { contentType: mime, upsert: false });
             if (up1.error) throw new Error('Video upload failed: ' + up1.error.message);
             const ins = await sb.from('gym_weighins').insert({
-                code, first_name: first, last_name: up(last), country,
+                code, first_name: first, last_name: up(last), country, gender,
                 username: nn($('w-username').value), height_cm: Math.round(height * 10) / 10, weight_kg: Math.round(weight * 10) / 10, video_path: path
             });
             if (ins.error) throw new Error('Could not save your data: ' + ins.error.message);
@@ -2031,7 +2033,7 @@
         const W = Number(w.weight_kg), H = Number(w.height_cm);
         if (!(W > 0 && H > 0)) return null;
         const e = w.entry_id ? entries.find(x => x.id === w.entry_id) : suggestEntryFor(w);
-        const g = e?.gender || null;
+        const g = w.gender || e?.gender || null;
         const calc = gen => { const lbm = gen === 'GIRLS' ? 0.252 * W + 0.473 * H - 48.3 : 0.407 * W + 0.267 * H - 19.2;
             return { lbm, low: Math.round(lbm * 3.5), mid: Math.round(lbm * 4.0), high: Math.round(lbm * 4.5) }; };
         return { gender: g, boys: calc('BOYS'), girls: calc('GIRLS') };
@@ -2040,7 +2042,7 @@
         const p = weighinPower(w); if (!p) return '';
         const row = (lab, c) => `<div class="flex justify-between items-baseline gap-2"><span class="text-xs text-white/60">${lab} · lean mass ${c.lbm.toFixed(1)} kg</span><span class="font-black text-[var(--yellow)]">${c.mid} W <span class="text-xs font-bold text-white/60">(${c.low}–${c.high} W · ${(c.mid / w.weight_kg).toFixed(2)} W/kg)</span></span></div>`;
         const body = p.gender ? row(p.gender === 'GIRLS' ? 'Girls' : 'Boys', p.gender === 'GIRLS' ? p.girls : p.boys)
-            : row('If Boys', p.boys) + row('If Girls', p.girls) + `<p class="text-[10px] text-white/45">Link the athlete to use the right gender.</p>`;
+            : row('If Boys', p.boys) + row('If Girls', p.girls) + `<p class="text-[10px] text-white/45">Set the gender (or link the athlete) to use the right formula.</p>`;
         return `<div class="rounded-xl bg-[var(--yellow)]/10 border border-[var(--yellow)]/30 p-3 space-y-1">
                     <p class="text-[10px] font-bold tracking-wider text-[var(--yellow)]"><i class="fa-solid fa-bolt mr-1"></i>ESTIMATED POWER (ADMIN ONLY)</p>${body}
                     <p class="text-[10px] text-white/45">Lean body mass (Boer: weight, height, gender) × 3.5–4.5 W/kg. Reference only.</p>
@@ -2072,6 +2074,8 @@
                 <p class="text-xs text-white/50">Submitted ${new Date(w.submitted_at).toLocaleString('en-GB')}${w.reviewed_at ? ` · reviewed ${new Date(w.reviewed_at).toLocaleString('en-GB')}` : ''}</p>
                 ${w.review_note ? `<p class="text-xs"><strong>Note:</strong> ${esc(w.review_note)}</p>` : ''}
                 <div>
+                    <label class="label">Gender</label>
+                    <select data-wi-gender="${w.id}" class="field !py-1.5 text-xs mb-2"><option value="">— not set —</option><option value="BOYS">Male</option><option value="GIRLS">Female</option></select>
                     <label class="label">Linked cycling athlete</label>
                     <select data-wi-link="${w.id}" class="field !py-1.5 text-xs"><option value="">— not linked —</option>${opts}</select>
                     ${sug ? `<button data-wi-suggest="${w.id}" data-entry="${sug.id}" class="mt-1 text-xs text-[var(--yellow)] hover:underline">Suggested: ${esc(sortName(sug))} — link</button>` : ''}
@@ -2084,7 +2088,7 @@
                 </div>
             </div>`;
         }).join('') : `<p class="text-white/50 text-sm md:col-span-2 text-center py-8">No ${filter === 'ALL' ? '' : filter.toLowerCase() + ' '}weigh-ins.</p>`;
-        list.forEach(w => { const s = document.querySelector(`[data-wi-link="${w.id}"]`); if (s) s.value = w.entry_id || ''; });
+        list.forEach(w => { const s = document.querySelector(`[data-wi-link="${w.id}"]`); if (s) s.value = w.entry_id || ''; const g = document.querySelector(`[data-wi-gender="${w.id}"]`); if (g) g.value = w.gender || ''; });
     }
     async function updateWeighin(id, patch) {
         const { error } = await sb.from('gym_weighins').update(patch).eq('id', id);
@@ -2126,7 +2130,7 @@
         if (!weighins.length) { showModal('Nothing to export', 'No weigh-ins yet.', 'error'); return; }
         const rows = weighins.map(w => {
             const e = entries.find(x => x.id === w.entry_id);
-            return { 'Status': w.status, 'First name': titleCase(w.first_name), 'Last name': up(w.last_name), 'Country': countryName(w.country), 'Username': w.username || '',
+            return { 'Status': w.status, 'First name': titleCase(w.first_name), 'Last name': up(w.last_name), 'Country': countryName(w.country), 'Gender': w.gender === 'GIRLS' ? 'Female' : w.gender === 'BOYS' ? 'Male' : '', 'Username': w.username || '',
                 'Height (cm)': Number(w.height_cm), 'Weight (kg)': Number(w.weight_kg), 'Linked athlete': e ? sortName(e) : '', 'Note': w.review_note || '',
                 'Submitted': new Date(w.submitted_at).toLocaleString('en-GB'), 'Reviewed': w.reviewed_at ? new Date(w.reviewed_at).toLocaleString('en-GB') : '' };
         });
@@ -2297,6 +2301,8 @@
         if (ie) { inlineSave(ie); return; }
         const s = e.target.closest('[data-wi-link]');
         if (s) updateWeighin(Number(s.dataset.wiLink), { entry_id: s.value ? Number(s.value) : null });
+        const gs = e.target.closest('[data-wi-gender]');
+        if (gs) updateWeighin(Number(gs.dataset.wiGender), { gender: gs.value || null });
     });
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') { if (tvTimer) stopTVMode(); if (!$('video-modal').classList.contains('hidden')) closeVideo(); }
