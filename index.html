@@ -915,21 +915,7 @@
                 <p class="text-2xl font-black"><i class="fa-solid fa-flask mr-2 text-[var(--pink)]"></i>TEST EVENT · 28–29 November 2026</p>
                 <p class="text-sm text-white/75 mt-1">Schedule of the test event (Virtual Rowing 28 Nov · Virtual Cycling 29 Nov). On 5 Dec the Iran, Saudi Arabia and Uganda rowing heats start 1h20 earlier; the official schedule returns here after the test event.</p>
             </div>` : '';
-        // Quick access: one Google Meet button per call (rowing: one per country heat + finals; cycling: girls / boys).
-        const meets = []; const seen = new Set();
-        list.forEach(e => { if (!e.meet || seen.has(e.meet)) return; seen.add(e.meet);
-            const isFinal = /FINAL/i.test(e.heat);
-            const label = e.sport === 'CYCLING' ? `Virtual Cycling · ${GENDER_LABEL[e.gender] || e.gender}` : isFinal ? `Rowing Final · ${GENDER_LABEL[e.gender] || e.gender}` : `Rowing · ${countryName(e.country)}`;
-            const opens = new Date(e._start.getTime() - (e.sport === 'CYCLING' ? 30 : 20) * 60000);
-            meets.push(`<a href="${esc(e.meet)}" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 px-4 py-3">
-                <span class="shrink-0">${e.country ? `<img src="https://flagcdn.com/w40/${e.country.toLowerCase()}.png" alt="" class="w-8 h-5 object-cover rounded-sm shadow" loading="lazy" onerror="this.remove()">` : `<span class="picto picto-xs picto-${e.sport === 'CYCLING' ? 'cycling' : 'rowing'}"></span>`}</span>
-                <span class="flex-1"><span class="block font-black text-sm">${esc(label)}</span><span class="block text-xs text-white/60">${esc(rioDayLabel(e._start))} · opens ${rioTime(opens)} Rio</span></span>
-                <i class="fa-solid fa-video text-[var(--yellow)]"></i></a>`); });
-        const meetCard = meets.length ? `<div class="glass rounded-3xl p-6">
-                <p class="text-xl font-black mb-1"><i class="fa-solid fa-video mr-2 text-[var(--yellow)]"></i>Google Meet · join your call</p>
-                <p class="text-sm text-white/70 mb-4">Each country has its own call for its rowing heat; the finals and the cycling races have their own calls. Join with the camera ON and the athlete's full name.</p>
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">${meets.join('')}</div></div>` : '';
-        box.innerHTML = testBanner + meetCard + Object.keys(days).sort().map(k => {
+        box.innerHTML = testBanner + Object.keys(days).sort().map(k => {
             const evs = days[k];
             const sports = [...new Set(evs.map(e => SPORT_LABEL[e.sport] || e.sport))].join(' · ');
             const rows = evs.map(e => {
