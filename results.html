@@ -267,11 +267,12 @@
                         <i class="fa-solid fa-lock mr-2"></i>Weigh-in submissions are currently closed.
                     </div>
 
+                    <div id="w-window" class="hidden rounded-2xl bg-white/5 border border-white/10 p-4 text-sm"></div>
                     <form id="weighin-form" class="space-y-4" novalidate onsubmit="event.preventDefault(); submitWeighin();">
                         <div class="grid sm:grid-cols-2 gap-4">
                             <div><label class="label" for="w-first">First name *</label><input id="w-first" class="field" maxlength="80" required autocomplete="given-name"></div>
                             <div><label class="label" for="w-last">Last name (final surname) *</label><input id="w-last" class="field" maxlength="80" required autocomplete="family-name" placeholder="e.g. SILVA"></div>
-                            <div><label class="label" for="w-country">Country *</label><select id="w-country" class="field" required></select></div>
+                            <div><label class="label" for="w-country">Country *</label><select id="w-country" class="field" required onchange="renderWeighinWindow()"></select></div>
                             <div><label class="label" for="w-gender">Gender *</label><select id="w-gender" class="field" required><option value="">Select…</option><option value="BOYS">Male</option><option value="GIRLS">Female</option></select></div>
                             <div><label class="label" for="w-height">Height (cm) *</label><input id="w-height" type="number" class="field" min="100" max="230" step="0.1" required placeholder="e.g. 172"></div>
                             <div><label class="label" for="w-weight">Weight (kg) *</label><input id="w-weight" type="number" class="field" min="25" max="160" step="0.1" required placeholder="e.g. 61.4"></div>
@@ -758,7 +759,8 @@
             settings = {
                 categories: Array.isArray(v.categories) ? v.categories.map(String) : settings.categories,
                 heats: { CYCLING: v.heats?.CYCLING || [], ROWING: v.heats?.ROWING || [] },
-                weighin_open: v.weighin_open !== false
+                weighin_open: v.weighin_open !== false,
+                weighin_window: v.weighin_window || null
             };
         }
     }
@@ -792,7 +794,7 @@
         refreshUI();
         // Cycling weigh-in: only countries with athletes registered in Virtual Cycling.
         const wc = $('w-country'), cyc = new Set(entries.filter(x => x.sport === 'CYCLING').map(x => x.country).filter(Boolean));
-        if (wc && cyc.size) { const cur = wc.value; wc.innerHTML = '<option value="">— select —</option>' + [...cyc].sort((a, b) => countryName(a).localeCompare(countryName(b))).map(c => `<option value="${c}">${esc(countryName(c))}</option>`).join(''); if (cyc.has(cur)) wc.value = cur; }
+        if (wc && cyc.size) { const cur = wc.value; wc.innerHTML = '<option value="">— select —</option>' + [...cyc].sort((a, b) => countryName(a).localeCompare(countryName(b))).map(c => `<option value="${c}">${esc(countryName(c))}</option>`).join(''); if (cyc.has(cur)) wc.value = cur; renderWeighinWindow(); }
     }
     function cleanEntry(e) {
         const o = {};
@@ -1155,10 +1157,44 @@
     // ============================================================
     //  WEIGH-IN (public)
     // ============================================================
+    // Weigh-in window: open/close are LOCAL wall-clock times, applied in each country's own time zone (also enforced in the database).
+    function zonedToUtc(local, tz) {
+        const [d, t = '00:00'] = local.split('T'); const [Y, M, D] = d.split('-').map(Number); const [h, m] = t.split(':').map(Number);
+        const guess = Date.UTC(Y, M - 1, D, h, m);
+        const off = ms => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms)).map(x => [x.type, x.value])); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - ms; };
+        let ts = guess - off(guess); ts = guess - off(ts); return new Date(ts);
+    }
+    function wiWindow(country) {
+        const w = settings.weighin_window; if (!w || !w.open || !w.close || !country) return null;
+        const tz = COUNTRY_TZ[country] || 'America/Sao_Paulo';
+        const open = zonedToUtc(w.open, tz), close = zonedToUtc(w.close, tz), now = new Date();
+        return { tz, open, close, state: now < open ? 'before' : now > close ? 'after' : 'open' };
+    }
+    const fmtLocal = (d, tz) => d.toLocaleString('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const fmtLeft = ms => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}min` : `${m % 60}min`; };
+    function renderWeighinWindow() {
+        const box = $('w-window'), w = settings.weighin_window;
+        if (!w || !w.open) { box.classList.add('hidden'); return; }
+        const c = $('w-country').value, info = wiWindow(c);
+        const opts = [...$('w-country').options].map(o => o.value).filter(Boolean);
+        const rows = opts.map(cc => { const x = wiWindow(cc); return `<li class="flex justify-between gap-3"><span>${countryDisplay(cc)} ${esc(countryName(cc))}</span><span class="font-mono text-white/80">${fmtLocal(x.open, x.tz)} → ${fmtLocal(x.close, x.tz)}</span></li>`; }).join('');
+        let head;
+        if (!info) head = `<p class="font-black"><i class="fa-solid fa-clock mr-2 text-[var(--yellow)]"></i>Weigh-in window (local time of each country)</p><p class="text-xs text-white/60 mb-2">Select your country to see your deadline.</p>`;
+        else {
+            const st = info.state === 'open' ? `<span class="chip bg-[var(--green)] text-white">OPEN · closes in ${fmtLeft(info.close - new Date())}</span>`
+                : info.state === 'before' ? `<span class="chip bg-[var(--yellow)] text-[var(--p900)]">Opens in ${fmtLeft(info.open - new Date())}</span>` : `<span class="chip bg-[var(--red)] text-white">CLOSED</span>`;
+            head = `<div class="flex flex-wrap items-center justify-between gap-2 mb-1"><p class="font-black">${countryDisplay(c)} ${esc(countryName(c))} – your weigh-in window</p>${st}</div><p class="mb-2">Opens <strong>${fmtLocal(info.open, info.tz)}</strong> · Deadline <strong class="text-[var(--yellow)]">${fmtLocal(info.close, info.tz)}</strong> <span class="text-white/60">(${esc(countryName(c))} local time)</span></p>`;
+        }
+        box.innerHTML = head + `<ul class="text-xs space-y-1 ${info ? 'hidden' : ''}">${rows}</ul>`;
+        box.classList.remove('hidden');
+        const blocked = info && info.state !== 'open';
+        $('w-submit').disabled = !settings.weighin_open || !!blocked;
+    }
     function renderWeighinPage() {
         const open = settings.weighin_open;
         $('weighin-closed').classList.toggle('hidden', open);
         $('weighin-form').querySelectorAll('input,select,button').forEach(el => el.disabled = !open);
+        renderWeighinWindow();
         renderSavedCodes();
     }
     function videoMime(file) {
@@ -1175,6 +1211,9 @@
         if (!first) errs.push('First name is required.');
         if (!last) errs.push('Last name is required.');
         if (!country) errs.push('Please select your country.');
+        const win = wiWindow(country);
+        if (win && win.state === 'before') errs.push(`The weigh-in for ${countryName(country)} opens on ${fmtLocal(win.open, win.tz)} (your local time).`);
+        if (win && win.state === 'after') errs.push(`The weigh-in for ${countryName(country)} closed on ${fmtLocal(win.close, win.tz)} (your local time).`);
         if (!['BOYS', 'GIRLS'].includes(gender)) errs.push('Please select your gender (Male / Female).');
         if (!nn($('w-username').value)) errs.push('ROUVY username is required (exactly as shown in the ROUVY app).');
         if (!(height >= 100 && height <= 230)) errs.push('Height must be between 100 and 230 cm.');
@@ -2393,7 +2432,7 @@
     });
 
     let reloadTimer = null, settingsTimer = null;
-    setInterval(() => { if (isAdmin && !$('wi-list').contains(document.activeElement)) loadWeighins(); }, 60000); // keeps the username alerts fresh for admins
+    setInterval(() => { if (isAdmin && !$('wi-list').contains(document.activeElement)) loadWeighins(); if ($('w-window')) renderWeighinWindow(); }, 60000); // keeps the username alerts fresh for admins
     document.addEventListener('DOMContentLoaded', async () => {
         $('w-country').innerHTML = countryOptions(true);
         $('m-country').innerHTML = countryOptions(true);
