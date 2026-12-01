@@ -356,7 +356,7 @@
                     <button onclick="setAdminTab('results')" data-admin-tab="results" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-stopwatch"></i>Results entry</button>
                     <button onclick="setAdminTab('ocr')" data-admin-tab="ocr" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-camera"></i>Screenshot reader</button>
                     <button onclick="setAdminTab('import')" data-admin-tab="import" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-file-excel"></i>Import athletes</button>
-                    <button onclick="setAdminTab('weighins')" data-admin-tab="weighins" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-weight-scale"></i>Weigh-ins <span id="pending-badge" class="hidden chip !py-0 !px-2 bg-[var(--pink)] text-white"></span></button>
+                    <button onclick="setAdminTab('weighins')" data-admin-tab="weighins" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-weight-scale"></i>Weigh-ins <span id="pending-badge" class="hidden chip !py-0 !px-2 bg-[var(--pink)] text-white"></span><span id="userchk-badge" class="hidden chip !py-0 !px-2 bg-[var(--red)] text-white" title="Weigh-ins whose ROUVY username does not match the delegation list"><i class="fa-solid fa-user-xmark"></i><span></span></span></button>
                     <button onclick="setAdminTab('settings')" data-admin-tab="settings" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-sliders"></i>Settings</button>
                 </div>
 
@@ -471,6 +471,7 @@
                             <button onclick="exportWeighins()" class="btn btn-green !py-2 text-sm"><i class="fa-solid fa-file-excel"></i>Excel</button>
                         </div>
                     </div>
+                    <div id="wi-userchk" class="hidden mb-4"></div>
                     <div id="wi-list" class="grid md:grid-cols-2 gap-4"></div>
                 </div>
 
@@ -1203,6 +1204,14 @@
             $('w-code').innerText = code;
             $('status-code').value = code;
             renderSavedCodes();
+            // Immediate username check against the delegation's list (exact match).
+            const chk = await sb.rpc('gym_weighin_username_status', { p_code: code });
+            const st = chk.data, typed = nn($('w-username').value);
+            const msg = { MISMATCH: `The ROUVY username you entered (${typed}) does NOT match the username sent by your delegation.`,
+                CASE_ONLY: `The ROUVY username you entered (${typed}) differs from the one sent by your delegation in upper/lower case letters. It must be EXACTLY the same.`,
+                NO_ATHLETE: 'We could not find your name in the Virtual Cycling entries of your country. Please check the spelling of your first and last name (as registered in ERAS).',
+                NO_REFERENCE: 'Your delegation has not sent your ROUVY username yet. Please ask your team leader to send it to the organizers.' }[st];
+            if (msg) showModal('Please check your ROUVY username', msg + '\n\nYour weigh-in was received. Please check your ROUVY profile and tell your team leader. The organizers have been notified.', 'error');
         } catch (err) {
             showModal('Submission failed', err.message + '\n\nPlease try again. If it keeps failing, contact the technical team.', 'error');
         } finally {
@@ -2046,6 +2055,14 @@
     //  ADMIN · WEIGH-INS
     // ============================================================
     let entryWkg = {};
+    // Result of the database check that compares the username typed in the weigh-in with the delegation's list (exact match).
+    const USERCHK = {
+        MATCH: { label: 'Username matches', cls: 'bg-[var(--green)] text-white', icon: 'fa-user-check' },
+        CASE_ONLY: { label: 'Username differs (upper/lower case)', cls: 'bg-[var(--red)] text-white', icon: 'fa-user-xmark', bad: true },
+        MISMATCH: { label: 'Username DOES NOT match', cls: 'bg-[var(--red)] text-white', icon: 'fa-user-xmark', bad: true },
+        NO_REFERENCE: { label: 'No username from delegation yet', cls: 'bg-[var(--orange)] text-white', icon: 'fa-user-clock', bad: true },
+        NO_ATHLETE: { label: 'Athlete not found in entries', cls: 'bg-[var(--red)] text-white', icon: 'fa-user-slash', bad: true },
+    };
     async function loadWeighins() {
         if (!isAdmin) return;
         const { data, error } = await sb.from('gym_weighins').select('*').order('submitted_at', { ascending: false });
@@ -2056,6 +2073,10 @@
         const pending = weighins.filter(w => w.status === 'PENDING').length;
         const badge = $('pending-badge');
         badge.classList.toggle('hidden', !pending); badge.innerText = pending;
+        const bad = weighins.filter(w => USERCHK[w.username_check]?.bad);
+        const ub = $('userchk-badge'); ub.classList.toggle('hidden', !bad.length); ub.querySelector('span').innerText = bad.length;
+        const box = $('wi-userchk'); box.classList.toggle('hidden', !bad.length);
+        box.innerHTML = bad.length ? `<div class="rounded-2xl border-2 border-[var(--red)] bg-[var(--red)]/15 p-4"><p class="font-black"><i class="fa-solid fa-user-xmark mr-2 text-[var(--red)]"></i>${bad.length} weigh-in${bad.length > 1 ? 's' : ''} with a ROUVY username problem</p><ul class="text-sm mt-2 space-y-1">${bad.map(w => `<li>${countryDisplay(w.country)} <strong>${esc(titleCase(w.first_name))} ${esc(up(w.last_name))}</strong> — ${USERCHK[w.username_check].label}: typed <span class="font-mono">${esc(w.username || '—')}</span>${w.username_expected ? ` · delegation list <span class="font-mono">${esc(w.username_expected)}</span>` : ''}</li>`).join('')}</ul></div>` : '';
         renderWeighins();
     }
     function suggestEntryFor(w) {
@@ -2117,6 +2138,7 @@
                         <p class="font-black text-lg"><span class="font-semibold text-white/80">${esc(titleCase(w.first_name))}</span> ${esc(up(w.last_name))}</p>
                         <p class="text-sm">${countryDisplay(w.country)} <span class="text-white/50">· ${esc(countryName(w.country))}</span></p>
                         ${w.username ? `<p class="text-xs font-mono text-white/50">${esc(w.username)}</p>` : ''}
+                        ${USERCHK[w.username_check] ? `<span class="chip ${USERCHK[w.username_check].cls} mt-1"><i class="fa-solid ${USERCHK[w.username_check].icon}"></i>${USERCHK[w.username_check].label}</span>${USERCHK[w.username_check].bad && w.username_expected ? `<p class="text-xs mt-1">Delegation list: <span class="font-mono">${esc(w.username_expected)}</span></p>` : ''}` : ''}
                     </div>
                     <span class="chip ${style[w.status]}">${esc(w.status)}</span>
                 </div>
@@ -2372,6 +2394,7 @@
     });
 
     let reloadTimer = null, settingsTimer = null;
+    setInterval(() => { if (isAdmin && !$('wi-list').contains(document.activeElement)) loadWeighins(); }, 60000); // keeps the username alerts fresh for admins
     document.addEventListener('DOMContentLoaded', async () => {
         $('w-country').innerHTML = countryOptions(true);
         $('m-country').innerHTML = countryOptions(true);
