@@ -1204,11 +1204,10 @@
             $('w-code').innerText = code;
             $('status-code').value = code;
             renderSavedCodes();
-            // Immediate username check against the delegation's list (exact match).
+            // Immediate username check against the delegation's list (same spelling; upper/lower case ignored).
             const chk = await sb.rpc('gym_weighin_username_status', { p_code: code });
             const st = chk.data, typed = nn($('w-username').value);
             const msg = { MISMATCH: `The ROUVY username you entered (${typed}) does NOT match the username sent by your delegation.`,
-                CASE_ONLY: `The ROUVY username you entered (${typed}) differs from the one sent by your delegation in upper/lower case letters. It must be EXACTLY the same.`,
                 NO_ATHLETE: 'We could not find your name in the Virtual Cycling entries of your country. Please check the spelling of your first and last name (as registered in ERAS).',
                 NO_REFERENCE: 'Your delegation has not sent your ROUVY username yet. Please ask your team leader to send it to the organizers.' }[st];
             if (msg) showModal('Please check your ROUVY username', msg + '\n\nYour weigh-in was received. Please check your ROUVY profile and tell your team leader. The organizers have been notified.', 'error');
@@ -2055,10 +2054,10 @@
     //  ADMIN · WEIGH-INS
     // ============================================================
     let entryWkg = {};
-    // Result of the database check that compares the username typed in the weigh-in with the delegation's list (exact match).
+    // Result of the database check that compares the username typed in the weigh-in with the delegation's list (same spelling; upper/lower case ignored).
     const USERCHK = {
         MATCH: { label: 'Username matches', cls: 'bg-[var(--green)] text-white', icon: 'fa-user-check' },
-        CASE_ONLY: { label: 'Username differs (upper/lower case)', cls: 'bg-[var(--red)] text-white', icon: 'fa-user-xmark', bad: true },
+        CASE_ONLY: { label: 'Username matches', cls: 'bg-[var(--green)] text-white', icon: 'fa-user-check' }, // upper/lower case is not flagged
         MISMATCH: { label: 'Username DOES NOT match', cls: 'bg-[var(--red)] text-white', icon: 'fa-user-xmark', bad: true },
         NO_REFERENCE: { label: 'No username from delegation yet', cls: 'bg-[var(--orange)] text-white', icon: 'fa-user-clock', bad: true },
         NO_ATHLETE: { label: 'Athlete not found in entries', cls: 'bg-[var(--red)] text-white', icon: 'fa-user-slash', bad: true },
