@@ -224,7 +224,8 @@
                         <label class="label" for="f-heat">Heat</label>
                         <select id="f-heat" class="field" onchange="renderLeaderboard()"></select>
                     </div>
-                    <button onclick="startTVMode()" class="btn btn-pink ml-auto"><i class="fa-solid fa-tv"></i>TV mode</button>
+                    <button onclick="exportPDF(resultsSport)" class="btn btn-ghost ml-auto" title="Download the results of this sport as a PDF"><i class="fa-solid fa-file-pdf"></i>Results PDF</button>
+                    <button onclick="startTVMode()" class="btn btn-pink"><i class="fa-solid fa-tv"></i>TV mode</button>
                 </div>
             </div>
             <div id="leaderboard-container" class="space-y-6"></div>
@@ -407,7 +408,7 @@
                                     <button id="tab-final" onclick="setAdminView('FINAL')" class="px-3 py-2 text-sm font-extrabold border-l border-white/20" title="Available after generating the finalists"><i class="fa-solid fa-flag-checkered mr-1"></i>Final round</button>
                                 </div>
                                 <button onclick="exportExcel()" class="btn btn-green !py-2 text-sm"><i class="fa-solid fa-file-excel"></i>Excel</button>
-                                <button onclick="exportPDF()" class="btn btn-red !py-2 text-sm"><i class="fa-solid fa-file-pdf"></i>PDF</button>
+                                <button onclick="exportPDF(adminSport)" class="btn btn-red !py-2 text-sm"><i class="fa-solid fa-file-pdf"></i>PDF</button>
                             </div>
                         </div>
                         <p class="text-xs text-white/55"><i class="fa-solid fa-circle-info mr-1"></i>Use the filters under each title to narrow the list. Country, gender, category, heat, time and status can be edited right in the table: changes are saved as soon as you leave the field. Press <strong>Enter</strong> in a time to jump to the next athlete.</p>
@@ -2325,34 +2326,113 @@
         ['GIRLS', 'BOYS'].forEach(g => { const fl = finals.filter(e => e.gender === g); if (fl.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRows(fl)), safeSheet(`${GENDER_LABEL[g]} Final`, used)); });
         XLSX.writeFile(wb, `Gymnasiade2026_${adminSport}_Results.xlsx`);
     }
-    function exportPDF() {
-        const list = sportEntries(adminSport);
-        if (!list.length) { showModal('Nothing to export', 'No athletes in this sport yet.', 'error'); return; }
+    // Official results PDF (public Results tab + admin). Girls before boys; rowing: finals first, then the qualifying ranking.
+    let pdfLogo = null;
+    async function pdfLoadLogo() {
+        if (pdfLogo !== null) return pdfLogo;
+        try {
+            const img = new Image(); img.src = 'gymnasiadelogo2026.png';
+            await img.decode();
+            const c = document.createElement('canvas'); c.width = c.height = 240;
+            c.getContext('2d').drawImage(img, 0, 0, 240, 240);
+            pdfLogo = c.toDataURL('image/png');
+        } catch (e) { pdfLogo = ''; }
+        return pdfLogo;
+    }
+    const hasResult = e => (e.status === 'OK' && e.time_ms > 0) || (e.status && e.status !== 'OK');
+    async function exportPDF(sport) {
+        sport = sport || adminSport;
+        const all = sportEntries(sport);
+        if (!all.length) { showModal('Nothing to export', 'No athletes in this sport yet.', 'error'); return; }
         const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'landscape' });
-        const head = [['Rank', 'Athlete', 'Country', 'Category', 'Heat', 'Time', 'Gap']];
-        let y = 32;
-        const pdfGroups = [...leaderboardGroups(adminSport, 'ALL', 'ALL', FINAL_HEAT).map(g => ({ ...g, _final: true })), ...leaderboardGroups(adminSport, 'ALL', 'ALL', 'ALL')];
-        pdfGroups.forEach(g => {
-            if (y > 170) { doc.addPage(); y = 32; }
-            doc.setFontSize(11); doc.setTextColor(84, 36, 176);
-            doc.text(`${g._final ? 'FINAL · ' : ''}${GENDER_LABEL[g.gender] || 'Other'} · ${g.category}`, 14, y);
-            doc.setTextColor(0, 0, 0);
-            const body = exportRows(g.list).map(r => [r['Rank'] || '-', `${r['First name']} ${r['Last name']}`, r['Country'], r['Category'], r['Heat'], r['Time'], r['Gap']]);
-            doc.autoTable({ startY: y + 3, head, body, theme: 'grid', headStyles: { fillColor: [84, 36, 176] }, styles: { fontSize: 8 }, margin: { top: 30 } });
-            y = doc.lastAutoTable.finalY + 10;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const W = 210, logo = await pdfLoadLogo();
+        const quals = qualifyingEntries(sport), finals = finalEntries(sport);
+        const isRow = sport === 'ROWING';
+        const complete = isRow ? (finals.length > 0 && finals.every(hasResult)) : all.every(hasResult);
+        const statusLabel = complete ? 'OFFICIAL RESULTS' : 'PROVISIONAL RESULTS';
+        const evDate = (schedule.find(e => e.sport === sport)?._start) || null;
+        const dateTxt = evDate ? new Date(evDate).toLocaleDateString('en-GB', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        const key = e => [e.country, up(e.first_name), up(e.last_name), e.gender].join('|');
+        const finalistKeys = new Set(finals.map(key));
+        const medalRGB = [[255, 199, 44], [200, 205, 216], [212, 138, 74]];
+
+        const sections = [];
+        ['GIRLS', 'BOYS'].forEach(g => {
+            if (isRow) {
+                const fl = finals.filter(e => e.gender === g);
+                if (fl.length) sections.push({ title: `FINAL · ${GENDER_LABEL[g].toUpperCase()}`, list: fl, medals: true, heatCol: false });
+            } else {
+                const groups = leaderboardGroups(sport, g, 'ALL', 'ALL');
+                groups.forEach(gr => sections.push({ title: `RACE · ${GENDER_LABEL[g].toUpperCase()}${groups.length > 1 ? ' · ' + gr.category : ''}`, list: gr.list, medals: true, heatCol: false }));
+            }
         });
-        // header band on every page
+        if (isRow) ['GIRLS', 'BOYS'].forEach(g => {
+            const ql = quals.filter(e => e.gender === g);
+            if (ql.length) sections.push({ title: `QUALIFYING HEATS · OVERALL RANKING · ${GENDER_LABEL[g].toUpperCase()}`, list: ql, medals: !finals.length, heatCol: true, qual: finals.length > 0 });
+        });
+
+        let y = 44;
+        sections.forEach((sec, si) => {
+            if (si > 0 && y > 230) { doc.addPage(); y = 44; }
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(84, 36, 176);
+            doc.text(sec.title, 14, y);
+            const ranked = rankRows(sec.list), leader = ranked.find(r => r._pos === 1);
+            const head = [['Rank', 'Athlete', 'Country', ...(sec.heatCol ? ['Heat'] : []), 'Time', 'Gap', ...(sec.qual ? [''] : [])]];
+            const body = ranked.map(r => [
+                r._pos ?? '-',
+                `${titleCase(r.first_name)} ${up(r.last_name)}`,
+                `${countryName(r.country)}${COUNTRY_BY_ISO2[r.country]?.iso3 ? ' (' + COUNTRY_BY_ISO2[r.country].iso3 + ')' : ''}`,
+                ...(sec.heatCol ? [(r.heat || '').replace(/^HEAT\s*(\d+).*$/i, 'Heat $1')] : []),
+                resultLabel(r),
+                r._has && leader && r._pos !== 1 ? '+' + formatMs(r.time_ms - leader.time_ms, true) : '',
+                ...(sec.qual ? [finalistKeys.has(key(r)) ? 'Q' : ''] : [])
+            ]);
+            doc.autoTable({
+                startY: y + 3, head, body, theme: 'striped', margin: { top: 38, bottom: 18, left: 14, right: 14 },
+                styles: { font: 'helvetica', fontSize: 9, cellPadding: 2.2, valign: 'middle' },
+                headStyles: { fillColor: [42, 15, 99], textColor: [255, 255, 255], fontStyle: 'bold' },
+                alternateRowStyles: { fillColor: [244, 241, 251] },
+                columnStyles: { 0: { halign: 'center', cellWidth: 14, fontStyle: 'bold' }, [head[0].length - (sec.qual ? 3 : 2)]: { halign: 'right', fontStyle: 'bold' }, [head[0].length - (sec.qual ? 2 : 1)]: { halign: 'right', textColor: [110, 110, 120] }, ...(sec.qual ? { [head[0].length - 1]: { halign: 'center', cellWidth: 8, fontStyle: 'bold', textColor: [84, 36, 176] } } : {}) },
+                didDrawCell: d => {
+                    if (!sec.medals || d.section !== 'body' || d.column.index !== 0) return;
+                    const pos = ranked[d.row.index]?._pos;
+                    if (!pos || pos > 3) return;
+                    const cx = d.cell.x + d.cell.width / 2, cy = d.cell.y + d.cell.height / 2;
+                    doc.setFillColor(...medalRGB[pos - 1]); doc.circle(cx, cy, 3, 'F');
+                    doc.setTextColor(42, 15, 99); doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+                    doc.text(String(pos), cx, cy + 1.1, { align: 'center' });
+                },
+                willDrawCell: d => { if (sec.medals && d.section === 'body' && d.column.index === 0 && ranked[d.row.index]?._pos <= 3 && ranked[d.row.index]?._pos) d.cell.text = ['']; }
+            });
+            y = doc.lastAutoTable.finalY + 6;
+            if (sec.qual) { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120); doc.text('Q = qualified for the final (5 best times).', 14, y); y += 6; }
+            y += 4;
+        });
+
         const pages = doc.getNumberOfPages();
+        const gen = new Date().toLocaleString('en-GB', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         for (let i = 1; i <= pages; i++) {
             doc.setPage(i);
-            doc.setFillColor(42, 15, 99); doc.rect(0, 0, 297, 22, 'F');
-            doc.setTextColor(255, 199, 44); doc.setFontSize(14);
-            doc.text(`ISF GYMNASIADE RIO 2026 - ${SPORT_LABEL[adminSport].toUpperCase()} - OFFICIAL RESULTS`, 14, 14);
-            doc.setTextColor(255, 255, 255); doc.setFontSize(8);
-            doc.text(`Generated ${new Date().toLocaleString('en-GB')} · Page ${i}/${pages}`, 220, 19);
+            doc.setFillColor(42, 15, 99); doc.rect(0, 0, W, 32, 'F');
+            doc.setFillColor(255, 199, 44); doc.rect(0, 32, W, 1.2, 'F');
+            if (logo) doc.addImage(logo, 'PNG', 10, 3, 26, 26);
+            const x0 = logo ? 40 : 14;
+            doc.setFont('helvetica', 'bold'); doc.setTextColor(255, 199, 44); doc.setFontSize(9);
+            doc.text('ISF GYMNASIADE RIO 2026', x0, 11);
+            doc.setTextColor(255, 255, 255); doc.setFontSize(17);
+            doc.text(`${SPORT_LABEL[sport].toUpperCase()} · U18`, x0, 19.5);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+            doc.text(dateTxt, x0, 26);
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+            doc.setTextColor(...(complete ? [255, 199, 44] : [255, 120, 160]));
+            doc.text(statusLabel, W - 14, 19.5, { align: 'right' });
+            doc.setDrawColor(220, 220, 228); doc.line(14, 285, W - 14, 285);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120);
+            doc.text(`virtualsportsresults.com · Generated ${gen} (Rio de Janeiro, UTC-3)`, 14, 290);
+            doc.text(`Page ${i} of ${pages}`, W - 14, 290, { align: 'right' });
         }
-        doc.save(`Gymnasiade2026_${adminSport}_Results.pdf`);
+        doc.save(`Gymnasiade2026_${SPORT_LABEL[sport].replace(/\s+/g, '')}_${complete ? 'Official' : 'Provisional'}_Results.pdf`);
     }
 
     // ============================================================
