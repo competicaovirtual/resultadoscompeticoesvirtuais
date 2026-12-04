@@ -983,8 +983,21 @@
                     </tr></thead>
                     <tbody class="divide-y divide-white/5">${rows}</tbody>
                 </table></div>
+                ${cyclingStartList(evs)}
             </div>`;
         }).join('');
+    }
+    // Cycling start list (all countries together, one race per gender), shown under the cycling schedule.
+    function cyclingStartList(evs) {
+        const races = evs.filter(e => e.sport === 'CYCLING' && !e.test && e.gender);
+        if (!races.length) return '';
+        const cols = races.map(ev => {
+            const list = entries.filter(x => x.sport === 'CYCLING' && x.gender === ev.gender).sort((a, b) => countryName(a.country).localeCompare(countryName(b.country)) || up(a.last_name).localeCompare(up(b.last_name)) || up(a.first_name).localeCompare(up(b.first_name)));
+            if (!list.length) return '';
+            const items = list.map((x, i) => `<li class="grid grid-cols-[28px_22px_38px_1fr] gap-2 items-center py-1.5 border-b border-white/5 text-sm"><span class="font-mono font-black text-[var(--yellow)] text-right">${i + 1}</span><img src="https://flagcdn.com/w40/${(x.country || '').toLowerCase()}.png" alt="" class="w-[22px] h-[15px] object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold text-white/70 text-xs">${esc(COUNTRY_BY_ISO2[x.country]?.iso3 || x.country || '')}</span><span><span class="font-semibold text-white/85">${esc(titleCase(x.first_name))}</span> <span class="font-black">${esc(up(x.last_name))}</span></span></li>`).join('');
+            return `<div><h4 class="font-black text-base mb-1 flex items-center gap-2"><span class="picto picto-xs picto-cycling" role="img" aria-label="Virtual Cycling"></span>${esc(GENDER_LABEL[ev.gender])} race <span class="font-mono text-[var(--yellow)] text-sm">${rioTime(ev._start)}–${rioTime(ev._end)}</span><span class="text-xs text-white/50 font-semibold">${list.length} athletes</span></h4><ol>${items}</ol></div>`;
+        }).join('');
+        return cols ? `<div class="px-4 md:px-6 py-5 border-t border-white/10"><div class="flex flex-wrap items-baseline justify-between gap-2 mb-3"><h3 class="text-lg font-black">Virtual Cycling · Start list</h3><span class="text-xs text-white/55">All countries race together · Drafting disabled</span></div><div class="grid md:grid-cols-2 gap-x-8 gap-y-5">${cols}</div></div>` : '';
     }
 
     function setResultsSport(sport) {
