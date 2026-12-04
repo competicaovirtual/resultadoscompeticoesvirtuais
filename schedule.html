@@ -239,7 +239,8 @@
                         <h2 class="text-3xl font-black">Competition Schedule</h2>
                         <p class="text-sm text-white/70">Official times in Rio de Janeiro time (UTC−3). <span id="sch-your-tz"></span></p>
                     </div>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportStartList()" class="btn btn-yellow" title="Download the official start list (rowing by heat and lane, cycling by gender) as a PDF"><i class="fa-solid fa-file-pdf"></i>Start list PDF</button>
                         <button onclick="setScheduleSport('ALL')" data-sch-sport="ALL" class="sport-btn btn btn-ghost">All</button>
                         <button onclick="setScheduleSport('ROWING')" data-sch-sport="ROWING" class="sport-btn btn btn-ghost"><span class="picto picto-xs picto-rowing" role="img" aria-label="Virtual Rowing"></span>Rowing</button>
                         <button onclick="setScheduleSport('CYCLING')" data-sch-sport="CYCLING" class="sport-btn btn btn-ghost"><span class="picto picto-xs picto-cycling" role="img" aria-label="Virtual Cycling"></span>Cycling</button>
@@ -2434,6 +2435,93 @@
             doc.text(`Page ${i} of ${pages}`, W - 14, 290, { align: 'right' });
         }
         doc.save(`Gymnasiade2026_${SPORT_LABEL[sport].replace(/\s+/g, '')}_${complete ? 'Official' : 'Provisional'}_Results.pdf`);
+    }
+
+    // Official start list PDF (public Schedule tab): rowing by heat and lane (girls before boys), cycling by gender.
+    async function exportStartList() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const W = 210, logo = await pdfLoadLogo();
+        const name = e => `${titleCase(e.first_name)} ${up(e.last_name)}`;
+        const ctry = c => `${countryName(c)}${COUNTRY_BY_ISO2[c]?.iso3 ? ' (' + COUNTRY_BY_ISO2[c].iso3 + ')' : ''}`;
+        const dayTxt = d => d ? d.toLocaleDateString('en-GB', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        const table = (y, head, body, cols) => {
+            doc.autoTable({ startY: y, head: [head], body, theme: 'striped', margin: { top: 38, bottom: 18, left: 14, right: 14 },
+                styles: { font: 'helvetica', fontSize: 9, cellPadding: 2, valign: 'middle' },
+                headStyles: { fillColor: [42, 15, 99], textColor: [255, 255, 255], fontStyle: 'bold' },
+                alternateRowStyles: { fillColor: [244, 241, 251] }, columnStyles: cols || {} });
+            return doc.lastAutoTable.finalY;
+        };
+        const title = (t, y, sub) => {
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(84, 36, 176); doc.text(t, 14, y);
+            if (sub) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 100); doc.text(sub, W - 14, y, { align: 'right' }); }
+        };
+        const pageSport = [];
+        // ---- Rowing
+        const rowEv = schedule.filter(e => e.sport === 'ROWING' && e.heat && e.heat !== 'FINAL' && !e.test);
+        if (rowEv.length) {
+            pageSport.push('ROWING');
+            let y = 44;
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 100);
+            doc.text('Country heats: Girls 20 min, then Boys 20 min. 1000 m, all athletes of the heat row at the same time in the EXR lobby.', 14, y); y += 7;
+            rowEv.forEach(ev => {
+                const list = entries.filter(x => x.sport === 'ROWING' && x.heat === ev.heat && x.gender === ev.gender).sort((a, b) => (a.lane || 99) - (b.lane || 99) || up(a.last_name).localeCompare(up(b.last_name)));
+                if (!list.length) return;
+                if (y > 235) { doc.addPage(); pageSport.push('ROWING'); y = 44; }
+                const tz = COUNTRY_TZ[ev.country];
+                const loc = tz ? `${tzTime(ev._start, tz)}–${tzTime(ev._end, tz)} ${countryName(ev.country)}` : '';
+                title(`${ev.heat.replace(/\s*-\s*/, ' · ')} · ${GENDER_LABEL[ev.gender].toUpperCase()}`, y, `${rioTime(ev._start)}–${rioTime(ev._end)} Rio${loc ? ' · ' + loc : ''}`);
+                y = table(y + 2.5, ['Lane', 'Athlete', 'Country'], list.map(e => [e.lane || '-', name(e), ctry(e.country)]), { 0: { halign: 'center', cellWidth: 16, fontStyle: 'bold' } }) + 8;
+            });
+            const fin = schedule.filter(e => e.sport === 'ROWING' && e.heat === 'FINAL' && !e.test);
+            if (fin.length) {
+                if (y > 255) { doc.addPage(); pageSport.push('ROWING'); y = 44; }
+                title('FINALS', y); y += 5;
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(40, 40, 50);
+                fin.forEach(ev => { doc.text(`${GENDER_LABEL[ev.gender]} Final: ${rioTime(ev._start)}–${rioTime(ev._end)} Rio · ${ev.finalists || 5} best qualifying times`, 14, y); y += 5; });
+            }
+        }
+        // ---- Cycling
+        const cycEv = schedule.filter(e => e.sport === 'CYCLING' && !e.test);
+        if (cycEv.length) {
+            if (pageSport.length) doc.addPage();
+            pageSport.push('CYCLING');
+            let y = 44;
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 100);
+            doc.text('All countries race together in one race per gender on ROUVY. Drafting disabled.', 14, y); y += 7;
+            cycEv.forEach(ev => {
+                const list = entries.filter(x => x.sport === 'CYCLING' && x.gender === ev.gender).sort((a, b) => countryName(a.country).localeCompare(countryName(b.country)) || up(a.last_name).localeCompare(up(b.last_name)) || up(a.first_name).localeCompare(up(b.first_name)));
+                if (!list.length) return;
+                if (y > 200) { doc.addPage(); pageSport.push('CYCLING'); y = 44; }
+                title(`RACE · ${GENDER_LABEL[ev.gender].toUpperCase()} (${list.length} athletes)`, y, `${rioTime(ev._start)}–${rioTime(ev._end)} Rio`);
+                y = table(y + 2.5, ['No.', 'Athlete', 'Country'], list.map((e, i) => [i + 1, name(e), ctry(e.country)]), { 0: { halign: 'center', cellWidth: 16, fontStyle: 'bold' } }) + 9;
+            });
+        }
+        if (!pageSport.length) { showModal('Nothing to export', 'No start list available yet.', 'error'); return; }
+        const pages = doc.getNumberOfPages();
+        const gen = new Date().toLocaleString('en-GB', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        for (let i = 1; i <= pages; i++) {
+            doc.setPage(i);
+            const sp = pageSport[i - 1] || pageSport[pageSport.length - 1];
+            const d = schedule.find(e => e.sport === sp && !e.test)?._start;
+            doc.setFillColor(42, 15, 99); doc.rect(0, 0, W, 32, 'F');
+            doc.setFillColor(255, 199, 44); doc.rect(0, 32, W, 1.2, 'F');
+            if (logo) doc.addImage(logo, 'PNG', 10, 3, 26, 26);
+            const x0 = logo ? 40 : 14;
+            doc.setFont('helvetica', 'bold'); doc.setTextColor(255, 199, 44); doc.setFontSize(9);
+            doc.text('ISF GYMNASIADE RIO 2026', x0, 11);
+            doc.setTextColor(255, 255, 255); doc.setFontSize(17);
+            doc.text(`${SPORT_LABEL[sp].toUpperCase()} · U18`, x0, 19.5);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+            doc.text(dayTxt(d), x0, 26);
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(255, 199, 44);
+            doc.text('START LIST', W - 14, 19.5, { align: 'right' });
+            doc.setDrawColor(220, 220, 228); doc.line(14, 285, W - 14, 285);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120);
+            doc.text(`virtualsportsresults.com · Updated ${gen} (Rio de Janeiro, UTC-3)`, 14, 290);
+            doc.text(`Page ${i} of ${pages}`, W - 14, 290, { align: 'right' });
+        }
+        doc.save('Gymnasiade2026_Virtual_Rowing_Cycling_Start_List.pdf');
     }
 
     // ============================================================
