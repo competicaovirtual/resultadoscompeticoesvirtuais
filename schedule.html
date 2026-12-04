@@ -2632,6 +2632,9 @@
         await loadEntries();
         await loadSchedule();
         if (currentTab === 'schedule') renderSchedule();
+        // Direct download links: ?startlist=rowing | ?startlist=cycling downloads that start list PDF.
+        const SL = (new URLSearchParams(location.search).get('startlist') || '').toUpperCase();
+        if (SL === 'ROWING' || SL === 'CYCLING') exportStartList(SL);
         if (OBS_MODE) startOBSMode();
         setInterval(() => { if (currentTab === 'schedule') renderSchedule(); }, 60000);
         await refreshAdmin();
