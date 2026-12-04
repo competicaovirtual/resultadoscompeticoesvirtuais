@@ -240,7 +240,8 @@
                         <p class="text-sm text-white/70">Official times in Rio de Janeiro time (UTC−3). <span id="sch-your-tz"></span></p>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="exportStartList()" class="btn btn-yellow" title="Download the official start list (rowing by heat and lane, cycling by gender) as a PDF"><i class="fa-solid fa-file-pdf"></i>Start list PDF</button>
+                        <button onclick="exportStartList('ROWING')" class="btn btn-yellow" title="Download the official Virtual Rowing start list (by heat and lane) as a PDF"><i class="fa-solid fa-file-pdf"></i>Rowing start list</button>
+                        <button onclick="exportStartList('CYCLING')" class="btn btn-yellow" title="Download the official Virtual Cycling start list (by gender) as a PDF"><i class="fa-solid fa-file-pdf"></i>Cycling start list</button>
                         <button onclick="setScheduleSport('ALL')" data-sch-sport="ALL" class="sport-btn btn btn-ghost">All</button>
                         <button onclick="setScheduleSport('ROWING')" data-sch-sport="ROWING" class="sport-btn btn btn-ghost"><span class="picto picto-xs picto-rowing" role="img" aria-label="Virtual Rowing"></span>Rowing</button>
                         <button onclick="setScheduleSport('CYCLING')" data-sch-sport="CYCLING" class="sport-btn btn btn-ghost"><span class="picto picto-xs picto-cycling" role="img" aria-label="Virtual Cycling"></span>Cycling</button>
@@ -2437,8 +2438,8 @@
         doc.save(`Gymnasiade2026_${SPORT_LABEL[sport].replace(/\s+/g, '')}_${complete ? 'Official' : 'Provisional'}_Results.pdf`);
     }
 
-    // Official start list PDF (public Schedule tab): rowing by heat and lane (girls before boys), cycling by gender.
-    async function exportStartList() {
+    // Official start list PDF per sport (public Schedule tab): rowing by heat and lane (girls before boys), cycling by gender.
+    async function exportStartList(sport) {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const W = 210, logo = await pdfLoadLogo();
@@ -2458,7 +2459,7 @@
         };
         const pageSport = [];
         // ---- Rowing
-        const rowEv = schedule.filter(e => e.sport === 'ROWING' && e.heat && e.heat !== 'FINAL' && !e.test);
+        const rowEv = sport !== 'ROWING' ? [] : schedule.filter(e => e.sport === 'ROWING' && e.heat && e.heat !== 'FINAL' && !e.test);
         if (rowEv.length) {
             pageSport.push('ROWING');
             let y = 44;
@@ -2482,7 +2483,7 @@
             }
         }
         // ---- Cycling
-        const cycEv = schedule.filter(e => e.sport === 'CYCLING' && !e.test);
+        const cycEv = sport !== 'CYCLING' ? [] : schedule.filter(e => e.sport === 'CYCLING' && !e.test);
         if (cycEv.length) {
             if (pageSport.length) doc.addPage();
             pageSport.push('CYCLING');
@@ -2521,7 +2522,7 @@
             doc.text(`virtualsportsresults.com · Updated ${gen} (Rio de Janeiro, UTC-3)`, 14, 290);
             doc.text(`Page ${i} of ${pages}`, W - 14, 290, { align: 'right' });
         }
-        doc.save('Gymnasiade2026_Virtual_Rowing_Cycling_Start_List.pdf');
+        doc.save(`Gymnasiade2026_${SPORT_LABEL[sport].replace(/\s+/g, '_')}_Start_List.pdf`);
     }
 
     // ============================================================
