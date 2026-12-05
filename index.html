@@ -1041,6 +1041,19 @@
         const gOrder = { BOYS: 0, GIRLS: 1, OTHER: 2 };
         return Object.values(groups).sort((a, b) => gOrder[a.gender] - gOrder[b.gender] || categoryOrder(a.category) - categoryOrder(b.category) || a.category.localeCompare(b.category));
     }
+    // Virtual Rowing qualifying: ids of athletes inside the final places (best N valid times of all heats per gender, ties on the last place included).
+    function qualifiedIds(sport) {
+        const ids = new Set();
+        if (sport !== 'ROWING') return ids;
+        ['GIRLS', 'BOYS'].forEach(g => {
+            const n = schedule.find(e => e.sport === sport && /FINAL/i.test(e.heat || '') && e.gender === g)?.finalists || 5;
+            const ok = qualifyingEntries(sport).filter(e => e.gender === g && e.status === 'OK' && e.time_ms > 0).sort((a, b) => a.time_ms - b.time_ms);
+            if (!ok.length) return;
+            const cut = ok[Math.min(n, ok.length) - 1].time_ms;
+            ok.filter(e => e.time_ms <= cut).forEach(e => ids.add(e.id));
+        });
+        return ids;
+    }
     function renderLeaderboard() {
         const gender = $('f-gender').value, category = $('f-category').value || 'ALL', heat = $('f-heat').value || 'ALL';
         const groups = leaderboardGroups(resultsSport, gender, category, heat);
@@ -1053,16 +1066,19 @@
             return;
         }
         const medalColors = ['var(--yellow)', '#d7dbe6', '#d48a4a'];
+        // Rowing heats are qualifying rounds: show a ranking with Q marks (no medals, no winner).
+        const qualView = resultsSport === 'ROWING' && heat !== 'FINAL';
+        const qIds = qualView ? qualifiedIds('ROWING') : new Set();
         box.innerHTML = groups.map(g => {
             const ranked = rankRows(g.list);
             const leader = ranked.find(r => r._pos === 1);
             const finished = ranked.filter(r => r._has).length;
             const rows = ranked.map(r => {
-                const medal = r._pos && r._pos <= 3
+                const medal = !qualView && r._pos && r._pos <= 3
                     ? `<span class="inline-flex w-9 h-9 rounded-full items-center justify-center font-black text-[var(--p900)]" style="background:${medalColors[r._pos - 1]}">${r._pos}</span>`
                     : `<span class="font-black text-white/70">${r._pos ?? '—'}</span>`;
                 let gap = '';
-                if (r._pos === 1) gap = '<span class="text-[var(--yellow)] font-black">WINNER</span>';
+                if (r._pos === 1) gap = qualView ? '' : '<span class="text-[var(--yellow)] font-black">WINNER</span>';
                 else if (r._has && leader) gap = '+' + formatMs(r.time_ms - leader.time_ms, true);
                 return `<tr class="${r._has ? '' : 'opacity-60'} hover:bg-white/5">
                     <td class="py-3 px-4 text-center w-16">${medal}</td>
@@ -1073,22 +1089,24 @@
                     <td class="py-3 px-4 text-white/60">${esc(r.heat || '—')}</td>
                     <td class="py-3 px-4 text-right font-mono font-black ${r._has ? 'text-[var(--yellow)] text-lg' : 'text-white/50 text-sm'}">${esc(resultLabel(r))}</td>
                     <td class="py-3 px-4 text-right font-mono text-xs text-white/60">${gap}</td>
+                    ${qualView ? `<td class="py-3 px-2 text-center w-10">${qIds.has(r.id) ? '<span class="inline-flex w-7 h-7 rounded-full items-center justify-center font-black text-xs bg-[var(--yellow)] text-[var(--p900)]" title="Qualified for the final (provisional)">Q</span>' : ''}</td>` : ''}
                 </tr>`;
             }).join('');
             const title = `${GENDER_LABEL[g.gender] || 'Other'} · ${g.category === 'OVERALL' ? 'Overall' : g.category}`;
             return `<div class="glass rounded-3xl overflow-hidden">
                 <div class="rainbow-bar !h-1"></div>
                 <div class="px-6 py-4 flex items-center justify-between bg-white/5">
-                    <h3 class="font-black text-lg uppercase tracking-wide"><i class="fa-solid fa-trophy text-[var(--yellow)] mr-2"></i>${esc(SPORT_LABEL[resultsSport])} · ${esc(title)}</h3>
+                    <h3 class="font-black text-lg uppercase tracking-wide"><i class="fa-solid ${qualView ? 'fa-ranking-star' : 'fa-trophy'} text-[var(--yellow)] mr-2"></i>${esc(SPORT_LABEL[resultsSport])} · ${qualView ? 'Qualifying ranking · ' : ''}${esc(title)}</h3>
                     <span class="chip bg-white/10">${finished}/${ranked.length} finished</span>
                 </div>
                 <div class="overflow-x-auto"><table class="w-full text-left text-sm">
                     <thead><tr class="text-[11px] uppercase tracking-wider text-white/55 border-b border-white/10">
                         <th class="py-2 px-4 text-center">Rank</th><th class="py-2 px-4">Athlete</th><th class="py-2 px-4">Country</th>
-                        <th class="py-2 px-4">Category</th><th class="py-2 px-4">Heat</th><th class="py-2 px-4 text-right">Time</th><th class="py-2 px-4 text-right">Gap</th>
+                        <th class="py-2 px-4">Category</th><th class="py-2 px-4">Heat</th><th class="py-2 px-4 text-right">Time</th><th class="py-2 px-4 text-right">Gap</th>${qualView ? '<th class="py-2 px-2 text-center">Final</th>' : ''}
                     </tr></thead>
                     <tbody class="divide-y divide-white/5">${rows}</tbody>
                 </table></div>
+                ${qualView ? '<p class="px-6 py-3 text-xs text-white/55 border-t border-white/10">Qualifying round. <b class="text-[var(--yellow)]">Q</b> = qualified for the final: 5 best times of all heats per gender (provisional until the last heat).</p>' : ''}
             </div>`;
         }).join('');
     }
@@ -2370,7 +2388,8 @@
         const evDate = (schedule.find(e => e.sport === sport)?._start) || null;
         const dateTxt = evDate ? new Date(evDate).toLocaleDateString('en-GB', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
         const key = e => [e.country, up(e.first_name), up(e.last_name), e.gender].join('|');
-        const finalistKeys = new Set(finals.map(key));
+        const qIdsPdf = qualifiedIds(sport);
+        const finalistKeys = new Set(finals.length ? finals.map(key) : qualifiedIds(sport).size ? quals.filter(e => qIdsPdf.has(e.id)).map(key) : []);
         const medalRGB = [[255, 199, 44], [200, 205, 216], [212, 138, 74]];
 
         const sections = [];
@@ -2385,7 +2404,7 @@
         });
         if (isRow) ['GIRLS', 'BOYS'].forEach(g => {
             const ql = quals.filter(e => e.gender === g);
-            if (ql.length) sections.push({ title: `QUALIFYING HEATS · OVERALL RANKING · ${GENDER_LABEL[g].toUpperCase()}`, list: ql, medals: !finals.length, heatCol: true, qual: finals.length > 0 });
+            if (ql.length) sections.push({ title: `QUALIFYING HEATS · OVERALL RANKING · ${GENDER_LABEL[g].toUpperCase()}`, list: ql, medals: false, heatCol: true, qual: true });
         });
 
         let y = 44;
@@ -2422,7 +2441,7 @@
                 willDrawCell: d => { if (sec.medals && d.section === 'body' && d.column.index === 0 && ranked[d.row.index]?._pos <= 3 && ranked[d.row.index]?._pos) d.cell.text = ['']; }
             });
             y = doc.lastAutoTable.finalY + 6;
-            if (sec.qual) { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120); doc.text('Q = qualified for the final (5 best times).', 14, y); y += 6; }
+            if (sec.qual) { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120); doc.text(finals.length ? 'Q = qualified for the final (5 best times).' : 'Qualifying round. Q = qualified for the final (5 best times of all heats, provisional).', 14, y); y += 6; }
             y += 4;
         });
 
