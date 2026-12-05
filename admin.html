@@ -901,17 +901,21 @@
         return `<div class="grid grid-cols-2 ${compact ? 'gap-x-3 gap-y-1.5 text-[11px]' : 'gap-x-5 gap-y-1 text-xs min-w-[330px]'}">${codes.map(c =>
             `<span class="grid ${compact ? 'grid-cols-[20px_30px_auto] gap-1.5' : 'grid-cols-[24px_34px_auto] gap-2'} items-center whitespace-nowrap" title="${esc(countryName(c))}${c === 'CA' ? ' (Quebec)' : ''}"><img src="https://flagcdn.com/w40/${c.toLowerCase()}.png" alt="" class="w-6 h-4 object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold">${esc(COUNTRY_BY_ISO2[c]?.iso3 || c)}</span><span class="font-mono text-white/85">${tzTime(e._start, COUNTRY_TZ[c])}–${tzTime(e._end, COUNTRY_TZ[c])}</span></span>`).join('')}</div>`;
     }
-    // Lane (position in the EXR lobby) of each athlete in a rowing country heat.
+    // Lane (position in the EXR lobby) of each athlete in a rowing heat; in the finals the country flag is shown too.
+    function laneChip(x, withCountry) {
+        const flag = withCountry && x.country ? `<img src="https://flagcdn.com/w40/${x.country.toLowerCase()}.png" alt="" class="w-5 h-3.5 object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold text-white/60">${esc(COUNTRY_BY_ISO2[x.country]?.iso3 || x.country)}</span>` : '';
+        return `<span class="inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-2.5 py-1 text-xs"><span class="font-black text-[var(--yellow)]">Lane ${x.lane}</span>${flag}<span class="font-semibold text-white/80">${esc(titleCase(x.first_name))}</span> <span class="font-black">${esc(up(x.last_name))}</span></span>`;
+    }
     function laneChips(e) {
-        if (e.sport !== 'ROWING' || /FINAL/i.test(e.heat)) return '';
+        if (e.sport !== 'ROWING') return '';
         const ls = entries.filter(x => x.sport === 'ROWING' && x.heat === e.heat && x.gender === e.gender && x.lane).sort((a, b) => a.lane - b.lane);
-        return ls.map(x => `<span class="inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-2.5 py-1 text-xs"><span class="font-black text-[var(--yellow)]">Lane ${x.lane}</span><span class="font-semibold text-white/80">${esc(titleCase(x.first_name))}</span> <span class="font-black">${esc(up(x.last_name))}</span></span>`).join('');
+        return ls.map(x => laneChip(x, /FINAL/i.test(e.heat))).join('');
     }
     function laneRow(e, showYours) {
-        if (e.sport !== 'ROWING' || /FINAL/i.test(e.heat)) return '';
+        if (e.sport !== 'ROWING') return '';
         const ls = entries.filter(x => x.sport === 'ROWING' && x.heat === e.heat && x.gender === e.gender && x.lane).sort((a, b) => a.lane - b.lane);
         if (!ls.length) return '';
-        const chips = ls.map(x => `<span class="inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-2.5 py-1 text-xs"><span class="font-black text-[var(--yellow)]">Lane ${x.lane}</span><span class="font-semibold text-white/80">${esc(titleCase(x.first_name))}</span> <span class="font-black">${esc(up(x.last_name))}</span></span>`).join('');
+        const chips = ls.map(x => laneChip(x, /FINAL/i.test(e.heat))).join('');
         return `<tr><td colspan="${showYours ? 7 : 6}" class="px-4 pb-3 pt-0"><div class="flex flex-wrap gap-1.5">${chips}</div></td></tr>`;
     }
     function renderSchedule() {
@@ -921,7 +925,8 @@
         const showYours = !viewerInRio();
         let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
         $('sch-your-tz').innerText = showYours && tz ? `“Your time” uses your device time zone (${tz}).` : '';
-        const list = schedule.filter(e => scheduleSport === 'ALL' || e.sport === scheduleSport);
+        // Events with hidden: true in config.gym_schedule are not shown (e.g. rowing country heats once the finals are set).
+        const list = schedule.filter(e => !e.hidden && (scheduleSport === 'ALL' || e.sport === scheduleSport));
         if (!list.length) {
             box.innerHTML = `<div class="glass rounded-3xl p-10 text-center text-white/60"><i class="fa-solid fa-calendar-xmark text-3xl mb-3 block"></i>The schedule has not been published yet.</div>`;
             return;
@@ -2491,12 +2496,12 @@
         };
         const pageSport = [];
         // ---- Rowing
-        const rowEv = sport !== 'ROWING' ? [] : schedule.filter(e => e.sport === 'ROWING' && e.heat && e.heat !== 'FINAL' && !e.test);
+        const rowEv = sport !== 'ROWING' ? [] : schedule.filter(e => e.sport === 'ROWING' && e.heat && !e.test && !e.hidden);
         if (rowEv.length) {
             pageSport.push('ROWING');
             let y = 44;
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 100);
-            doc.text('Country heats: Girls 20 min, then Boys 20 min. 1000 m, all athletes of the heat row at the same time in the EXR lobby.', 14, y); y += 7;
+            doc.text(rowEv.some(ev => ev.heat !== 'FINAL') ? 'Country heats: Girls 20 min, then Boys 20 min. 1000 m, all athletes of the heat row at the same time in the EXR lobby.' : `Finals: ${rowEv[0].finalists || 5} best qualifying times per gender. 1000 m, all finalists row at the same time in the EXR lobby.`, 14, y); y += 7;
             rowEv.forEach(ev => {
                 const list = entries.filter(x => x.sport === 'ROWING' && x.heat === ev.heat && x.gender === ev.gender).sort((a, b) => (a.lane || 99) - (b.lane || 99) || up(a.last_name).localeCompare(up(b.last_name)));
                 if (!list.length) return;
@@ -2506,7 +2511,7 @@
                 title(`${ev.heat.replace(/\s*-\s*/, ' · ')} · ${GENDER_LABEL[ev.gender].toUpperCase()}`, y, `${rioTime(ev._start)}–${rioTime(ev._end)} Rio${loc ? ' · ' + loc : ''}`);
                 y = table(y + 2.5, ['Lane', 'Athlete', 'Country'], list.map(e => [e.lane || '-', name(e), ctry(e.country)]), { 0: { halign: 'center', cellWidth: 16, fontStyle: 'bold' } }) + 8;
             });
-            const fin = schedule.filter(e => e.sport === 'ROWING' && e.heat === 'FINAL' && !e.test);
+            const fin = schedule.filter(e => e.sport === 'ROWING' && e.heat === 'FINAL' && !e.test && !rowEv.includes(e));
             if (fin.length) {
                 if (y > 255) { doc.addPage(); pageSport.push('ROWING'); y = 44; }
                 title('FINALS', y); y += 5;
