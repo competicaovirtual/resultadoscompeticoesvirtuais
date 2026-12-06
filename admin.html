@@ -1131,7 +1131,10 @@
             order.forEach(o => steps.push({ sport: 'ROWING', gender: o.gender, cat: 'ALL', heat: o.heat }));
         }
         ['GIRLS', 'BOYS'].forEach(gender => allCategories(qualifyingEntries('CYCLING')).forEach(cat => steps.push({ sport: 'CYCLING', gender, cat, heat: 'ALL' })));
-        return steps;
+        // optional filters for TV/OBS: ?sport=cycling|rowing & ?gender=girls|boys
+        const qs = new URLSearchParams(location.search);
+        const fSport = up(qs.get('sport') || ''), fGender = up(qs.get('gender') || '');
+        return steps.filter(st => (!fSport || st.sport === fSport) && (!fGender || st.gender === fGender));
     }
     function tvStepHasResults(s) {
         return leaderboardGroups(s.sport, s.gender, s.cat, s.heat).some(g => g.list.some(e => (e.status === 'OK' && e.time_ms) || (e.status && e.status !== 'OK')));
