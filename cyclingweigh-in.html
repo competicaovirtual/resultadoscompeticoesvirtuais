@@ -306,9 +306,9 @@
                             <p class="label"><i class="fa-solid fa-circle-play mr-1"></i>Watch: how to download and upload your .FIT file</p>
                             <video src="media/fit-upload-guide.mp4" poster="media/fit-upload-guide.jpg" controls playsinline preload="metadata" class="w-full rounded-2xl border border-white/15 bg-black/40"></video>
                         </div>
-                        <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
-                            <p class="font-black text-sm mb-2"><i class="fa-solid fa-list-check text-[var(--yellow)] mr-2"></i>Files received – <span id="fit-list-title">select a country</span></p>
-                            <ul id="fit-received" class="text-sm space-y-1"></ul>
+                        <div class="rounded-2xl border-2 border-[var(--red)]/70 bg-[var(--red)]/15 p-4 text-sm space-y-1">
+                            <p class="font-black"><i class="fa-solid fa-weight-scale mr-2 text-[var(--red)]"></i>Weight in ROUVY = weigh-in weight</p>
+                            <p class="text-white/80">The weight set in the athlete's ROUVY profile during the race must be <strong>exactly the weight approved in the weigh-in</strong>. The .FIT file is checked automatically and any difference is reported to the jury.</p>
                         </div>
                     </div>
                 </div>
@@ -357,9 +357,17 @@
                                 <li>The scale showing <strong>0.0</strong>, then you stepping on it with the <strong>weight clearly readable</strong>.</li>
                             </ul>
                         </div>
+                        <div class="rounded-2xl border-2 border-[var(--red)]/70 bg-[var(--red)]/15 p-4 text-sm text-white/85 space-y-1">
+                            <p class="font-extrabold text-white"><i class="fa-solid fa-triangle-exclamation text-[var(--red)] mr-2"></i>Your ROUVY weight must be your weigh-in weight</p>
+                            <ul class="list-disc pl-6 space-y-0.5">
+                                <li>After the weigh-in, set in the ROUVY app <strong>exactly the same weight</strong> you declared here (ROUVY → Settings → Profile → Weight).</li>
+                                <li>This weight <strong>must not be changed</strong> until the end of your race, including on competition day.</li>
+                                <li>The weight saved in your race <strong>.FIT file</strong> is compared automatically with your approved weigh-in. Any difference is reported to the jury and may lead to a warning or disqualification.</li>
+                            </ul>
+                        </div>
                         <label class="flex items-start gap-3 text-sm text-white/80">
                             <input type="checkbox" id="w-consent" required class="mt-1 w-4 h-4 accent-[var(--yellow)]">
-                            <span>I confirm the information is true and agree that my data and video are used only by the technical team to verify my eligibility.</span>
+                            <span>I confirm the information is true, that I will race with this same weight set in ROUVY, and agree that my data and video are used only by the technical team to verify my eligibility.</span>
                         </label>
                         <button type="submit" id="w-submit" class="btn btn-yellow w-full sm:w-auto"><i class="fa-solid fa-paper-plane"></i>Submit weigh-in</button>
                         <p id="w-progress" class="hidden text-sm font-bold text-[var(--yellow)]"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Uploading video… please keep this page open.</p>
@@ -367,6 +375,7 @@
 
                     <div id="weighin-success" class="hidden rounded-2xl bg-[var(--green)]/20 border border-[var(--green)]/40 p-5 space-y-2">
                         <p class="font-black text-lg"><i class="fa-solid fa-circle-check mr-2"></i>Weigh-in received!</p>
+                        <p class="text-sm"><i class="fa-solid fa-weight-scale mr-1"></i>Now set <strong>this same weight</strong> in your ROUVY profile and do not change it until the end of your race.</p>
                         <p class="text-sm">Save your <strong>submission code</strong> to check your status later:</p>
                         <div class="flex flex-wrap gap-2 items-center">
                             <code id="w-code" class="font-mono text-sm bg-black/30 rounded-lg px-3 py-2 break-all"></code>
@@ -2305,6 +2314,7 @@
                     <div class="rounded-xl bg-black/20 py-2"><span class="block text-[10px] text-white/50 font-bold">BMI</span><span class="font-black">${bmi}</span></div>
                 </div>
                 ${w.status === 'APPROVED' ? powerBlock(w) : ''}
+                ${w.status === 'APPROVED' ? fitBlock(w) : ''}
                 <p class="text-xs text-white/50">Submitted ${new Date(w.submitted_at).toLocaleString('en-GB')}${w.reviewed_at ? ` · reviewed ${new Date(w.reviewed_at).toLocaleString('en-GB')}` : ''}</p>
                 ${w.review_note ? `<p class="text-xs"><strong>Note:</strong> ${esc(w.review_note)}</p>` : ''}
                 <div>
@@ -2769,7 +2779,7 @@
         const keep = sel.value;
         sel.innerHTML = (c && g) ? `<option value="">Select athlete…</option>` + list.map(e => `<option value="${e.id}">${esc(sortName(e))}${e.username ? ' · ' + esc(e.username) : ''}</option>`).join('') : '<option value="">Select country and race</option>';
         if (keep && list.some(e => String(e.id) === keep)) sel.value = keep;
-        $('fit-list-title').innerText = c ? countryName(c) : 'select a country';
+        if (!$('fit-received')) { renderFitStatus(); return; }
         const all = entries.filter(e => e.sport === 'CYCLING' && e.country === c).sort((a, b) => (a.gender > b.gender ? 1 : -1) || sortName(a).localeCompare(sortName(b)));
         $('fit-received').innerHTML = c ? all.map(e => { const t = fitReceived.get(Number(e.id)); return `<li class="flex justify-between gap-2"><span>${t ? '<i class="fa-solid fa-circle-check text-[var(--green)] mr-1"></i>' : '<i class="fa-regular fa-circle text-white/40 mr-1"></i>'}${esc(sortName(e))} <span class="text-white/50 text-xs">${e.gender === 'GIRLS' ? 'Girls' : 'Boys'}</span></span><span class="text-xs ${t ? 'text-[var(--green)]' : 'text-white/50'}">${t ? 'received ' + esc(new Date(t).toLocaleTimeString('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })) : 'missing'}</span></li>`; }).join('') : '';
         renderFitStatus();
@@ -2780,7 +2790,7 @@
         const cur = $('f-country').value;
         $('f-country').innerHTML = `<option value="">Select…</option>` + [...cyc].sort((a, b) => countryName(a).localeCompare(countryName(b))).map(cc => `<option value="${esc(cc)}">${esc(countryName(cc))}</option>`).join('');
         if (cur) $('f-country').value = cur;
-        await loadFitReceived();
+        if (isAdmin) await loadFitReceived();
         renderFitAthletes();
     }
     // Minimal FIT reader: user profile weight, session totals, devices.
@@ -2789,7 +2799,7 @@
         const hs = u8[0];
         if (buf.byteLength < 14 || String.fromCharCode(u8[8], u8[9], u8[10], u8[11]) !== '.FIT') throw new Error('This is not a valid .FIT file.');
         const end = hs + dv.getUint32(4, true);
-        const defs = {}, out = { devices: [] };
+        const defs = {}, out = { devices: [], recs: [], events: [] };
         const BASE = { 0x00: [1, 'u8', 0xFF], 0x01: [1, 's8', 0x7F], 0x02: [1, 'u8', 0xFF], 0x83: [2, 's16', 0x7FFF], 0x84: [2, 'u16', 0xFFFF], 0x85: [4, 's32', 0x7FFFFFFF], 0x86: [4, 'u32', 0xFFFFFFFF], 0x0A: [1, 'u8', 0], 0x8B: [2, 'u16', 0], 0x8C: [4, 'u32', 0], 0x0D: [1, 'u8', 0xFF] };
         const rd = (p, bt, sz, le) => {
             if (bt === 0x07) { let t = ''; for (let i = 0; i < sz && u8[p + i]; i++) t += String.fromCharCode(u8[p + i]); return t; }
@@ -2800,7 +2810,14 @@
         let p = hs;
         while (p < end) {
             const h = u8[p++];
-            if (h & 0x80) { const d = defs[(h >> 5) & 3]; p += d.size; continue; }
+            if (h & 0x80) {
+                const d = defs[(h >> 5) & 3]; if (!d) throw new Error('Corrupted .FIT file.');
+                const r = {}; let q = p;
+                d.fields.forEach(([f, sz, bt]) => { r[f] = rd(q, bt, sz, d.le); q += sz; });
+                p += d.size;
+                if (d.g === 20 && out._lastTs != null) { let ts = (out._lastTs & ~0x1F) + (h & 0x1F); if (ts < out._lastTs) ts += 0x20; out._lastTs = ts; out.recs.push({ t: ts, p: r[7], hr: r[3], cad: r[4] }); }
+                continue;
+            }
             const lt = h & 0x0F;
             if (h & 0x40) {
                 const le = u8[p + 1] === 0, g = le ? dv.getUint16(p + 2, true) : dv.getUint16(p + 2, false), nf = u8[p + 4];
@@ -2813,12 +2830,49 @@
                 const r = {}; let q = p;
                 d.fields.forEach(([f, sz, bt]) => { r[f] = rd(q, bt, sz, d.le); q += sz; });
                 p += d.size;
+                if (r[253] != null) out._lastTs = r[253];
                 if (d.g === 3 && r[4] != null) out.weight = r[4] / 10;
-                if (d.g === 18) Object.assign(out, { timer: r[7] != null ? r[7] / 1000 : null, start: r[2] != null ? new Date((r[2] + 631065600) * 1000) : null, distance: r[9] != null ? r[9] / 100 : null, avgP: r[20], maxP: r[21], avgHR: r[16], maxHR: r[17] });
-                if (d.g === 23 && r[27]) out.devices.push(r[27]);
+                if (d.g === 20 && r[253] != null) out.recs.push({ t: r[253], p: r[7], hr: r[3], cad: r[4] });
+                if (d.g === 21 && r[253] != null) out.events.push({ t: r[253], ev: r[0], type: r[1] });
+                if (d.g === 18) Object.assign(out, { np: r[34], timer: r[7] != null ? r[7] / 1000 : null, start: r[2] != null ? new Date((r[2] + 631065600) * 1000) : null, distance: r[9] != null ? r[9] / 100 : null, avgP: r[20], maxP: r[21], avgHR: r[16], maxHR: r[17] });
+                if (d.g === 23) { const nm = r[27] || (r[2] != null ? (FIT_MAKERS[r[2]] || 'Maker ' + r[2]) + (r[4] != null ? ' #' + r[4] : '') : ''); const lab = [nm, r[3] ? 'SN ' + r[3] : ''].filter(Boolean).join(' '); if (lab && !out.devices.includes(lab)) out.devices.push(lab); }
             }
         }
+        out.analysis = analyzeFit(out);
+        delete out.recs; delete out._lastTs;
         return out;
+    }
+    const FIT_MAKERS = { 1: 'Garmin', 32: 'Wahoo', 89: 'Tacx', 260: 'Zwift', 69: 'Stages', 263: 'Favero' };
+    // Race analysis from the 1 s records: power (avg, NP, best efforts), W/kg with the app weight, HR, cadence, gaps.
+    function analyzeFit(x) {
+        const recs = (x.recs || []).filter(r => r.t != null).sort((a, b) => a.t - b.t);
+        if (!recs.length) return { samples: 0 };
+        const t0 = recs[0].t, t1 = recs[recs.length - 1].t, n = t1 - t0 + 1;
+        const pw = new Array(n).fill(0), seen = new Array(n).fill(false);
+        let gaps = 0, gapSec = 0, hrN = 0, hrS = 0, hrMax = 0, cadN = 0, cadS = 0, pMax = 0;
+        recs.forEach((r, i) => {
+            const k = r.t - t0; seen[k] = true; pw[k] = r.p || 0; pMax = Math.max(pMax, r.p || 0);
+            if (r.hr > 0) { hrN++; hrS += r.hr; hrMax = Math.max(hrMax, r.hr); }
+            if (r.cad > 0) { cadN++; cadS += r.cad; }
+            if (i && r.t - recs[i - 1].t > 3) { gaps++; gapSec += r.t - recs[i - 1].t - 1; }
+        });
+        for (let k = 1; k < n; k++) if (!seen[k]) pw[k] = pw[k - 1]; // short holes: hold last value
+        const sum = pw.reduce((a, b) => a + b, 0), avg = sum / n;
+        const best = d => { if (n < d) return null; let s = 0, m = 0; for (let k = 0; k < n; k++) { s += pw[k]; if (k >= d) s -= pw[k - d]; if (k >= d - 1) m = Math.max(m, s); } return Math.round(m / d); };
+        let np = null;
+        if (n >= 30) { let s = 0, q = 0, c = 0; for (let k = 0; k < n; k++) { s += pw[k]; if (k >= 30) s -= pw[k - 30]; if (k >= 29) { q += (s / 30) ** 4; c++; } } np = Math.round((q / c) ** 0.25); }
+        const W = x.weight;
+        const firstMin = n >= 60 ? Math.round(pw.slice(0, 60).reduce((a, b) => a + b, 0) / 60) : null;
+        const lastMin = n >= 60 ? Math.round(pw.slice(-60).reduce((a, b) => a + b, 0) / 60) : null;
+        const pauses = (x.events || []).filter(e => e.ev === 0 && e.type === 4).length; // timer stop_all
+        return {
+            samples: recs.length, duration_s: n, avg_power: Math.round(avg * 10) / 10, np: x.np ?? np, np_calc: np, max_power: pMax,
+            best_5s: best(5), best_1min: best(60), best_5min: best(300), best_20min: best(1200), first_min: firstMin, last_min: lastMin,
+            wkg_avg: W ? Math.round(avg / W * 100) / 100 : null, wkg_np: W && (x.np ?? np) ? Math.round((x.np ?? np) / W * 100) / 100 : null, wkg_20min: W && best(1200) ? Math.round(best(1200) / W * 100) / 100 : null,
+            avg_hr: hrN ? Math.round(hrS / hrN) : null, max_hr: hrMax || null, hr_coverage: Math.round(hrN / recs.length * 100),
+            avg_cadence: cadN ? Math.round(cadS / cadN) : null, gaps, gap_s: gapSec, timer_stops: pauses,
+            devices: x.devices || [], weight_app: W ?? null, version: 1
+        };
     }
     const fmtDur = s => s == null ? '—' : `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
     let fitParsed = null;
@@ -2830,7 +2884,7 @@
         if (!f) return;
         try {
             fitParsed = parseFit(await f.arrayBuffer());
-            pv.innerText = `Read from file → start ${fitParsed.start ? fitDate(fitParsed.start) : '—'} · time ${fmtDur(fitParsed.timer)} · distance ${fitParsed.distance ? (fitParsed.distance / 1000).toFixed(2) + ' km' : '—'} · weight in app ${fitParsed.weight ?? '—'} kg · avg power ${fitParsed.avgP ?? '—'} W`;
+            pv.innerText = `Read from file → start ${fitParsed.start ? fitDate(fitParsed.start) : '—'} · time ${fmtDur(fitParsed.timer)} · distance ${fitParsed.distance ? (fitParsed.distance / 1000).toFixed(2) + ' km' : '—'} · weight in app ${fitParsed.weight ?? '—'} kg`;
             pv.classList.remove('hidden');
         } catch (e) { pv.innerText = '⚠ ' + e.message; pv.classList.remove('hidden'); }
     }
@@ -2858,7 +2912,8 @@
                 code, entry_id: id, file_path: path, file_name: f.name.slice(0, 200), file_size: f.size,
                 fit_weight_kg: x.weight ?? null, fit_timer_s: x.timer ?? null, fit_start: x.start ? x.start.toISOString() : null,
                 fit_avg_power: x.avgP ?? null, fit_max_power: x.maxP ?? null, fit_avg_hr: x.avgHR ?? null, fit_max_hr: x.maxHR ?? null,
-                fit_distance_m: x.distance ?? null, fit_devices: (x.devices || []).join(' | ').slice(0, 500) || null
+                fit_distance_m: x.distance ?? null, fit_devices: (x.devices || []).join(' | ').slice(0, 500) || null,
+                fit_analysis: x.analysis || null
             });
             if (ins.error) throw new Error(ins.error.message);
             $('fit-form').classList.add('hidden'); $('fit-success').classList.remove('hidden');
@@ -2873,22 +2928,119 @@
         updateFitName(); $('fit-success').classList.add('hidden'); $('fit-form').classList.remove('hidden');
     }
     // ---------- admin ----------
+    // Latest approved weigh-in per linked athlete.
+    function approvedWeighin(entryId) {
+        let best = null; (weighins || []).forEach(w => { if (w.status === 'APPROVED' && Number(w.entry_id) === Number(entryId) && (!best || w.submitted_at > best.submitted_at)) best = w; });
+        return best;
+    }
+    const latestFit = entryId => fitUploads.filter(x => Number(x.entry_id) === Number(entryId)).sort((a, b) => b.submitted_at > a.submitted_at ? 1 : -1)[0] || null;
+    // Automatic checks of a .FIT upload. level: ok | warn | bad
+    function fitChecks(u, e) {
+        const a = u.fit_analysis || {}, out = [], w = approvedWeighin(u.entry_id);
+        const app = u.fit_weight_kg != null ? Number(u.fit_weight_kg) : null, wi = w ? Number(w.weight_kg) : (u.weighin_weight_kg != null ? Number(u.weighin_weight_kg) : null);
+        if (app == null) out.push({ level: 'bad', key: 'weight', text: 'No weight found in the .FIT file' });
+        else if (wi == null) out.push({ level: 'warn', key: 'weight', text: `App weight ${app} kg · no approved weigh-in linked` });
+        else {
+            const d = Math.round((app - wi) * 10) / 10;
+            if (d === 0) out.push({ level: 'ok', key: 'weight', text: `App weight ${app} kg = weigh-in ${wi} kg` });
+            else out.push({ level: Math.abs(d) > 0.5 ? 'bad' : 'warn', key: 'weight', text: `WEIGHT DIFFERENT: app ${app} kg vs weigh-in ${wi} kg (${d > 0 ? '+' : ''}${d.toFixed(1)} kg${d < 0 ? ', lighter in the app' : ''})` });
+        }
+        const evs = schedule.filter(x => x.sport === 'CYCLING' && x.gender === (e?.gender || u.gender));
+        if (u.fit_start && evs.length) {
+            const st = new Date(u.fit_start), ev = evs.slice().sort((x, y) => Math.abs(x._start - st) - Math.abs(y._start - st))[0];
+            const early = Math.round((ev._start - st) / 1000);
+            if (Math.abs(st - ev._start) > 6 * 3600e3) out.push({ level: 'bad', key: 'start', text: `Activity on ${fitDate(st)}: not the race` });
+            else if (early > 0) out.push({ level: early > 5 ? 'bad' : 'warn', key: 'start', text: `Started ${early} s before the official start` });
+        }
+        if (a.samples != null) {
+            if (!a.avg_hr) out.push({ level: 'warn', key: 'hr', text: 'No heart rate recorded' });
+            else if (a.hr_coverage < 90) out.push({ level: 'warn', key: 'hr', text: `Heart rate in only ${a.hr_coverage}% of the race` });
+            if (a.gaps || a.timer_stops) out.push({ level: 'bad', key: 'gaps', text: `Data gaps: ${a.gaps} (${a.gap_s} s)${a.timer_stops ? ` · ${a.timer_stops} timer stop(s)` : ''}` });
+        }
+        if (e && e.time_ms != null && u.fit_timer_s != null) {
+            const d = Number(u.fit_timer_s) - e.time_ms / 1000;
+            if (Math.abs(d) >= 1) out.push({ level: 'warn', key: 'time', text: `File time ${fmtDur(Number(u.fit_timer_s))} vs official ${fmtDur(e.time_ms / 1000)} (${d > 0 ? '+' : ''}${d.toFixed(1)} s)` });
+        }
+        if (w && a.avg_power) {
+            const p = weighinPower(w), c = p && p.gender ? (p.gender === 'GIRLS' ? p.girls : p.boys) : null;
+            if (c && a.avg_power > c.high * 1.1) out.push({ level: 'warn', key: 'power', text: `Avg power ${Math.round(a.avg_power)} W above the estimate for this athlete (${c.low}–${c.high} W)` });
+        }
+        return out;
+    }
+    const CHK_CLS = { ok: 'text-[var(--green)]', warn: 'text-[var(--yellow)]', bad: 'text-[var(--red)] font-black' };
+    const CHK_ICON = { ok: 'fa-circle-check', warn: 'fa-triangle-exclamation', bad: 'fa-circle-xmark' };
+    const fitLevel = list => list.some(c => c.level === 'bad') ? 'bad' : list.some(c => c.level === 'warn') ? 'warn' : 'ok';
+    // .FIT analysis inside the athlete's weigh-in card (admin only).
+    function fitBlock(w) {
+        if (!w.entry_id) return '';
+        const u = latestFit(w.entry_id), e = entries.find(x => x.id === w.entry_id);
+        if (!u) return `<div class="rounded-xl bg-white/5 border border-white/10 p-3 text-xs text-white/60"><i class="fa-solid fa-file-circle-question mr-1"></i>Race .FIT file not received yet.</div>`;
+        const a = u.fit_analysis || {}, chk = fitChecks(u, e), lv = fitLevel(chk);
+        const W = u.fit_weight_kg != null ? Number(u.fit_weight_kg) : null;
+        const cell = (lab, v, sub) => `<div class="rounded-lg bg-black/25 py-1.5 px-2"><span class="block text-[9px] text-white/50 font-bold">${lab}</span><span class="font-black text-sm">${v ?? '—'}</span>${sub ? `<span class="block text-[10px] text-white/55">${sub}</span>` : ''}</div>`;
+        const wk = v => v && W ? (v / W).toFixed(2) + ' W/kg' : '';
+        return `<div class="rounded-xl border p-3 space-y-2 ${lv === 'bad' ? 'border-[var(--red)] bg-[var(--red)]/10' : lv === 'warn' ? 'border-[var(--yellow)]/50 bg-[var(--yellow)]/5' : 'border-[var(--green)]/50 bg-[var(--green)]/5'}">
+            <div class="flex justify-between items-center gap-2"><p class="text-[10px] font-bold tracking-wider text-[var(--yellow)]"><i class="fa-solid fa-file-waveform mr-1"></i>RACE .FIT ANALYSIS (ADMIN ONLY)</p>
+            <span class="text-[10px] text-white/50">${u.late ? '<span class="text-[var(--orange)] font-bold">LATE</span> · ' : ''}sent ${esc(new Date(u.submitted_at).toLocaleString('en-GB', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span></div>
+            <ul class="text-xs space-y-0.5">${chk.map(c => `<li class="${CHK_CLS[c.level]}"><i class="fa-solid ${CHK_ICON[c.level]} mr-1"></i>${esc(c.text)}</li>`).join('')}</ul>
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+                ${cell('APP WEIGHT', W != null ? W + ' kg' : null)}
+                ${cell('AVG POWER', a.avg_power != null ? Math.round(a.avg_power) + ' W' : (u.fit_avg_power != null ? u.fit_avg_power + ' W' : null), wk(a.avg_power ?? u.fit_avg_power))}
+                ${cell('NP', a.np != null ? a.np + ' W' : null, wk(a.np))}
+                ${cell('BEST 20 MIN', a.best_20min != null ? a.best_20min + ' W' : null, wk(a.best_20min))}
+                ${cell('BEST 5 MIN', a.best_5min != null ? a.best_5min + ' W' : null, wk(a.best_5min))}
+                ${cell('BEST 1 MIN', a.best_1min != null ? a.best_1min + ' W' : null, wk(a.best_1min))}
+                ${cell('BEST 5 S / MAX', a.best_5s != null ? `${a.best_5s} / ${a.max_power}` : (u.fit_max_power ?? null), 'W')}
+                ${cell('HEART RATE', a.avg_hr ?? u.fit_avg_hr ? `${a.avg_hr ?? u.fit_avg_hr} / ${a.max_hr ?? u.fit_max_hr ?? '—'}` : null, 'avg / max bpm')}
+                ${cell('CADENCE', a.avg_cadence != null ? a.avg_cadence + ' rpm' : null)}
+            </div>
+            ${a.first_min != null ? `<p class="text-[10px] text-white/55">Pacing: 1st minute ${a.first_min} W · last minute ${a.last_min} W · time in file ${fmtDur(u.fit_timer_s == null ? null : Number(u.fit_timer_s))}</p>` : ''}
+            ${(a.devices || []).length || u.fit_devices ? `<p class="text-[10px] text-white/55"><i class="fa-solid fa-microchip mr-1"></i>${esc((a.devices && a.devices.length ? a.devices.join(' · ') : u.fit_devices.replace(/ \| /g, ' · ')))}</p>` : ''}
+            <div class="flex gap-2">
+                <button onclick="downloadFit(${u.id})" class="btn btn-ghost !py-1 !px-2 text-xs"><i class="fa-solid fa-download"></i>.FIT</button>
+                <button onclick="reanalyzeFit(${u.id})" class="btn btn-ghost !py-1 !px-2 text-xs"><i class="fa-solid fa-rotate"></i>Re-analyse</button>
+            </div>
+        </div>`;
+    }
     async function loadFitUploads() {
         if (!isAdmin) return;
         $('fit-minutes').value = fitMinutes(); $('fit-force').checked = settings.fit_upload?.force_open === true;
         const { data, error } = await sb.from('gym_fit_uploads').select('*').order('submitted_at', { ascending: false });
         if (error) { $('fit-admin').innerHTML = `<p class="text-sm text-[var(--red)]">${esc(error.message)}</p>`; return; }
         fitUploads = data || [];
-        const wi = {}; (weighins || []).filter(w => w.status === 'APPROVED' && w.entry_id).forEach(w => { if (!wi[w.entry_id] || w.submitted_at > wi[w.entry_id].submitted_at) wi[w.entry_id] = w; });
+        // Older uploads without a stored analysis: analyse them once, automatically.
+        const todo = fitUploads.filter(u => !u.fit_analysis && !fitAnalysing.has(u.id));
+        if (todo.length) { todo.forEach(u => fitAnalysing.add(u.id)); Promise.all(todo.map(u => reanalyzeFit(u.id, true))).then(() => loadFitUploads()); }
         const cyc = entries.filter(e => e.sport === 'CYCLING').sort((a, b) => (a.gender > b.gender ? -1 : a.gender < b.gender ? 1 : 0) || (a.time_ms ?? 9e15) - (b.time_ms ?? 9e15));
+        const pos = {}; ['GIRLS', 'BOYS'].forEach(g => cyc.filter(e => e.gender === g && e.time_ms != null).forEach((e, i) => pos[e.id] = i + 1));
         const rows = cyc.map(e => {
-            const u = fitUploads.find(x => Number(x.entry_id) === Number(e.id)), w = wi[e.id];
-            const diff = u && u.fit_weight_kg != null && w ? Number(u.fit_weight_kg) - Number(w.weight_kg) : null;
+            const u = latestFit(e.id), w = approvedWeighin(e.id), a = u?.fit_analysis || {};
+            const chk = u ? fitChecks(u, e) : [], lv = u ? fitLevel(chk) : null;
+            const diff = u && u.fit_weight_kg != null && w ? Math.round((Number(u.fit_weight_kg) - Number(w.weight_kg)) * 10) / 10 : null;
             const st = !u ? '<span class="chip bg-[var(--red)] text-white">MISSING</span>' : u.late ? '<span class="chip bg-[var(--orange)] text-white">LATE</span>' : '<span class="chip bg-[var(--green)] text-white">RECEIVED</span>';
-            return `<tr class="border-t border-white/10"><td class="py-2 pr-3">${st}</td><td class="pr-3">${e.gender === 'GIRLS' ? 'Girls' : 'Boys'}</td><td class="pr-3">${countryDisplay(e.country)} <strong>${esc(sortName(e))}</strong></td><td class="pr-3 font-mono">${u ? esc(new Date(u.submitted_at).toLocaleTimeString('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })) : '—'}</td><td class="pr-3 font-mono">${u ? fmtDur(u.fit_timer_s == null ? null : Number(u.fit_timer_s)) : '—'}</td><td class="pr-3 font-mono">${u?.fit_weight_kg ?? '—'}</td><td class="pr-3 font-mono">${w ? w.weight_kg : '—'}</td><td class="pr-3 font-mono ${diff != null && Math.abs(diff) >= 0.5 ? 'text-[var(--red)] font-black' : ''}">${diff == null ? '—' : (diff > 0 ? '+' : '') + diff.toFixed(1)}</td><td class="pr-3 font-mono">${u?.fit_avg_power ?? '—'}</td><td class="pr-3 font-mono">${u?.fit_avg_hr ?? '—'}</td><td>${u ? `<button onclick="downloadFit(${u.id})" class="btn btn-ghost !py-1 !px-2 text-xs"><i class="fa-solid fa-download"></i></button>` : ''}</td></tr>`;
+            const W = u?.fit_weight_kg != null ? Number(u.fit_weight_kg) : null, avgP = a.avg_power ?? u?.fit_avg_power;
+            const issues = chk.filter(c => c.level !== 'ok');
+            return `<tr class="border-t border-white/10 align-top"><td class="py-2 pr-3">${st}</td><td class="pr-3 font-mono">${pos[e.id] ?? '—'}</td><td class="pr-3">${e.gender === 'GIRLS' ? 'Girls' : 'Boys'}</td><td class="pr-3">${countryDisplay(e.country)} <strong>${esc(sortName(e))}</strong></td><td class="pr-3 font-mono">${u ? esc(new Date(u.submitted_at).toLocaleTimeString('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })) : '—'}</td><td class="pr-3 font-mono">${W ?? '—'}</td><td class="pr-3 font-mono">${w ? w.weight_kg : '—'}</td><td class="pr-3 font-mono ${diff ? (Math.abs(diff) > 0.5 ? 'text-[var(--red)] font-black' : 'text-[var(--yellow)] font-bold') : ''}">${diff == null ? '—' : (diff > 0 ? '+' : '') + diff.toFixed(1)}</td><td class="pr-3 font-mono">${avgP != null ? Math.round(avgP) : '—'}</td><td class="pr-3 font-mono">${a.np ?? '—'}</td><td class="pr-3 font-mono">${avgP != null && W ? (avgP / W).toFixed(2) : '—'}</td><td class="pr-3 font-mono">${a.best_20min ?? '—'}</td><td class="pr-3 font-mono">${a.avg_hr ?? u?.fit_avg_hr ?? '—'}</td><td class="pr-3 text-xs">${!u ? '' : issues.length ? issues.map(c => `<div class="${CHK_CLS[c.level]}"><i class="fa-solid ${CHK_ICON[c.level]} mr-1"></i>${esc(c.text)}</div>`).join('') : '<span class="text-[var(--green)]"><i class="fa-solid fa-circle-check mr-1"></i>All checks OK</span>'}</td><td>${u ? `<button onclick="downloadFit(${u.id})" class="btn btn-ghost !py-1 !px-2 text-xs" title="Download .FIT"><i class="fa-solid fa-download"></i></button>` : ''}</td></tr>`;
         }).join('');
-        const miss = cyc.filter(e => !fitUploads.some(x => Number(x.entry_id) === Number(e.id))).length;
-        $('fit-admin').innerHTML = `<p class="text-sm mb-2"><strong>${cyc.length - miss}</strong> received · <strong class="text-[var(--red)]">${miss}</strong> missing</p><table class="w-full text-sm"><thead class="text-xs text-white/60 text-left"><tr><th class="pr-3">Status</th><th class="pr-3">Race</th><th class="pr-3">Athlete</th><th class="pr-3">Sent</th><th class="pr-3">Time (file)</th><th class="pr-3">Weight app</th><th class="pr-3">Weigh-in</th><th class="pr-3">Diff kg</th><th class="pr-3">Avg W</th><th class="pr-3">Avg HR</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+        const miss = cyc.filter(e => !latestFit(e.id)).length;
+        const flagged = cyc.filter(e => { const u = latestFit(e.id); return u && fitLevel(fitChecks(u, e)) === 'bad'; }).length;
+        $('fit-admin').innerHTML = `<p class="text-sm mb-2"><strong>${cyc.length - miss}</strong> received · <strong class="text-[var(--red)]">${miss}</strong> missing · <strong class="text-[var(--red)]">${flagged}</strong> with a critical flag <span class="text-xs text-white/50">· W/kg uses the weight set in the app. To upload a file received by e-mail, use the public upload form while signed in (deadline does not apply to admins).</span></p><table class="w-full text-sm"><thead class="text-xs text-white/60 text-left"><tr><th class="pr-3">Status</th><th class="pr-3">Pos</th><th class="pr-3">Race</th><th class="pr-3">Athlete</th><th class="pr-3">Sent</th><th class="pr-3">App kg</th><th class="pr-3">Weigh-in kg</th><th class="pr-3">Diff kg</th><th class="pr-3">Avg W</th><th class="pr-3">NP</th><th class="pr-3">W/kg</th><th class="pr-3">20 min W</th><th class="pr-3">Avg HR</th><th class="pr-3">Automatic checks</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+        renderWeighins();
+    }
+    const fitAnalysing = new Set();
+    async function reanalyzeFit(id, silent) {
+        const u = fitUploads.find(x => x.id === id); if (!u) return;
+        try {
+            const dl = await sb.storage.from(FIT_BUCKET).download(u.file_path);
+            if (dl.error) throw new Error(dl.error.message);
+            const x = parseFit(await dl.data.arrayBuffer());
+            const patch = { fit_analysis: x.analysis, fit_weight_kg: x.weight ?? null, fit_avg_power: x.avgP ?? null, fit_max_power: x.maxP ?? null, fit_avg_hr: x.avgHR ?? null, fit_max_hr: x.maxHR ?? null, fit_timer_s: x.timer ?? null, fit_start: x.start ? x.start.toISOString() : null, fit_devices: (x.devices || []).join(' | ').slice(0, 500) || null };
+            const w = approvedWeighin(u.entry_id);
+            if (w) { patch.weighin_weight_kg = Number(w.weight_kg); patch.weight_diff_kg = x.weight != null ? Math.round((x.weight - Number(w.weight_kg)) * 10) / 10 : null; }
+            const r = await sb.from('gym_fit_uploads').update(patch).eq('id', id);
+            if (r.error) throw new Error(r.error.message);
+            if (!silent) await loadFitUploads();
+        } catch (err) { if (!silent) showModal('Analysis failed', err.message, 'error'); else console.warn('FIT analysis', id, err.message); }
     }
     async function downloadFit(id) {
         const u = fitUploads.find(x => x.id === id); if (!u) return;
