@@ -118,6 +118,7 @@
     </header>
 
     <main id="main" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="fit-banner" class="hidden mb-6 rounded-2xl border-2 border-[var(--yellow)] bg-[var(--yellow)]/15 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
 
         <!-- ================= HOME ================= -->
         <section id="tab-home" class="space-y-8 animate-fadeIn">
@@ -253,6 +254,65 @@
 
         <!-- ================= WEIGH-IN ================= -->
         <section id="tab-weighin" class="space-y-6 hidden animate-fadeIn">
+            <div id="fit-section" class="glass rounded-3xl p-6 md:p-8 space-y-6 border-2 border-[var(--yellow)]/60">
+                <div class="grid lg:grid-cols-5 gap-6">
+                    <div class="lg:col-span-3 space-y-5">
+                        <div>
+                            <span class="chip bg-[var(--yellow)] text-[var(--p900)]"><i class="fa-solid fa-file-arrow-up"></i>AFTER YOUR RACE</span>
+                            <h2 class="text-3xl font-black mt-3">Upload your ROUVY .FIT file</h2>
+                            <p class="text-sm text-white/75 mt-1">Every Virtual Cycling athlete must upload the <strong>.FIT file of the race from ROUVY</strong> within <strong class="text-[var(--yellow)]"><span data-fit-minutes>60</span> minutes after the end of the race</strong>. The file is used to verify the result (weight set in the app, time, power and heart rate). Missing files may lead to disqualification.</p>
+                            <p class="text-sm text-white/75 mt-2"><i class="fa-solid fa-users mr-1 text-[var(--yellow)]"></i>The athlete, a coach or the team leader can upload it. No login is needed.</p>
+                        </div>
+                        <div id="fit-status" class="rounded-2xl bg-white/5 border border-white/10 p-4 text-sm"></div>
+                        <form id="fit-form" class="space-y-4" novalidate onsubmit="event.preventDefault(); submitFit();">
+                            <div class="grid sm:grid-cols-3 gap-4">
+                                <div><label class="label" for="f-country">Country *</label><select id="f-country" class="field" required onchange="renderFitAthletes()"></select></div>
+                                <div><label class="label" for="f-gender">Race *</label><select id="f-gender" class="field" required onchange="renderFitAthletes()"><option value="">Select…</option><option value="GIRLS">Girls race</option><option value="BOYS">Boys race</option></select></div>
+                                <div><label class="label" for="f-athlete">Athlete *</label><select id="f-athlete" class="field" required><option value="">Select country and race</option></select></div>
+                            </div>
+                            <div>
+                                <label class="label" for="f-file">ROUVY .FIT file of the race * (max 10 MB)</label>
+                                <input id="f-file" type="file" accept=".fit,.FIT,application/octet-stream" class="hidden" onchange="updateFitName()">
+                                <div class="field flex items-center gap-3 !py-2">
+                                    <button type="button" onclick="$('f-file').click()" class="btn btn-yellow !py-1.5 !px-3 text-sm"><i class="fa-solid fa-file-arrow-up"></i>Choose .FIT file</button>
+                                    <span id="f-file-name" class="text-sm text-white/60 truncate">No file selected</span>
+                                </div>
+                                <div id="f-preview" class="hidden mt-2 rounded-xl bg-black/25 p-3 text-xs font-mono text-white/80"></div>
+                            </div>
+                            <div class="rounded-2xl bg-white/5 border border-white/10 p-4 text-sm text-white/80 space-y-1">
+                                <p class="font-extrabold text-white"><i class="fa-solid fa-circle-info text-[var(--yellow)] mr-2"></i>How to get the file</p>
+                                <ol class="list-decimal pl-6 space-y-0.5">
+                                    <li>Go to <strong>riders.rouvy.com</strong> and log in with the athlete's ROUVY account.</li>
+                                    <li>Open <strong>Calendar</strong> (or the event page → Leaderboard) and click the race activity <strong>"GYMNASIADE 2026 | GIRLS/BOYS HEAT"</strong>.</li>
+                                    <li>Click the <strong>⋯ menu</strong> → <strong>Export / Download .FIT</strong>.</li>
+                                    <li>Come back here and upload the downloaded <strong>.fit</strong> file. Do not rename, edit or convert it.</li>
+                                </ol>
+                            </div>
+                            <label class="flex items-start gap-3 text-sm text-white/80">
+                                <input type="checkbox" id="f-consent" required class="mt-1 w-4 h-4 accent-[var(--yellow)]">
+                                <span>I confirm this is the original, unedited ROUVY file of this athlete's race.</span>
+                            </label>
+                            <button type="submit" id="f-submit" class="btn btn-yellow w-full sm:w-auto"><i class="fa-solid fa-paper-plane"></i>Upload .FIT file</button>
+                            <p id="f-progress" class="hidden text-sm font-bold text-[var(--yellow)]"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Uploading… please keep this page open.</p>
+                        </form>
+                        <div id="fit-success" class="hidden rounded-2xl bg-[var(--green)]/20 border border-[var(--green)]/40 p-5 space-y-2">
+                            <p class="font-black text-lg"><i class="fa-solid fa-circle-check mr-2"></i>.FIT file received!</p>
+                            <p class="text-sm" id="fit-success-text"></p>
+                            <button onclick="resetFitForm()" class="btn btn-ghost !py-1.5 text-xs">Upload another file</button>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="space-y-2">
+                            <p class="label"><i class="fa-solid fa-circle-play mr-1"></i>Watch: how to download and upload your .FIT file</p>
+                            <video src="media/fit-upload-guide.mp4" poster="media/fit-upload-guide.jpg" controls playsinline preload="metadata" class="w-full rounded-2xl border border-white/15 bg-black/40"></video>
+                        </div>
+                        <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
+                            <p class="font-black text-sm mb-2"><i class="fa-solid fa-list-check text-[var(--yellow)] mr-2"></i>Files received – <span id="fit-list-title">select a country</span></p>
+                            <ul id="fit-received" class="text-sm space-y-1"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="grid lg:grid-cols-5 gap-6">
                 <div class="lg:col-span-3 glass rounded-3xl p-6 md:p-8 space-y-6">
                     <div>
@@ -478,6 +538,21 @@
                     </div>
                     <div id="wi-userchk" class="hidden mb-4"></div>
                     <div id="wi-list" class="grid md:grid-cols-2 gap-4"></div>
+                    <div class="border-t border-white/10 pt-5 space-y-3">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="text-lg font-black"><i class="fa-solid fa-file-arrow-up text-[var(--yellow)] mr-2"></i>ROUVY .FIT files (after the race)</h4>
+                                <p class="text-xs text-white/55">Deadline: <span data-fit-minutes>60</span> min after the end of each cycling race. Weight from the file is compared with the approved weigh-in.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <label class="text-xs text-white/70 flex items-center gap-2">Minutes <input id="fit-minutes" type="number" min="10" max="1440" class="field !py-1.5 !w-20 text-sm"></label>
+                                <label class="text-xs text-white/70 flex items-center gap-2"><input id="fit-force" type="checkbox" class="w-4 h-4 accent-[var(--yellow)]">Accept late uploads</label>
+                                <button onclick="saveFitSettings()" class="btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-floppy-disk"></i>Save</button>
+                                <button onclick="loadFitUploads()" class="btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-rotate"></i>Refresh</button>
+                            </div>
+                        </div>
+                        <div id="fit-admin" class="overflow-x-auto"></div>
+                    </div>
                 </div>
 
                 <!-- Settings -->
@@ -600,7 +675,7 @@
 
     let entries = [];
     let weighins = [];
-    let settings = { categories: ['U15', 'U18'], heats: { CYCLING: ['HEAT 1'], ROWING: ['HEAT 1'] }, weighin_open: true };
+    let settings = { categories: ['U15', 'U18'], heats: { CYCLING: ['HEAT 1'], ROWING: ['HEAT 1'] }, weighin_open: true, fit_upload: { minutes: 60, force_open: false } };
     let resultsSport = 'CYCLING';
     let adminSport = 'CYCLING';
     let adminTab = 'results';
@@ -764,7 +839,8 @@
                 categories: Array.isArray(v.categories) ? v.categories.map(String) : settings.categories,
                 heats: { CYCLING: v.heats?.CYCLING || [], ROWING: v.heats?.ROWING || [] },
                 weighin_open: v.weighin_open !== false,
-                weighin_window: v.weighin_window || null
+                weighin_window: v.weighin_window || null,
+                fit_upload: { minutes: Number(v.fit_upload?.minutes) || 60, force_open: v.fit_upload?.force_open === true }
             };
         }
     }
@@ -848,7 +924,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (tab === 'results') renderLeaderboard();
         if (tab === 'schedule') renderSchedule();
-        if (tab === 'weighin') renderWeighinPage();
+        if (tab === 'weighin') { renderWeighinPage(); renderFitSection(); }
         if (tab === 'admin' && isAdmin && adminTab === 'weighins') loadWeighins();
     }
     function openResults(sport) { setResultsSport(sport); switchTab('results'); }
@@ -1399,7 +1475,7 @@
         adminTab = tab;
         document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('active', b.dataset.adminTab === tab));
         document.querySelectorAll('[data-admin-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.adminPane !== tab));
-        if (tab === 'weighins') loadWeighins();
+        if (tab === 'weighins') { loadWeighins().then(loadFitUploads); }
     }
 
     // ============================================================
@@ -2641,6 +2717,193 @@
         }
     });
 
+
+    // ============================================================
+    //  ROUVY .FIT UPLOAD (after each cycling race, deadline = end + N min)
+    // ============================================================
+    const FIT_BUCKET = 'gym-fit';
+    const MAX_FIT_BYTES = 10 * 1024 * 1024;
+    let fitReceived = new Map(), fitUploads = [];
+    const fitMinutes = () => Number(settings.fit_upload?.minutes) || 60;
+    function fitWindow(gender) {
+        const now = new Date();
+        const evs = schedule.filter(e => e.sport === 'CYCLING' && (!gender || e.gender === gender));
+        if (!evs.length) return null;
+        const started = evs.filter(e => e._start <= now).sort((a, b) => b._start - a._start)[0];
+        if (!started) { const next = evs.sort((a, b) => a._start - b._start)[0]; return { state: 'before', ev: next, deadline: new Date(next._end.getTime() + fitMinutes() * 60000) }; }
+        const deadline = new Date(started._end.getTime() + fitMinutes() * 60000);
+        return { state: now <= deadline ? (now < started._end ? 'racing' : 'open') : 'closed', ev: started, deadline };
+    }
+    const fitDate = d => d.toLocaleString('en-GB', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const raceLabel = g => g === 'GIRLS' ? 'Girls race' : 'Boys race';
+    function renderFitBanner() {
+        const box = $('fit-banner'); if (!box) return;
+        const open = ['GIRLS', 'BOYS'].map(g => ({ g, w: fitWindow(g) })).filter(x => x.w && (x.w.state === 'open' || x.w.state === 'racing'));
+        if (!open.length || OBS_MODE) { box.classList.add('hidden'); return; }
+        box.innerHTML = `<div class="text-sm"><p class="font-black text-base"><i class="fa-solid fa-file-arrow-up mr-2 text-[var(--yellow)]"></i>Cyclists: upload your ROUVY .FIT file</p>${open.map(x => `<p>${raceLabel(x.g)} – deadline <strong class="text-[var(--yellow)]">${esc(fitDate(x.w.deadline))}</strong> (Rio time)${x.w.state === 'open' ? ` · <strong>${fmtLeft(x.w.deadline - new Date())} left</strong>` : ' · opens at the finish'}</p>`).join('')}</div><button onclick="switchTab('weighin'); setTimeout(() => $('fit-section').scrollIntoView({ behavior: 'smooth' }), 50);" class="btn btn-yellow !py-2 text-sm shrink-0"><i class="fa-solid fa-upload"></i>Upload .FIT</button>`;
+        box.classList.remove('hidden');
+    }
+    function renderFitStatus() {
+        document.querySelectorAll('[data-fit-minutes]').forEach(el => el.innerText = fitMinutes());
+        const box = $('fit-status'); if (!box) return;
+        const g = $('f-gender').value;
+        const rows = ['GIRLS', 'BOYS'].map(gg => {
+            const w = fitWindow(gg); if (!w) return '';
+            const chip = w.state === 'open' ? `<span class="chip bg-[var(--green)] text-white">OPEN · ${fmtLeft(w.deadline - new Date())} left</span>`
+                : w.state === 'racing' ? `<span class="chip bg-[var(--yellow)] text-[var(--p900)]">Race in progress</span>`
+                : w.state === 'before' ? `<span class="chip bg-white/15 text-white">Opens at the race</span>` : `<span class="chip bg-[var(--red)] text-white">CLOSED</span>`;
+            return `<li class="flex flex-wrap justify-between gap-2 ${g && g !== gg ? 'opacity-60' : ''}"><span><strong>${raceLabel(gg)}</strong> · deadline ${esc(fitDate(w.deadline))} (Rio)</span>${chip}</li>`;
+        }).join('');
+        box.innerHTML = `<p class="font-black mb-2"><i class="fa-solid fa-clock mr-2 text-[var(--yellow)]"></i>Upload deadline: ${fitMinutes()} min after the end of each race</p><ul class="space-y-1">${rows || '<li>No cycling race in the schedule.</li>'}</ul>`;
+        const w = g ? fitWindow(g) : null;
+        $('f-submit').disabled = !!(w && !settings.fit_upload?.force_open && (w.state === 'before' || w.state === 'closed'));
+    }
+    async function loadFitReceived() {
+        const { data, error } = await sb.rpc('gym_fit_received');
+        if (error) { console.warn(error.message); return; }
+        fitReceived = new Map((data || []).map(r => [Number(r.entry_id), r.submitted_at]));
+    }
+    function renderFitAthletes() {
+        const c = $('f-country').value, g = $('f-gender').value, sel = $('f-athlete');
+        const list = entries.filter(e => e.sport === 'CYCLING' && e.country === c && (!g || e.gender === g)).sort((a, b) => sortName(a).localeCompare(sortName(b)));
+        const keep = sel.value;
+        sel.innerHTML = (c && g) ? `<option value="">Select athlete…</option>` + list.map(e => `<option value="${e.id}">${esc(sortName(e))}${e.username ? ' · ' + esc(e.username) : ''}</option>`).join('') : '<option value="">Select country and race</option>';
+        if (keep && list.some(e => String(e.id) === keep)) sel.value = keep;
+        $('fit-list-title').innerText = c ? countryName(c) : 'select a country';
+        const all = entries.filter(e => e.sport === 'CYCLING' && e.country === c).sort((a, b) => (a.gender > b.gender ? 1 : -1) || sortName(a).localeCompare(sortName(b)));
+        $('fit-received').innerHTML = c ? all.map(e => { const t = fitReceived.get(Number(e.id)); return `<li class="flex justify-between gap-2"><span>${t ? '<i class="fa-solid fa-circle-check text-[var(--green)] mr-1"></i>' : '<i class="fa-regular fa-circle text-white/40 mr-1"></i>'}${esc(sortName(e))} <span class="text-white/50 text-xs">${e.gender === 'GIRLS' ? 'Girls' : 'Boys'}</span></span><span class="text-xs ${t ? 'text-[var(--green)]' : 'text-white/50'}">${t ? 'received ' + esc(new Date(t).toLocaleTimeString('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })) : 'missing'}</span></li>`; }).join('') : '';
+        renderFitStatus();
+    }
+    async function renderFitSection() {
+        if (!$('f-country')) return;
+        const cyc = new Set(entries.filter(x => x.sport === 'CYCLING').map(x => x.country).filter(Boolean));
+        const cur = $('f-country').value;
+        $('f-country').innerHTML = `<option value="">Select…</option>` + [...cyc].sort((a, b) => countryName(a).localeCompare(countryName(b))).map(cc => `<option value="${esc(cc)}">${esc(countryName(cc))}</option>`).join('');
+        if (cur) $('f-country').value = cur;
+        await loadFitReceived();
+        renderFitAthletes();
+    }
+    // Minimal FIT reader: user profile weight, session totals, devices.
+    function parseFit(buf) {
+        const dv = new DataView(buf), u8 = new Uint8Array(buf);
+        const hs = u8[0];
+        if (buf.byteLength < 14 || String.fromCharCode(u8[8], u8[9], u8[10], u8[11]) !== '.FIT') throw new Error('This is not a valid .FIT file.');
+        const end = hs + dv.getUint32(4, true);
+        const defs = {}, out = { devices: [] };
+        const BASE = { 0x00: [1, 'u8', 0xFF], 0x01: [1, 's8', 0x7F], 0x02: [1, 'u8', 0xFF], 0x83: [2, 's16', 0x7FFF], 0x84: [2, 'u16', 0xFFFF], 0x85: [4, 's32', 0x7FFFFFFF], 0x86: [4, 'u32', 0xFFFFFFFF], 0x0A: [1, 'u8', 0], 0x8B: [2, 'u16', 0], 0x8C: [4, 'u32', 0], 0x0D: [1, 'u8', 0xFF] };
+        const rd = (p, bt, sz, le) => {
+            if (bt === 0x07) { let t = ''; for (let i = 0; i < sz && u8[p + i]; i++) t += String.fromCharCode(u8[p + i]); return t; }
+            const b = BASE[bt]; if (!b || b[0] !== sz) return null;
+            const v = b[1] === 'u8' ? dv.getUint8(p) : b[1] === 's8' ? dv.getInt8(p) : b[1] === 'u16' ? dv.getUint16(p, le) : b[1] === 's16' ? dv.getInt16(p, le) : b[1] === 'u32' ? dv.getUint32(p, le) : dv.getInt32(p, le);
+            return v === b[2] ? null : v;
+        };
+        let p = hs;
+        while (p < end) {
+            const h = u8[p++];
+            if (h & 0x80) { const d = defs[(h >> 5) & 3]; p += d.size; continue; }
+            const lt = h & 0x0F;
+            if (h & 0x40) {
+                const le = u8[p + 1] === 0, g = le ? dv.getUint16(p + 2, true) : dv.getUint16(p + 2, false), nf = u8[p + 4];
+                p += 5; const fields = []; let size = 0;
+                for (let i = 0; i < nf; i++) { fields.push([u8[p], u8[p + 1], u8[p + 2]]); size += u8[p + 1]; p += 3; }
+                if (h & 0x20) { const nd = u8[p++]; for (let i = 0; i < nd; i++) { size += u8[p + 1]; p += 3; } }
+                defs[lt] = { g, le, fields, size };
+            } else {
+                const d = defs[lt]; if (!d) throw new Error('Corrupted .FIT file.');
+                const r = {}; let q = p;
+                d.fields.forEach(([f, sz, bt]) => { r[f] = rd(q, bt, sz, d.le); q += sz; });
+                p += d.size;
+                if (d.g === 3 && r[4] != null) out.weight = r[4] / 10;
+                if (d.g === 18) Object.assign(out, { timer: r[7] != null ? r[7] / 1000 : null, start: r[2] != null ? new Date((r[2] + 631065600) * 1000) : null, distance: r[9] != null ? r[9] / 100 : null, avgP: r[20], maxP: r[21], avgHR: r[16], maxHR: r[17] });
+                if (d.g === 23 && r[27]) out.devices.push(r[27]);
+            }
+        }
+        return out;
+    }
+    const fmtDur = s => s == null ? '—' : `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+    let fitParsed = null;
+    async function updateFitName() {
+        const f = $('f-file').files[0], el = $('f-file-name'), pv = $('f-preview');
+        fitParsed = null; pv.classList.add('hidden');
+        el.innerText = f ? `${f.name} · ${(f.size / 1024).toFixed(0)} KB` : 'No file selected';
+        el.classList.toggle('text-white/60', !f); el.classList.toggle('text-white', !!f);
+        if (!f) return;
+        try {
+            fitParsed = parseFit(await f.arrayBuffer());
+            pv.innerText = `Read from file → start ${fitParsed.start ? fitDate(fitParsed.start) : '—'} · time ${fmtDur(fitParsed.timer)} · distance ${fitParsed.distance ? (fitParsed.distance / 1000).toFixed(2) + ' km' : '—'} · weight in app ${fitParsed.weight ?? '—'} kg · avg power ${fitParsed.avgP ?? '—'} W`;
+            pv.classList.remove('hidden');
+        } catch (e) { pv.innerText = '⚠ ' + e.message; pv.classList.remove('hidden'); }
+    }
+    async function submitFit() {
+        const id = Number($('f-athlete').value), f = $('f-file').files[0], errs = [];
+        if (!$('f-country').value) errs.push('Please select the country.');
+        if (!$('f-gender').value) errs.push('Please select the race (girls / boys).');
+        if (!id) errs.push('Please select the athlete.');
+        if (!f) errs.push('Please choose the ROUVY .FIT file.');
+        if (f && !/\.fit$/i.test(f.name)) errs.push('The file must be a .FIT file exported from ROUVY.');
+        if (f && f.size > MAX_FIT_BYTES) errs.push('The file is larger than 10 MB.');
+        if (f && !fitParsed) { try { fitParsed = parseFit(await f.arrayBuffer()); } catch (e) { errs.push(e.message); } }
+        if (!$('f-consent').checked) errs.push('Please confirm the declaration.');
+        const w = fitWindow($('f-gender').value);
+        if (w && !settings.fit_upload?.force_open && w.state === 'closed') errs.push(`The upload deadline was ${fitDate(w.deadline)} (Rio time). Please contact the organizers.`);
+        if (w && !settings.fit_upload?.force_open && w.state === 'before') errs.push('The upload opens when your race starts.');
+        if (errs.length) { showModal('Please check the form', errs.join('\n'), 'error'); return; }
+        const code = crypto.randomUUID(), path = `${code}/race-${Date.now()}.fit`, e = entries.find(x => x.id === id);
+        $('f-submit').disabled = true; $('f-progress').classList.remove('hidden');
+        try {
+            const up1 = await sb.storage.from(FIT_BUCKET).upload(path, f, { contentType: 'application/octet-stream', upsert: false });
+            if (up1.error) throw new Error('File upload failed: ' + up1.error.message);
+            const x = fitParsed || {};
+            const ins = await sb.from('gym_fit_uploads').insert({
+                code, entry_id: id, file_path: path, file_name: f.name.slice(0, 200), file_size: f.size,
+                fit_weight_kg: x.weight ?? null, fit_timer_s: x.timer ?? null, fit_start: x.start ? x.start.toISOString() : null,
+                fit_avg_power: x.avgP ?? null, fit_max_power: x.maxP ?? null, fit_avg_hr: x.avgHR ?? null, fit_max_hr: x.maxHR ?? null,
+                fit_distance_m: x.distance ?? null, fit_devices: (x.devices || []).join(' | ').slice(0, 500) || null
+            });
+            if (ins.error) throw new Error(ins.error.message);
+            $('fit-form').classList.add('hidden'); $('fit-success').classList.remove('hidden');
+            $('fit-success-text').innerText = `${e ? sortName(e) : 'Athlete'} – file ${f.name} received at ${new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })} (Rio time).`;
+            await loadFitReceived(); renderFitAthletes();
+        } catch (err) {
+            showModal('Upload failed', err.message + '\n\nPlease try again. If it keeps failing, contact the technical team.', 'error');
+        } finally { $('f-submit').disabled = false; $('f-progress').classList.add('hidden'); }
+    }
+    function resetFitForm() {
+        $('f-athlete').value = ''; $('f-file').value = ''; $('f-consent').checked = false; fitParsed = null;
+        updateFitName(); $('fit-success').classList.add('hidden'); $('fit-form').classList.remove('hidden');
+    }
+    // ---------- admin ----------
+    async function loadFitUploads() {
+        if (!isAdmin) return;
+        $('fit-minutes').value = fitMinutes(); $('fit-force').checked = settings.fit_upload?.force_open === true;
+        const { data, error } = await sb.from('gym_fit_uploads').select('*').order('submitted_at', { ascending: false });
+        if (error) { $('fit-admin').innerHTML = `<p class="text-sm text-[var(--red)]">${esc(error.message)}</p>`; return; }
+        fitUploads = data || [];
+        const wi = {}; (weighins || []).filter(w => w.status === 'APPROVED' && w.entry_id).forEach(w => { if (!wi[w.entry_id] || w.submitted_at > wi[w.entry_id].submitted_at) wi[w.entry_id] = w; });
+        const cyc = entries.filter(e => e.sport === 'CYCLING').sort((a, b) => (a.gender > b.gender ? -1 : a.gender < b.gender ? 1 : 0) || (a.time_ms ?? 9e15) - (b.time_ms ?? 9e15));
+        const rows = cyc.map(e => {
+            const u = fitUploads.find(x => Number(x.entry_id) === Number(e.id)), w = wi[e.id];
+            const diff = u && u.fit_weight_kg != null && w ? Number(u.fit_weight_kg) - Number(w.weight_kg) : null;
+            const st = !u ? '<span class="chip bg-[var(--red)] text-white">MISSING</span>' : u.late ? '<span class="chip bg-[var(--orange)] text-white">LATE</span>' : '<span class="chip bg-[var(--green)] text-white">RECEIVED</span>';
+            return `<tr class="border-t border-white/10"><td class="py-2 pr-3">${st}</td><td class="pr-3">${e.gender === 'GIRLS' ? 'Girls' : 'Boys'}</td><td class="pr-3">${countryDisplay(e.country)} <strong>${esc(sortName(e))}</strong></td><td class="pr-3 font-mono">${u ? esc(new Date(u.submitted_at).toLocaleTimeString('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })) : '—'}</td><td class="pr-3 font-mono">${u ? fmtDur(u.fit_timer_s == null ? null : Number(u.fit_timer_s)) : '—'}</td><td class="pr-3 font-mono">${u?.fit_weight_kg ?? '—'}</td><td class="pr-3 font-mono">${w ? w.weight_kg : '—'}</td><td class="pr-3 font-mono ${diff != null && Math.abs(diff) >= 0.5 ? 'text-[var(--red)] font-black' : ''}">${diff == null ? '—' : (diff > 0 ? '+' : '') + diff.toFixed(1)}</td><td class="pr-3 font-mono">${u?.fit_avg_power ?? '—'}</td><td class="pr-3 font-mono">${u?.fit_avg_hr ?? '—'}</td><td>${u ? `<button onclick="downloadFit(${u.id})" class="btn btn-ghost !py-1 !px-2 text-xs"><i class="fa-solid fa-download"></i></button>` : ''}</td></tr>`;
+        }).join('');
+        const miss = cyc.filter(e => !fitUploads.some(x => Number(x.entry_id) === Number(e.id))).length;
+        $('fit-admin').innerHTML = `<p class="text-sm mb-2"><strong>${cyc.length - miss}</strong> received · <strong class="text-[var(--red)]">${miss}</strong> missing</p><table class="w-full text-sm"><thead class="text-xs text-white/60 text-left"><tr><th class="pr-3">Status</th><th class="pr-3">Race</th><th class="pr-3">Athlete</th><th class="pr-3">Sent</th><th class="pr-3">Time (file)</th><th class="pr-3">Weight app</th><th class="pr-3">Weigh-in</th><th class="pr-3">Diff kg</th><th class="pr-3">Avg W</th><th class="pr-3">Avg HR</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+    async function downloadFit(id) {
+        const u = fitUploads.find(x => x.id === id); if (!u) return;
+        const { data, error } = await sb.storage.from(FIT_BUCKET).createSignedUrl(u.file_path, 3600, { download: `${u.country}_${up(u.last_name)}_race.fit` });
+        if (error) { showModal('File unavailable', error.message, 'error'); return; }
+        window.open(data.signedUrl, '_blank', 'noopener');
+    }
+    async function saveFitSettings() {
+        if (!requireAdmin()) return;
+        const m = Number($('fit-minutes').value);
+        if (!(m >= 10 && m <= 1440)) { showModal('Invalid value', 'Minutes must be between 10 and 1440.', 'error'); return; }
+        settings.fit_upload = { minutes: Math.round(m), force_open: $('fit-force').checked };
+        if (await saveSettings()) { showModal('Saved', `.FIT deadline: ${settings.fit_upload.minutes} min after each race${settings.fit_upload.force_open ? ' · late uploads accepted' : ''}.`, 'success'); renderFitStatus(); renderFitBanner(); }
+    }
+
     let reloadTimer = null, settingsTimer = null;
     setInterval(() => { if (isAdmin && !$('wi-list').contains(document.activeElement)) loadWeighins(); if ($('w-window')) renderWeighinWindow(); }, 60000); // keeps the username alerts fresh for admins
     document.addEventListener('DOMContentLoaded', async () => {
@@ -2659,6 +2922,7 @@
         await loadEntries();
         await loadSchedule();
         if (currentTab === 'schedule') renderSchedule();
+        renderFitBanner(); renderFitSection(); setInterval(() => { renderFitBanner(); if (currentTab === 'weighin') renderFitStatus(); }, 30000);
         // Direct download links: ?startlist=rowing | ?startlist=cycling downloads that start list PDF.
         const SL = (new URLSearchParams(location.search).get('startlist') || '').toUpperCase();
         if (SL === 'ROWING' || SL === 'CYCLING') exportStartList(SL);
