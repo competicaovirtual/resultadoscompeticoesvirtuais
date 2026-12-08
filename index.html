@@ -545,6 +545,12 @@
                             <button onclick="exportWeighins()" class="btn btn-green !py-2 text-sm"><i class="fa-solid fa-file-excel"></i>Excel</button>
                         </div>
                     </div>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <div class="relative flex-grow min-w-[200px]"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm"></i><input id="wi-search" type="search" class="field !py-2 !pl-9 text-sm" placeholder="Search athlete name or ROUVY username" oninput="renderWeighins()"></div>
+                        <select id="wi-country" class="field !py-2 text-sm !w-auto" onchange="renderWeighins()"><option value="">All countries</option></select>
+                        <select id="wi-gender" class="field !py-2 text-sm !w-auto" onchange="renderWeighins()"><option value="">All genders</option><option value="GIRLS">Female</option><option value="BOYS">Male</option></select>
+                        <span id="wi-count" class="text-xs text-white/60"></span>
+                    </div>
                     <div id="wi-userchk" class="hidden mb-4"></div>
                     <div id="wi-list" class="grid md:grid-cols-2 gap-4"></div>
                     <div class="border-t border-white/10 pt-5 space-y-3">
@@ -2292,7 +2298,14 @@
     }
     function renderWeighins() {
         const filter = $('wi-filter').value;
-        const list = weighins.filter(w => filter === 'ALL' || w.status === filter);
+        const cSel = $('wi-country'), cCur = cSel.value, cList = [...new Set(weighins.map(w => w.country).filter(Boolean))].sort((a, b) => countryName(a).localeCompare(countryName(b)));
+        cSel.innerHTML = '<option value="">All countries</option>' + cList.map(c => `<option value="${esc(c)}">${esc(countryName(c))}</option>`).join('');
+        cSel.value = cList.includes(cCur) ? cCur : '';
+        const fc = cSel.value, fg = $('wi-gender').value, q = compact($('wi-search').value);
+        const gOf = w => w.gender || (w.entry_id ? entries.find(x => x.id === w.entry_id)?.gender : null);
+        const list = weighins.filter(w => (filter === 'ALL' || w.status === filter) && (!fc || w.country === fc) && (!fg || gOf(w) === fg)
+            && (!q || compact(`${w.first_name} ${w.last_name}`).includes(q) || compact(`${w.last_name} ${w.first_name}`).includes(q) || compact(w.username).includes(q)));
+        $('wi-count').innerText = `${list.length} of ${weighins.filter(w => filter === 'ALL' || w.status === filter).length}`;
         const opts = sportEntries('CYCLING').sort((a, b) => sortName(a).localeCompare(sortName(b))).map(e => `<option value="${e.id}">${esc(sortName(e))}</option>`).join('');
         const style = { PENDING: 'bg-[var(--yellow)] text-[var(--p900)]', APPROVED: 'bg-[var(--green)] text-white', REJECTED: 'bg-[var(--red)] text-white' };
         $('wi-list').innerHTML = list.length ? list.map(w => {
