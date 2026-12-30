@@ -1539,12 +1539,13 @@ function quadro(now,ve){
   const run=race.state==='run'||race.state==='end';
   if(run&&!repl&&!ehTV)grava();
   if(repl&&!repl.sai&&!ehTV){repl.t+=dt*.32;if(repl.t>=repl.b)fimReplay()}
-  let mean=0;const vis=repl&&!ehTV?quadros():race.ath;
-  for(const a of vis){const b=boats[a.lane],tp=race.tipo,on=run&&a.rate>0,s=a.ph<.4?-Math.cos(a.ph/.4*Math.PI):Math.cos((a.ph-.4)/.6*Math.PI),c=Math.PI*2*a.ph,bal=Math.sin(T0*.9+a.lane)*.012;mean+=a.d;
+  // a prova anda em passos fixos; o desenho soma o resto do passo, para o barco deslizar igual em todos os quadros
+  let mean=0;const vis=repl&&!ehTV?quadros():race.ath,rs=run&&!repl&&!ehTV?acc:0,cic=race.tipo==='K1'?2:1;
+  for(const a of vis){const b=boats[a.lane],tp=race.tipo,on=run&&a.rate>0,dv=a.d+(a.v||0)*rs,ph=(a.ph+(a.rate||0)/60/cic*rs)%1,s=ph<.4?-Math.cos(ph/.4*Math.PI):Math.cos((ph-.4)/.6*Math.PI),c=Math.PI*2*ph,bal=Math.sin(T0*.9+a.lane)*.012;mean+=dv;
     // o barco avança e balança conforme o gesto de cada tipo
     const av=!on?0:tp==='remo'?s*.12:tp==='K1'?Math.sin(c*2-.9)*.035:Math.sin(c-.6)*.13,ro=!on||tp==='remo'?0:tp==='K1'?Math.sin(c)*.035:b.lado*Math.sin(c)*.022,ar=!on?0:tp==='remo'?s*.006:tp==='K1'?0:Math.sin(c+.4)*.012;
-    b.g.position.set(a.d-BOW+av,Math.sin(T0*1.1+a.lane*2)*.02,laneZ(a.lane));b.g.rotation.set(bal+ro,0,ar);
-    pose(b,run?a.ph:.02,run&&a.rate>0);
+    b.g.position.set(dv-BOW+av,Math.sin(T0*1.1+a.lane*2)*.02,laneZ(a.lane));b.g.rotation.set(bal+ro,0,ar);
+    pose(b,run?ph:.02,run&&a.rate>0);
     water.material.uniforms.bt.value[a.lane].set(b.g.position.x+BOW,run?a.v:0,BOW,1)}
   mean/=race.ath.length||1;follow.on=run&&!repl&&!(view==='chegada'||view==='auto'&&auto.k==='chegada');follow.dx=mean-follow.last;follow.last=mean;
   for(let i=0;i<PN;i++)if(age.array[i]<1)age.array[i]=Math.min(1,age.array[i]+dt/2.6*Math.max(1,speed*.6));age.needsUpdate=true;
