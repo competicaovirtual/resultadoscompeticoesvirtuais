@@ -1,12 +1,14 @@
-// Conexão com o remoergômetro por Bluetooth (Web Bluetooth).
+// Conexão com o ergômetro de remo ou de canoagem por Bluetooth (Web Bluetooth).
 // Concept2 PM5: serviço próprio da Concept2, com programação da distância por CSAFE.
-// Demais marcas: padrão aberto FTMS (Fitness Machine Service), característica Rower Data.
+// KayakPro (console Bluetooth) e demais marcas: padrão aberto FTMS (Fitness Machine Service), característica Rower Data.
 const c2 = n => `ce0600${n}-43e5-11e4-916c-0800200c9a66`;
 const S_ACHAR = c2('00'), S_INFO = c2('10'), S_CTRL = c2('20'), S_REMO = c2('30'), FTMS = 0x1826;
 const u16 = (v, o) => v.getUint8(o) | v.getUint8(o + 1) << 8, u24 = (v, o) => u16(v, o) | v.getUint8(o + 2) << 16;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const limite = (p, ms, msg) => Promise.race([p, new Promise((_, e) => setTimeout(() => e(new Error(msg)), ms))]);
 
+/* 200 m tem 2 parciais de 100 m, o mínimo aceito pelo PM5; as demais provas têm 4 */
+export const nParc = D => D <= 200 ? 2 : 4;
 export const temBluetooth = () => !!navigator.bluetooth?.requestDevice;
 
 /* CSAFE: início F1, fim F2, verificação por XOR e escape dos bytes F0 a F3 */
@@ -56,19 +58,20 @@ class Base extends EventTarget {
   quando(tipo, fn) { this.addEventListener(tipo, e => fn(e.dado)); return this; }
   zera(D) { this.D = D; this.parciais = []; this.acabou = false; this.dados = { d: 0, t: 0, pace: 0, rate: 0, watts: 0, remadas: 0 }; }
   fecha(tempo, voga, exato) {
-    if (this.acabou) return; this.acabou = true; const q = this.D / 4; let p = this.parciais.slice(0, 3);
-    if (p.length < 3) p = [];
+    if (this.acabou) return; this.acabou = true; const n = nParc(this.D) - 1; let p = this.parciais.slice(0, n);
+    if (p.length < n) p = [];
     this.avisa('fim', { tempo: Math.round(tempo * 100) / 100, voga, parciais: p.length ? [...p, tempo] : [], exato });
   }
 }
 
 export class Remo extends Base {
-  /* serie: só os dígitos do número de série do painel PM5.  modo: 'serie' | 'remos' | 'todos' */
+  /* serie: só os dígitos do número de série do painel PM5.  modo: 'serie' | 'kayakpro' | 'remos' | 'todos' */
   static async conectar({ serie = '', modo = 'remos' }) {
     if (!temBluetooth()) throw new Error('Este navegador não oferece Bluetooth.');
     const optionalServices = [S_ACHAR, S_INFO, S_CTRL, S_REMO, FTMS];
     const filtros = modo === 'serie' ? [{ namePrefix: 'PM5 ' + serie }]
-      : [{ services: [FTMS] }, { services: [S_ACHAR] }, { services: [S_INFO] }, { namePrefix: 'PM5' }, { namePrefix: 'Concept2' }];
+      : modo === 'kayakpro' ? [{ namePrefix: 'KayakPro' }, { namePrefix: 'KP' }, { services: [FTMS] }]
+      : [{ services: [FTMS] }, { namePrefix: 'KayakPro' }, { namePrefix: 'KP' }, { services: [S_ACHAR] }, { services: [S_INFO] }, { namePrefix: 'PM5' }, { namePrefix: 'Concept2' }];
     const dev = await navigator.bluetooth.requestDevice(modo === 'todos' ? { acceptAllDevices: true, optionalServices } : { filters: filtros, optionalServices });
     const r = new Remo(); r.dev = dev; r.pedida = modo === 'serie' ? serie : '';
     dev.addEventListener('gattserverdisconnected', () => r.caiu());
@@ -79,7 +82,7 @@ export class Remo extends Base {
     const g = await limite(this.dev.gatt.connect(), 15000, 'O painel não respondeu. Veja se ele está ligado, com o Bluetooth ativo e sem outro app conectado.');
     let s = null; try { s = await g.getPrimaryService(S_REMO); } catch { }
     if (s) await this.abrePM5(g, s); else {
-      try { s = await g.getPrimaryService(FTMS); } catch { throw new Error('Este aparelho não transmite dados de remo no padrão aberto (FTMS).'); }
+      try { s = await g.getPrimaryService(FTMS); } catch { throw new Error('Este aparelho não transmite dados no padrão aberto (FTMS).'); }
       await this.abreFTMS(s);
     }
     this.ligado = true; this.avisa('estado', 'ligado');
@@ -106,16 +109,29 @@ export class Remo extends Base {
     if (this.D && !this.acabou && p.d >= this.D && !this.reserva) this.reserva = setTimeout(() => { this.reserva = 0; this.fecha(this.dados.t, this.dados.rate, true); }, 3500);
   }
   async abreFTMS(s) {
-    this.tipo = 'FTMS'; this.nome = this.dev.name || 'Remo Bluetooth'; this.serie = ''; this.d0 ??= 0; this.t0 ??= 0;   // ao reconectar, mantém o zero da prova
+    this.tipo = 'FTMS'; this.nome = this.dev.name || 'Ergômetro Bluetooth'; this.serie = ''; this.d0 ??= 0; this.t0 ??= 0;   // ao reconectar, mantém o zero da prova
+    this.kayakpro = /^(kayakpro|kp)/i.test(this.nome);
     try { this.cp = await s.getCharacteristic(0x2ad9); await this.cp.startNotifications(); } catch { this.cp = null; }
-    await this.ouve(s, 0x2ad1, v => {
-      const p = lerFTMS(v), x = this.dados;
-      if (p.d !== undefined) { this.bruto = p.d; if (p.d < this.d0) this.d0 = 0; p.d -= this.d0; if (p.d > 0 && !this.t0) this.t0 = performance.now(); }
-      const antes = x.d, tAntes = x.t; Object.assign(x, p); if (this.t0) x.t = (performance.now() - this.t0) / 1000;
-      this.avisa('dados', x);
-      if (this.D && !this.acabou && x.d >= this.D) { const k = x.d > antes ? (this.D - antes) / (x.d - antes) : 1; this.fecha(tAntes + (x.t - tAntes) * k, x.rate, false); }
-    });
+    await this.ouve(s, 0x2ad1, v => this.pacote(lerFTMS(v), performance.now()));
   }
+  /* o FTMS manda metros inteiros, cerca de uma vez por segundo. O tempo é do app, contado da buzina,
+     e a chegada é estimada por uma reta ajustada às últimas leituras, para reduzir o erro do arredondamento */
+  pacote(p, agora) {
+    const x = this.dados;
+    if (p.d !== undefined) { this.bruto = p.d; if (p.d < this.d0) this.d0 = 0; p.d -= this.d0; }
+    if (p.pace === 0xffff) p.pace = 0;
+    delete p.t; const antes = x.d, tAntes = x.t; Object.assign(x, p); x.t = this.t0 ? (agora - this.t0) / 1000 : 0;
+    if (this.D && this.t0 && !this.acabou) {
+      if (x.d > 0) this.am.push([x.t, x.d]);
+      const cruza = m => tAntes + (x.t - tAntes) * (x.d > antes ? (m - antes) / (x.d - antes) : 1), n = nParc(this.D), q = this.D / n;
+      while (this.parciais.length < n - 1 && x.d >= q * (this.parciais.length + 1)) this.parciais.push(cruza(q * (this.parciais.length + 1)));
+      if (x.d >= this.D) this.fecha(chegada(this.am, this.D) ?? cruza(this.D), x.rate, false);
+    }
+    this.avisa('dados', x);
+  }
+  /* no início da contagem: o zero da prova passa a ser o que o console mostra agora */
+  arma() { if (this.tipo === 'FTMS') { this.d0 = this.bruto || 0; this.dados.d = 0; this.am = []; } }
+  larga(atraso = 0) { if (this.tipo === 'FTMS') { this.t0 = performance.now() - atraso * 1000; this.am = []; } }
   async escreve(q) { for (let i = 0; i < q.length; i += 20) await this.tx.writeValue(q.slice(i, i + 20)); }
   /* programa a distância no painel e confere se ele aceitou */
   async programar(D) {
@@ -123,15 +139,16 @@ export class Remo extends Base {
     if (this.tipo === 'PM5') {
       for (let k = 0; k < 2; k++) {
         if (this.treino > 0 && this.treino < 13) { await this.escreve(quadroEncerrar()); await espera(900); }
-        await this.escreve(quadroDistancia(D, D / 4));
+        await this.escreve(quadroDistancia(D, D / nParc(D)));
         for (let i = 0; i < 16; i++) { await espera(250); if (this.alvo === D && this.dados.d < 1) return { ok: true, conferido: true }; }
       }
       return { ok: false, conferido: false };
     }
-    this.d0 = this.bruto || 0; this.t0 = 0;
-    if (this.cp) for (const c of [[0], [1], [0x0c, D & 255, D >> 8 & 255, D >> 16 & 255], [7]]) { try { await this.cp.writeValue(Uint8Array.from(c)); await espera(250); } catch { } }
+    this.d0 = this.bruto || 0; this.t0 = 0; this.am = [];
+    // no KayakPro a distância é contada pelo app; nos demais, tenta também mandar a meta ao console
+    if (this.cp && !this.kayakpro) for (const c of [[0], [1], [0x0c, D & 255, D >> 8 & 255, D >> 16 & 255], [7]]) { try { await this.cp.writeValue(Uint8Array.from(c)); await espera(250); } catch { } }
     this.d0 = this.bruto || 0;
-    return { ok: true, conferido: false };
+    return { ok: true, conferido: false, app: true };
   }
   async caiu() {
     if (this.fechado) return; this.ligado = false; this.avisa('estado', 'caiu');
@@ -140,26 +157,37 @@ export class Remo extends Base {
   desliga() { this.fechado = true; this.dev?.gatt?.disconnect(); }
 }
 
-/* física simples de um remador, usada nos simulados */
-export function remador(D, k = Math.random()) {
-  return { base: (D === 500 ? 106 : D === 2000 ? 115 : 111) + k * 7, kick: Math.random() * .07, go: .96 + Math.random() * .09, w: Math.random() * 6, react: .12 + Math.random() * .25 };
+/* reta t = a + b.d nas leituras dos últimos 60 m; meio metro corrige o corte para metros inteiros */
+export function chegada(am, D) {
+  const l = am.filter(([, d]) => d > D - 60).slice(-14); if (l.length < 4) return null;
+  const n = l.length, md = l.reduce((s, [, d]) => s + d + .5, 0) / n, mt = l.reduce((s, [t]) => s + t, 0) / n;
+  let a = 0, b = 0; for (const [t, d] of l) { a += (d + .5 - md) * (t - mt); b += (d + .5 - md) ** 2; }
+  if (!b) return null; const r = mt + a / b * (D - md), u = l.at(-1)[0], p = l.at(-2)[0]; return Math.min(u, Math.max(p - .6, r));
+}
+
+/* física simples de um atleta, usada nos simulados.  tipo: 'remo' | 'K1' | 'C1' */
+const BASE = { remo: { 500: 106, 1000: 111, 2000: 115 }, K1: { 200: 92, 500: 99, 1000: 105 }, C1: { 200: 103, 500: 111, 1000: 118 } };
+const CAD = { remo: [31, 9, 4], K1: [104, 34, 14], C1: [56, 16, 8] };
+export const WATT = { remo: 2.8, K1: 2, C1: 2.9 };
+export function remador(D, k = Math.random(), tipo = 'remo') {
+  return { tipo, base: (BASE[tipo][D] || 110) + k * 7, kick: Math.random() * .07, go: .96 + Math.random() * .09, w: Math.random() * 6, react: .12 + Math.random() * .25, curto: D <= 200 ? 1 : 0 };
 }
 export function ritmo(p, ta, f) {
-  let k = Math.min(1, .3 + ta / 7); const s = Math.min(1, Math.max(0, (f - .75) / .2));
-  k *= 1 + .06 * p.go * Math.exp(-f * 14) - .012 * Math.sin(f * Math.PI) + p.kick * s + .012 * Math.sin(ta * .21 + p.w) + .006 * Math.sin(ta * .9 + p.w * 3);
-  return { v: 500 / p.base * k, rate: 31 + 9 * Math.exp(-f * 16) + (4 + p.kick * 50) * s + Math.sin(ta * .3 + p.w) };
+  const [c, i, z] = CAD[p.tipo]; let k = Math.min(1, p.tipo === 'remo' ? .3 + ta / 7 : .25 + ta / 5.5); const s = Math.min(1, Math.max(0, (f - .75) / .2));
+  k *= 1 + .06 * p.go * Math.exp(-f * 14) - .012 * Math.sin(f * Math.PI) + p.kick * s * (1 - p.curto * .7) + .012 * Math.sin(ta * .21 + p.w) + .006 * Math.sin(ta * .9 + p.w * 3);
+  return { v: 500 / p.base * k, rate: c + i * Math.exp(-f * (p.curto ? 1.2 : 12)) + (z + p.kick * 50) * s + Math.sin(ta * .3 + p.w) };
 }
 export class RemoSimulado extends Base {
-  constructor() { super(); this.nome = 'Remo simulado'; this.tipo = 'SIM'; this.serie = ''; this.ligado = true; }
+  constructor() { super(); this.nome = 'Ergômetro simulado'; this.tipo = 'SIM'; this.serie = ''; this.ligado = true; }
   async programar(D) { clearInterval(this.i); this.zera(D); await espera(500 + Math.random() * 600); return { ok: true, conferido: true }; }
-  larga() {
-    clearInterval(this.i); const p = remador(this.D), t0 = performance.now(), x = this.dados; let ult = 0;
+  larga(atraso = 0, tipo = 'remo') {
+    clearInterval(this.i); const p = remador(this.D, Math.random(), tipo), t0 = performance.now() - atraso * 1000, x = this.dados, n = nParc(this.D); let ult = 0;
     this.i = setInterval(() => {
       const t = (performance.now() - t0) / 1000 - p.react, dt = t - ult; if (t <= 0) return; ult = t;
-      const m = ritmo(p, t, x.d / this.D), q = this.D / 4;
-      while (this.parciais.length < 4 && x.d + m.v * dt >= q * (this.parciais.length + 1)) this.parciais.push(t - dt + (q * (this.parciais.length + 1) - x.d) / m.v);
-      x.d += m.v * dt; x.t = t; x.rate = Math.round(m.rate); x.pace = 500 / m.v; x.watts = Math.round(2.8 * m.v ** 3); this.avisa('dados', x);
-      if (x.d >= this.D) { clearInterval(this.i); const f = this.parciais[3] ?? t; x.d = this.D; x.t = f; this.fecha(f, x.rate, false); }
+      const m = ritmo(p, t, x.d / this.D), q = this.D / n;
+      while (this.parciais.length < n && x.d + m.v * dt >= q * (this.parciais.length + 1)) this.parciais.push(t - dt + (q * (this.parciais.length + 1) - x.d) / m.v);
+      x.d += m.v * dt; x.t = t; x.rate = Math.round(m.rate); x.pace = 500 / m.v; x.watts = Math.round(WATT[tipo] * m.v ** 3); this.avisa('dados', x);
+      if (x.d >= this.D) { clearInterval(this.i); const f = this.parciais[n - 1] ?? t; x.d = this.D; x.t = f; this.fecha(f, x.rate, false); }
     }, 200);
   }
   desliga() { clearInterval(this.i); this.ligado = false; }

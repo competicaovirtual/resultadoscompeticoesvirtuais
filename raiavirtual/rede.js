@@ -23,21 +23,23 @@ export function posiciona(lista) {
   for (const a of sem) { const l = ORDEM.find(n => !r[n - 1]); if (l) r[l - 1] = a; }
   return r;
 }
-export function agrupa(linhas, eventos = []) {
+/* no virtualsports o remo é ROWING; a canoagem ainda não tem cadastro, então o app aceita qualquer um destes nomes */
+const ESP = { remo: ['ROWING'], canoa: ['CANOE', 'CANOEING', 'CANOAGEM'] };
+export function agrupa(linhas, eventos = [], esp = 'remo') {
   const g = new Map();
   for (const e of linhas) { if (!e.heat) continue; const k = [e.heat, e.gender, e.category].join('|'); if (!g.has(k)) g.set(k, { id: k, heat: e.heat, genero: e.gender, cat: e.category, atletas: [] });
     if (e.status !== 'DNS' && e.status !== 'DSQ') g.get(k).atletas.push({ eid: e.id, nome: nomeSite(e), cc: (e.country || '').toLowerCase(), raia: e.lane, tempo: e.time_ms }); }
   const l = [...g.values()].filter(b => b.atletas.length);
-  for (const b of l) { const ev = eventos.find(v => v.sport === 'ROWING' && v.heat === b.heat && (!v.gender || v.gender === b.genero)); b.inicio = ev?.start ? new Date(ev.start) : null;
+  for (const b of l) { const ev = eventos.find(v => ESP[esp].includes(v.sport) && v.heat === b.heat && (!v.gender || v.gender === b.genero)); b.inicio = ev?.start ? new Date(ev.start) : null;
     b.rotulo = `${titulo(b.heat)}, ${GEN[b.genero] || ''} ${b.cat || ''}`.trim(); b.feita = b.atletas.every(a => a.tempo); }
   const nh = b => /FINAL/i.test(b.heat) ? 999 : +(b.heat.match(/\d+/)?.[0] || 500);
   return l.sort((a, b) => (a.inicio && b.inicio ? a.inicio - b.inicio : 0) || nh(a) - nh(b) || a.heat.localeCompare(b.heat) || String(a.genero).localeCompare(String(b.genero)));
 }
 const EXEMPLO = [['HEAT 1', 'GIRLS', ['Marina SALES|RJ', 'Lia FONTES|RS', 'Nina DUARTE|SP', 'Rosa AMARAL|BA', 'Ana TELLES|DF']], ['HEAT 2', 'BOYS', ['Caio PRADO|SP', 'Ivo BARRETO|PA', 'Téo VIDAL|SC', 'Davi MOURA|PE', 'Enzo LEAL|MG']], ['FINAL', 'GIRLS', ['Lia FONTES|RS', 'Marina SALES|RJ', 'Rosa AMARAL|BA', 'Nina DUARTE|SP']]];
-export async function baterias() {
+export async function baterias(esp = 'remo') {
   if (!await online()) return { exemplo: true, lista: EXEMPLO.map(([h, g, n]) => ({ id: h + g, heat: h, genero: g, cat: 'U18', rotulo: `${titulo(h)}, ${GEN[g]} U18`, inicio: null, feita: false, atletas: n.map((s, i) => ({ eid: null, nome: s.split('|')[0], uf: s.split('|')[1], cc: 'br', raia: i + 1, tempo: null })) })) };
-  const [l, c] = await Promise.all([ler('gym_entries?select=id,first_name,last_name,country,gender,category,heat,time_ms,status,lane&sport=eq.ROWING&order=id&limit=1000'), ler('config?select=valor&chave=eq.gym_schedule').catch(() => [])]);
-  return { exemplo: false, lista: agrupa(l, c?.[0]?.valor?.events || []) };
+  const [l, c] = await Promise.all([ler(`gym_entries?select=id,first_name,last_name,country,gender,category,heat,time_ms,status,lane&sport=in.(${ESP[esp].join(',')})&order=id&limit=1000`), ler('config?select=valor&chave=eq.gym_schedule').catch(() => [])]);
+  return { exemplo: false, lista: agrupa(l, c?.[0]?.valor?.events || [], esp) };
 }
 /* grava tempos: só funciona para quem entrou como administrador no site, no mesmo navegador */
 export async function gravaTempos(rs) {
