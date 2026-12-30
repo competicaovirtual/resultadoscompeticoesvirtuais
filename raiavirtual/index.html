@@ -253,7 +253,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
 
 <section class="pn" id="demo" hidden>
   <div class="cab"><button class="volta">Voltar</button><h1>Demonstração<small class="qual"></small></h1></div>
-  <p>Atletas fictícios e ergômetros simulados. Deixe um nome vazio para tirar a raia.</p>
+  <p>Os resultados são simulados. Troque os nomes se quiser e deixe um nome vazio para tirar a raia.</p>
   <div class="seg so-canoa" data-seg="cl"></div><div class="seg" data-seg="D"></div><div class="seg" data-seg="sc"></div><div class="seg" data-seg="hora"></div>
   <div id="names"></div>
   <p>Bandeira ao lado do nome</p><div class="seg" data-seg="band"></div>
@@ -319,11 +319,13 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const LANES=[['#e0352b','#fff'],['#1c62d1','#fff'],['#f5c518','#1b1b1b'],['#138a4e','#fff'],['#7a35c4','#fff'],['#f07a13','#1b1b1b']];
 const UFS='AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
 const DIST={remo:[500,1000,2000],canoa:[200,500,1000]};
-const cfg={esp:'remo',cl:'K1',Ds:{remo:1000,canoa:500},sc:'lagoa',hora:'dia',hi:matchMedia('(pointer:fine)').matches?'ultra':true,som:true,tv:true,falsa:true,D:1000,band:'uf',names:['Marina Sales','Caio Prado','Lia Fontes','Ivo Barreto','Nina Duarte','Téo Vidal'],ufs:['RJ','SP','RS','PA','BA','SC']};
+// nomes da demonstração, um conjunto por esporte: raias 1, 3 e 5 têm corpo feminino; 2, 4 e 6, masculino
+const ELENCO={remo:{names:['Fabiana Beltrame','Lucas Verthein','Thais Capovilla','Werner Hoher','Beatriz Tavares','Willian Giaretton'],ufs:['SC','RJ','','','','']},canoa:{names:['Marina Sales','Caio Prado','Lia Fontes','Ivo Barreto','Nina Duarte','Téo Vidal'],ufs:['RJ','SP','RS','PA','BA','SC']}};
+const cfg={esp:'remo',cl:'K1',Ds:{remo:1000,canoa:500},sc:'lagoa',hora:'dia',hi:matchMedia('(pointer:fine)').matches?'ultra':true,som:true,tv:true,falsa:true,D:1000,band:'uf',elenco:structuredClone(ELENCO),get names(){return this.elenco[this.esp].names},get ufs(){return this.elenco[this.esp].ufs}};
 const KEY='raia-virtual-1',TELA2=new URLSearchParams(location.search).get('tela'),ehTV=!!TELA2;   // ehTV: esta janela é a segunda tela, só de transmissão
 let previa=false;const hq=()=>previa?false:cfg.hi;   // com a segunda tela aberta, a principal desenha no nível leve
 const escUI=()=>ehTV?Math.max(1,innerHeight/760):1;
-const poe=d=>{if(!d||typeof d!=='object')return;if(DIST[d.esp])cfg.esp=d.esp;if(['K1','C1'].includes(d.cl))cfg.cl=d.cl;for(const k in DIST)if(DIST[k].includes(d.Ds?.[k]))cfg.Ds[k]=d.Ds[k];cfg.D=DIST[cfg.esp].includes(d.D)?d.D:cfg.Ds[cfg.esp];cfg.Ds[cfg.esp]=cfg.D;if(['lagoa','lagoa2','raia'].includes(d.sc))cfg.sc=d.sc;if(['uf','cc','nao'].includes(d.band))cfg.band=d.band;if(typeof d.hi==='boolean'||d.hi==='ultra')cfg.hi=d.hi;if(['dia','tarde'].includes(d.hora))cfg.hora=d.hora;if(typeof d.som==='boolean')cfg.som=d.som;if(typeof d.tv==='boolean')cfg.tv=d.tv;if(typeof d.falsa==='boolean')cfg.falsa=d.falsa;if(d.names?.length===6)cfg.names=d.names.map(String);if(d.ufs?.length===6)cfg.ufs=d.ufs.map(String)};
+const poe=d=>{if(!d||typeof d!=='object')return;if(DIST[d.esp])cfg.esp=d.esp;if(['K1','C1'].includes(d.cl))cfg.cl=d.cl;for(const k in DIST)if(DIST[k].includes(d.Ds?.[k]))cfg.Ds[k]=d.Ds[k];cfg.D=DIST[cfg.esp].includes(d.D)?d.D:cfg.Ds[cfg.esp];cfg.Ds[cfg.esp]=cfg.D;if(['lagoa','lagoa2','raia'].includes(d.sc))cfg.sc=d.sc;if(['uf','cc','nao'].includes(d.band))cfg.band=d.band;if(typeof d.hi==='boolean'||d.hi==='ultra')cfg.hi=d.hi;if(['dia','tarde'].includes(d.hora))cfg.hora=d.hora;if(typeof d.som==='boolean')cfg.som=d.som;if(typeof d.tv==='boolean')cfg.tv=d.tv;if(typeof d.falsa==='boolean')cfg.falsa=d.falsa;for(const k in ELENCO){const e=d.elenco?.[k]||(d.names?.length===6&&String(d.names)!==String(ELENCO.canoa.names)?d:null);if(e?.names?.length===6&&e.ufs?.length===6)cfg.elenco[k]={names:e.names.map(String),ufs:e.ufs.map(String)}}};
 try{poe(JSON.parse(localStorage.getItem(KEY)))}catch{}
 /* lagoa: largada junto ao Estádio de Remo; lagoa2: sentido da Rio 2016, com a chegada em frente às arquibancadas */
 const naLagoa=()=>cfg.sc!=='raia';
