@@ -102,16 +102,13 @@ class Base extends EventTarget {
 }
 
 export class Remo extends Base {
-  /* serie: só os dígitos do número de série do painel PM5.  modo: 'serie' | 'kayakpro' | 'rp3' | 'remos' | 'todos' */
-  static async conectar({ serie = '', modo = 'remos' }) {
+  /* uma lista só, com todos os ergômetros conhecidos; o tipo é descoberto depois de conectar.  tudo: mostra qualquer aparelho Bluetooth por perto */
+  static async conectar({ tudo = false } = {}) {
     if (!temBluetooth()) throw new Error('Este navegador não oferece Bluetooth.');
     const optionalServices = [S_ACHAR, S_INFO, S_CTRL, S_REMO, FTMS, RP3];
-    const filtros = modo === 'serie' ? [{ namePrefix: 'PM5 ' + serie }]
-      : modo === 'kayakpro' ? [{ namePrefix: 'KayakPro' }, { namePrefix: 'KP' }, { services: [FTMS] }]
-      : modo === 'rp3' ? [{ namePrefix: 'RP3' }]
-      : [{ services: [FTMS] }, { namePrefix: 'KayakPro' }, { namePrefix: 'KP' }, { services: [S_ACHAR] }, { services: [S_INFO] }, { namePrefix: 'PM5' }, { namePrefix: 'Concept2' }, { namePrefix: 'RP3' }];
-    const dev = await navigator.bluetooth.requestDevice(modo === 'todos' ? { acceptAllDevices: true, optionalServices } : { filters: filtros, optionalServices });
-    const r = new Remo(); r.dev = dev; r.pedida = modo === 'serie' ? serie : '';
+    const filters = [{ services: [FTMS] }, { services: [S_ACHAR] }, { services: [S_INFO] }, ...['PM5', 'Concept2', 'RP3', 'KayakPro', 'KP'].map(namePrefix => ({ namePrefix }))];
+    const dev = await navigator.bluetooth.requestDevice(tudo ? { acceptAllDevices: true, optionalServices } : { filters, optionalServices });
+    const r = new Remo(); r.dev = dev;
     dev.addEventListener('gattserverdisconnected', () => r.caiu());
     try { await r.abre(); } catch (e) { r.fechado = true; dev.gatt?.disconnect(); throw e; }
     return r;
@@ -122,7 +119,7 @@ export class Remo extends Base {
     if (s) await this.abrePM5(g, s);
     else if (/^RP3/i.test(this.dev.name || '')) await this.abreRP3(await g.getPrimaryService(RP3));
     else {
-      try { s = await g.getPrimaryService(FTMS); } catch { throw new Error('Este aparelho não transmite dados no padrão aberto (FTMS).'); }
+      try { s = await g.getPrimaryService(FTMS); } catch { throw new Error('Este aparelho não é um ergômetro compatível. A Raia Virtual aceita Concept2 PM5, RP3, KayakPro e ergômetros com Bluetooth padrão (FTMS).'); }
       await this.abreFTMS(s);
     }
     this.ligado = true; this.avisa('estado', 'ligado');
@@ -132,7 +129,6 @@ export class Remo extends Base {
     this.tipo = 'PM5';
     try { const i = await g.getPrimaryService(S_INFO), c = await i.getCharacteristic(c2('12')); this.serie = new TextDecoder().decode(await c.readValue()).replace(/[^0-9A-Za-z]/g, ''); }
     catch { this.serie = (this.dev.name || '').match(/\d{6,}/)?.[0] || ''; }
-    if (this.pedida && this.serie && !this.serie.startsWith(this.pedida)) throw new Error(`O painel encontrado é o ${this.serie}, não o ${this.pedida}.`);
     this.nome = 'PM5 ' + (this.serie || '');
     const ctrl = await g.getPrimaryService(S_CTRL); this.tx = await ctrl.getCharacteristic(c2('21'));
     try { const c = await s.getCharacteristic(c2('34')); await c.writeValue(Uint8Array.of(2)); } catch { }   // amostra a cada 250 ms

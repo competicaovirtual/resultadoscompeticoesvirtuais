@@ -181,17 +181,10 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
   <h2>Seu ergômetro</h2>
   <div id="rst"></div>
   <div id="rcon">
-    <div class="so-remo">
-      <label class="f" for="serie">Número de série do painel PM5<input id="serie" inputmode="numeric" maxlength="12" placeholder="Ex.: 430123456" autocomplete="off"></label>
-      <button class="go" id="b-serie">Conectar este painel</button>
-      <p style="margin-top:8px">O número está na etiqueta atrás do painel. No PM5, abra Connect para ligar o Bluetooth.</p>
-      <button id="b-rp3" style="width:100%;margin-bottom:8px">Conectar RP3</button>
-    </div>
-    <div class="so-canoa">
-      <button class="go" id="b-kp">Conectar KayakPro</button>
-      <p style="margin-top:8px">Precisa do console Bluetooth do KayakPro; o console comum não transmite. Na janela de cima do console, escolha Distance (Meter), não Time. Se houver vários ligados, conecte um de cada vez.</p>
-    </div>
-    <div class="seg"><button id="b-remos">Outro ergômetro</button><button id="b-todos">Todos os aparelhos</button><button id="b-sim">Simulado</button></div>
+    <button class="go" id="b-con">CONECTAR</button>
+    <p class="so-remo" style="margin-top:8px">Funciona com Concept2 PM5, RP3 e outros remos com Bluetooth padrão (FTMS). Ligue o Bluetooth do painel e escolha o aparelho na lista. No PM5, abra Connect; o número na lista é o da etiqueta atrás do painel.</p>
+    <p class="so-canoa" style="margin-top:8px">Funciona com KayakPro e outros consoles com Bluetooth padrão (FTMS). No KayakPro, é preciso o console Bluetooth, com Distance (Meter) na janela de cima, não Time.</p>
+    <button id="b-sim" style="background:none;border:0;padding:6px 0;height:auto;min-height:0;font:inherit;text-decoration:underline">Testar sem ergômetro</button>
   </div>
   <h2>Sala da prova</h2>
   <div id="entra">
@@ -254,7 +247,7 @@ import CEU from './ceu.js?v=2612301600';
 import CORPO from './corpo.js?v=2612301600';
 import LAGOA from './lagoa.js?v=2612301600';
 import BAND from './bandeiras.js?v=2612301600';
-import {temBluetooth,Remo,RemoSimulado,remador,ritmo,nParc,WATT} from './remo.js?v=2612301600';
+import {temBluetooth,Remo,RemoSimulado,remador,ritmo,nParc,WATT} from './remo.js?v=2612301800';
 import {baterias,posiciona,gravaTempos,novoCodigo,novoId,abreSala} from './rede.js?v=2612301600';
 
 /* ===== Prova: regras e simulação, sem nada de 3D ===== */
@@ -1215,7 +1208,7 @@ function recebeFin(d){const a=race.ath.find(k=>k.aid===d?.aid);if(!a||!(+d.tempo
 
 /* ===== Competidor ===== */
 let E=null,vistoFim=-1,progV=-1,meuFin=null,queimei=false,querNome='';
-let EU={nome:'',uf:'',serie:''};try{EU={...EU,...JSON.parse(localStorage.getItem('raia-eu')||'{}')}}catch{}
+let EU={nome:'',uf:''};try{EU={...EU,...JSON.parse(localStorage.getItem('raia-eu')||'{}')}}catch{}
 const gEU=()=>{try{localStorage.setItem('raia-eu',JSON.stringify(EU))}catch{}};
 const minha=()=>E?.raias.find(r=>r.id===eu)||null,minhaAid=()=>modo==='cmp'?minha()?.aid??null:null;
 const listaE=()=>E.raias.filter(r=>r.id||r.bot||E.fase==='lobby').map(r=>({...r,sim:false}));
@@ -1225,13 +1218,14 @@ function comRemo(r){remo=r;r.quando('estado',()=>{pintaRemo();avisaVivo()}).quan
     const aid=minhaAid();if(!aid)return;if(race.state==='run')recebeTel([[aid,d.d,d.t,d.pace,d.rate,d.watts]]);
     if(race.state==='ready'&&go&&d.d>1&&!queimei){queimei=true;sala?.manda('queima',{aid});avisa('Você queimou a largada. Pare e espere o organizador.')}})
   .quando('fim',f=>{const aid=minhaAid();if(!aid||race.state!=='run')return;meuFin={aid,...f,fonte:r.tipo};recebeFin(meuFin);sala?.manda('fin',meuFin)});pintaRemo();avisaVivo()}
-async function liga(o,b){const t=b.textContent;b.disabled=true;b.textContent='Conectando…';try{comRemo(await Remo.conectar(o))}catch(e){pintaRemo(e.name==='NotFoundError'?cfg.esp==='canoa'?'Nenhum console escolhido. Veja se o console Bluetooth está ligado e sem outro app conectado.':'Nenhum painel escolhido. Confira o número e se o Bluetooth do painel está ligado.':e.name==='SecurityError'||/permission|policy|disallowed/i.test(e.message)?'O Bluetooth é bloqueado nesta prévia. Ele funciona no site publicado; aqui, use o ergômetro simulado.':e.message)}b.disabled=false;b.textContent=t}
-$('b-serie').onclick=e=>{const n=$('serie').value.replace(/\D/g,'');if(n.length<6)return pintaRemo('Digite o número de série completo, só os números.');EU.serie=n;gEU();liga({serie:n,modo:'serie'},e.target)};
-$('b-kp').onclick=e=>liga({modo:'kayakpro'},e.target);$('b-rp3').onclick=e=>liga({modo:'rp3'},e.target);$('b-remos').onclick=e=>liga({modo:'remos'},e.target);$('b-todos').onclick=e=>liga({modo:'todos'},e.target);
+/* um botão só: a lista mostra os ergômetros conhecidos; se nada for escolhido, o próximo toque mostra todos os aparelhos por perto */
+let verTudo=false;
+$('b-con').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Conectando…';try{const r=await Remo.conectar({tudo:verTudo});verTudo=false;comRemo(r)}catch(x){const nada=x.name==='NotFoundError';if(nada)verTudo=!verTudo;
+  pintaRemo(nada?verTudo?'Nenhum aparelho escolhido. Se o seu não apareceu, veja se o Bluetooth dele está ligado e sem outro app conectado. Ao clicar de novo em CONECTAR, a lista mostra todos os aparelhos por perto.':'Nenhum aparelho escolhido. Veja se o Bluetooth do ergômetro está ligado e sem outro app conectado.':x.name==='SecurityError'||/permission|policy|disallowed/i.test(x.message)?'O Bluetooth é bloqueado nesta prévia. Ele funciona no site publicado; aqui, use Testar sem ergômetro.':x.message)}b.disabled=false;b.textContent='CONECTAR'};
 $('b-sim').onclick=()=>comRemo(new RemoSimulado());
 const avisaVivo=()=>{if(modo==='cmp'&&sala)sala.manda('vivo',{id:eu,remo:diz()})};
 $('m-cmp').onclick=()=>abreCmp();
-function abreCmp(cod){E=null;telaDe('cmp');$('serie').value=EU.serie;pintaRemo();pintaCmp();if(cod){$('codi').value=cod}}
+function abreCmp(cod){E=null;telaDe('cmp');verTudo=false;pintaRemo();pintaCmp();if(cod){$('codi').value=cod}}
 $('codi').onkeydown=e=>{if(e.key==='Enter')$('b-ent').click()};
 $('b-ent').onclick=async()=>{const c=$('codi').value.replace(/\D/g,''),b=$('b-ent');if(c.length!==6)return pintaCmp('O código tem 6 números.');b.disabled=true;b.textContent='Entrando…';saiSala();E=null;
   try{const s=await abreSala(c);if(modo!=='cmp')return s.sai();sala=s;let pg=0;
