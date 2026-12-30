@@ -1,8 +1,9 @@
 // Conexão com o ergômetro de remo ou de canoagem por Bluetooth (Web Bluetooth).
 // Concept2 PM5: serviço próprio da Concept2, com programação da distância por CSAFE.
+// RP3: serviço de sensor de bicicleta (0x1816), mas com conteúdo próprio: o tempo entre os pulsos do volante. As contas de remo são feitas aqui.
 // KayakPro (console Bluetooth) e demais marcas: padrão aberto FTMS (Fitness Machine Service), característica Rower Data.
 const c2 = n => `ce0600${n}-43e5-11e4-916c-0800200c9a66`;
-const S_ACHAR = c2('00'), S_INFO = c2('10'), S_CTRL = c2('20'), S_REMO = c2('30'), FTMS = 0x1826;
+const S_ACHAR = c2('00'), S_INFO = c2('10'), S_CTRL = c2('20'), S_REMO = c2('30'), FTMS = 0x1826, RP3 = 0x1816;
 const u16 = (v, o) => v.getUint8(o) | v.getUint8(o + 1) << 8, u24 = (v, o) => u16(v, o) | v.getUint8(o + 2) << 16;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const limite = (p, ms, msg) => Promise.race([p, new Promise((_, e) => setTimeout(() => e(new Error(msg)), ms))]);
@@ -52,6 +53,42 @@ export function lerFTMS(v) {
   return r;
 }
 
+/* RP3: cada pacote traz dois números de 16 bits (o byte maior primeiro), em 1/750000 s: os intervalos entre pulsos do volante, 4 por volta.
+   A cada recuperação o volante freia só com o ar, e daí sai o fator de arrasto; a distância segue a mesma lei cúbica dos ergômetros de ar.
+   Inércia e fator 2,8 são os valores usuais do RP3; falta comparar com um aparelho real */
+export const lerRP3 = v => { const r = []; for (let o = 0; o + 1 < v.byteLength; o += 2) { const n = v.getUint8(o) << 8 | v.getUint8(o + 1); if (n) r.push(n / 750000); } return r; };
+export class Volante {
+  constructor(I = .1001, c = 2.8) { this.I = I; this.c = c; this.passo = Math.PI / 2; this.k = 1e-4; this.ks = []; this.reinicia(); }
+  reinicia() { this.ult = []; this.fase = 'parado'; this.ext = 0; this.rec = []; this.ini = null; this.t = 0; this.d = 0; this.rate = 0; this.pace = 0; this.watts = 0; this.remadas = 0; this.dIni = 0; }
+  get porPulso() { return Math.cbrt(this.k / this.c) * this.passo; }
+  /* devolve quantos metros este pulso andou */
+  pulso(dt) {
+    this.t += dt; const m = this.porPulso; this.d += m;
+    this.ult.push(dt); if (this.ult.length > 4) this.ult.shift(); if (this.ult.length < 4) return m;
+    const w = 4 * this.passo / (this.ult[0] + this.ult[1] + this.ult[2] + this.ult[3]);   // média de uma volta: anula a diferença entre os ímãs
+    if (this.fase === 'parado') { this.fase = 'puxa'; this.ext = w; this.ini = this.t; this.dIni = this.d; }
+    else if (this.fase === 'puxa') { if (w > this.ext) this.ext = w; else if (w < this.ext * .985) { this.fase = 'volta'; this.ext = w; this.rec = []; } }
+    else {
+      this.rec.push([this.t, 1 / w]);
+      if (w < this.ext) this.ext = w;
+      else if (w > this.ext * 1.015) { this.arrasto(); this.remada(); this.fase = 'puxa'; this.ext = w; }
+    }
+    return m;
+  }
+  /* no meio da recuperação, 1/w cresce em linha reta: k = I * inclinação */
+  arrasto() {
+    const n0 = this.rec.length, l = this.rec.slice(Math.floor(n0 * .15), Math.ceil(n0 * .8)), n = l.length; if (n < 12) return;
+    const mt = l.reduce((s, p) => s + p[0], 0) / n, mi = l.reduce((s, p) => s + p[1], 0) / n; let a = 0, b = 0;
+    for (const [t, i] of l) { a += (t - mt) * (i - mi); b += (t - mt) ** 2; }
+    const k = this.I * a / b; if (!(k > 4e-5 && k < 3e-4)) return;
+    this.ks.push(k); if (this.ks.length > 5) this.ks.shift(); this.k = [...this.ks].sort((x, y) => x - y)[this.ks.length >> 1];
+  }
+  remada() {
+    const T = this.t - this.ini; if (T > .7 && T < 8) { const v = (this.d - this.dIni) / T; this.rate = 60 / T; this.pace = 500 / v; this.watts = Math.round(this.c * v ** 3); this.remadas++; }
+    this.ini = this.t; this.dIni = this.d;
+  }
+}
+
 class Base extends EventTarget {
   constructor() { super(); this.dados = { d: 0, t: 0, pace: 0, rate: 0, watts: 0, remadas: 0 }; this.D = 0; this.parciais = []; this.acabou = false; }
   avisa(tipo, dado) { this.dispatchEvent(Object.assign(new Event(tipo), { dado })); }
@@ -65,15 +102,13 @@ class Base extends EventTarget {
 }
 
 export class Remo extends Base {
-  /* serie: só os dígitos do número de série do painel PM5.  modo: 'serie' | 'kayakpro' | 'remos' | 'todos' */
-  static async conectar({ serie = '', modo = 'remos' }) {
+  /* uma lista só, com todos os ergômetros conhecidos; o tipo é descoberto depois de conectar.  tudo: mostra qualquer aparelho Bluetooth por perto */
+  static async conectar({ tudo = false } = {}) {
     if (!temBluetooth()) throw new Error('Este navegador não oferece Bluetooth.');
-    const optionalServices = [S_ACHAR, S_INFO, S_CTRL, S_REMO, FTMS];
-    const filtros = modo === 'serie' ? [{ namePrefix: 'PM5 ' + serie }]
-      : modo === 'kayakpro' ? [{ namePrefix: 'KayakPro' }, { namePrefix: 'KP' }, { services: [FTMS] }]
-      : [{ services: [FTMS] }, { namePrefix: 'KayakPro' }, { namePrefix: 'KP' }, { services: [S_ACHAR] }, { services: [S_INFO] }, { namePrefix: 'PM5' }, { namePrefix: 'Concept2' }];
-    const dev = await navigator.bluetooth.requestDevice(modo === 'todos' ? { acceptAllDevices: true, optionalServices } : { filters: filtros, optionalServices });
-    const r = new Remo(); r.dev = dev; r.pedida = modo === 'serie' ? serie : '';
+    const optionalServices = [S_ACHAR, S_INFO, S_CTRL, S_REMO, FTMS, RP3];
+    const filters = [{ services: [FTMS] }, { services: [S_ACHAR] }, { services: [S_INFO] }, ...['PM5', 'Concept2', 'RP3', 'KayakPro', 'KP'].map(namePrefix => ({ namePrefix }))];
+    const dev = await navigator.bluetooth.requestDevice(tudo ? { acceptAllDevices: true, optionalServices } : { filters, optionalServices });
+    const r = new Remo(); r.dev = dev;
     dev.addEventListener('gattserverdisconnected', () => r.caiu());
     try { await r.abre(); } catch (e) { r.fechado = true; dev.gatt?.disconnect(); throw e; }
     return r;
@@ -81,8 +116,10 @@ export class Remo extends Base {
   async abre() {
     const g = await limite(this.dev.gatt.connect(), 15000, 'O painel não respondeu. Veja se ele está ligado, com o Bluetooth ativo e sem outro app conectado.');
     let s = null; try { s = await g.getPrimaryService(S_REMO); } catch { }
-    if (s) await this.abrePM5(g, s); else {
-      try { s = await g.getPrimaryService(FTMS); } catch { throw new Error('Este aparelho não transmite dados no padrão aberto (FTMS).'); }
+    if (s) await this.abrePM5(g, s);
+    else if (/^RP3/i.test(this.dev.name || '')) await this.abreRP3(await g.getPrimaryService(RP3));
+    else {
+      try { s = await g.getPrimaryService(FTMS); } catch { throw new Error('Este aparelho não é um ergômetro compatível. A Raia Virtual aceita Concept2 PM5, RP3, KayakPro e ergômetros com Bluetooth padrão (FTMS).'); }
       await this.abreFTMS(s);
     }
     this.ligado = true; this.avisa('estado', 'ligado');
@@ -92,7 +129,6 @@ export class Remo extends Base {
     this.tipo = 'PM5';
     try { const i = await g.getPrimaryService(S_INFO), c = await i.getCharacteristic(c2('12')); this.serie = new TextDecoder().decode(await c.readValue()).replace(/[^0-9A-Za-z]/g, ''); }
     catch { this.serie = (this.dev.name || '').match(/\d{6,}/)?.[0] || ''; }
-    if (this.pedida && this.serie && !this.serie.startsWith(this.pedida)) throw new Error(`O painel encontrado é o ${this.serie}, não o ${this.pedida}.`);
     this.nome = 'PM5 ' + (this.serie || '');
     const ctrl = await g.getPrimaryService(S_CTRL); this.tx = await ctrl.getCharacteristic(c2('21'));
     try { const c = await s.getCharacteristic(c2('34')); await c.writeValue(Uint8Array.of(2)); } catch { }   // amostra a cada 250 ms
@@ -107,6 +143,29 @@ export class Remo extends Base {
     this.dados.t = p.t; this.dados.d = p.d; this.avisa('dados', this.dados);
     // o resumo final do PM5 é a fonte do tempo; este é o caminho de reserva se ele não chegar
     if (this.D && !this.acabou && p.d >= this.D && !this.reserva) this.reserva = setTimeout(() => { this.reserva = 0; this.fecha(this.dados.t, this.dados.rate, true); }, 3500);
+  }
+  async abreRP3(s) {
+    this.tipo = 'RP3'; this.nome = this.dev.name; this.serie = ''; this.vol ??= new Volante(); this.rel = null; this.t0 ??= 0; this.visto = 0;
+    await this.ouve(s, 0x2a5b, v => this.pulsos(lerRP3(v), performance.now() / 1000));
+    clearInterval(this.vigia); this.vigia = setInterval(() => { if (this.visto && performance.now() / 1000 - this.visto > 3) { this.dados.rate = this.dados.pace = this.dados.watts = 0; } }, 1000);
+  }
+  /* o rádio entrega os pacotes com atraso irregular. A soma dos intervalos dá o instante certo de cada pulso;
+     o relógio do app só serve de âncora, pelo menor atraso visto */
+  pulsos(l, agora) {
+    const v = this.vol, x = this.dados; if (!l.length) return;
+    const soma = l.reduce((a, b) => a + b, 0);
+    if (this.rel === null || agora - (v.t + soma) - this.rel > .3) { if (this.rel !== null && agora - this.visto > 1) v.reinicia(); this.rel = agora - (v.t + soma); }
+    else this.rel = Math.min(this.rel + soma * .001, agora - (v.t + soma));
+    this.visto = agora;
+    for (const dt of l) {
+      const antes = v.t, m = v.pulso(dt), d0 = x.d; x.d += m;
+      if (!this.D || !this.t0 || this.acabou) continue;
+      const ini = this.rel + antes - this.t0, cruza = q => ini + dt * (q - d0) / m, n = nParc(this.D), q = this.D / n;
+      while (this.parciais.length < n - 1 && x.d >= q * (this.parciais.length + 1)) this.parciais.push(cruza(q * (this.parciais.length + 1)));
+      if (x.d >= this.D) this.fecha(cruza(this.D), v.rate, false);
+    }
+    x.rate = v.rate; x.pace = v.pace; x.watts = v.watts; x.remadas = v.remadas; x.t = this.t0 ? agora - this.t0 : 0;
+    if (agora - (this.avisou || 0) > .2) { this.avisou = agora; this.avisa('dados', x); }
   }
   async abreFTMS(s) {
     this.tipo = 'FTMS'; this.nome = this.dev.name || 'Ergômetro Bluetooth'; this.serie = ''; this.d0 ??= 0; this.t0 ??= 0;   // ao reconectar, mantém o zero da prova
@@ -130,8 +189,8 @@ export class Remo extends Base {
     this.avisa('dados', x);
   }
   /* no início da contagem: o zero da prova passa a ser o que o console mostra agora */
-  arma() { if (this.tipo === 'FTMS') { this.d0 = this.bruto || 0; this.dados.d = 0; this.am = []; } }
-  larga(atraso = 0) { if (this.tipo === 'FTMS') { this.t0 = performance.now() - atraso * 1000; this.am = []; } }
+  arma() { if (this.tipo === 'RP3') this.dados.d = 0; if (this.tipo === 'FTMS') { this.d0 = this.bruto || 0; this.dados.d = 0; this.am = []; } }
+  larga(atraso = 0) { if (this.tipo === 'RP3') this.t0 = performance.now() / 1000 - atraso; if (this.tipo === 'FTMS') { this.t0 = performance.now() - atraso * 1000; this.am = []; } }
   async escreve(q) { for (let i = 0; i < q.length; i += 20) await this.tx.writeValue(q.slice(i, i + 20)); }
   /* programa a distância no painel e confere se ele aceitou */
   async programar(D) {
@@ -144,6 +203,7 @@ export class Remo extends Base {
       }
       return { ok: false, conferido: false };
     }
+    if (this.tipo === 'RP3') { this.t0 = 0; return { ok: true, conferido: false, app: true }; }
     this.d0 = this.bruto || 0; this.t0 = 0; this.am = [];
     // no KayakPro a distância é contada pelo app; nos demais, tenta também mandar a meta ao console
     if (this.cp && !this.kayakpro) for (const c of [[0], [1], [0x0c, D & 255, D >> 8 & 255, D >> 16 & 255], [7]]) { try { await this.cp.writeValue(Uint8Array.from(c)); await espera(250); } catch { } }
@@ -154,7 +214,7 @@ export class Remo extends Base {
     if (this.fechado) return; this.ligado = false; this.avisa('estado', 'caiu');
     for (let i = 0; !this.fechado && !this.ligado && i < 60; i++) { await espera(Math.min(1000 + i * 500, 4000)); try { await this.abre(); } catch { } }
   }
-  desliga() { this.fechado = true; this.dev?.gatt?.disconnect(); }
+  desliga() { this.fechado = true; clearInterval(this.vigia); this.dev?.gatt?.disconnect(); }
 }
 
 /* reta t = a + b.d nas leituras dos últimos 60 m; meio metro corrige o corte para metros inteiros */

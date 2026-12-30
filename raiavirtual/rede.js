@@ -41,6 +41,14 @@ export async function baterias(esp = 'remo') {
   const [l, c] = await Promise.all([ler(`gym_entries?select=id,first_name,last_name,country,gender,category,heat,time_ms,status,lane&sport=in.(${ESP[esp].join(',')})&order=id&limit=1000`), ler('config?select=valor&chave=eq.gym_schedule').catch(() => [])]);
   return { exemplo: false, lista: agrupa(l, c?.[0]?.valor?.events || [], esp) };
 }
+/* conta de administrador: a mesma do site. No mesmo endereço, quem já entrou em /admin não precisa entrar de novo */
+export async function ehAdmin() { const s = await sb(), { data: d } = await s.auth.getSession(); if (!d?.session) return false; const { data, error } = await s.rpc('is_admin'); if (error) throw new Error(error.message); return data === true; }
+export async function entraAdmin(email, password) {
+  const s = await sb(), { error } = await s.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(/invalid login/i.test(error.message) ? 'E-mail ou senha não conferem.' : /fetch|network/i.test(error.message) ? 'Sem ligação com o site. Confira a internet.' : 'Não entrou: ' + error.message);
+  if (!await ehAdmin()) { await s.auth.signOut({ scope: 'local' }); throw new Error('Esta conta não é de administrador do virtualsportsresults.'); }
+}
+export const saiAdmin = async () => (await sb()).auth.signOut({ scope: 'local' });
 /* grava tempos: só funciona para quem entrou como administrador no site, no mesmo navegador */
 export async function gravaTempos(rs) {
   const s = await sb(), { data: adm } = await s.rpc('is_admin'); if (!adm) throw new Error('Entre como administrador em virtualsportsresults.com/admin neste navegador e tente de novo.');

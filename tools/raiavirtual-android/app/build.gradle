@@ -1,0 +1,21 @@
+// App da Play Store: abre o site em tela cheia pelo Chrome do aparelho (Trusted Web Activity).
+// Gerar: ANDROID_HOME=<sdk> gradle bundleRelease assembleRelease   (a chave fica fora do repositório, em chave.properties)
+plugins { id 'com.android.application' }
+def chave = new Properties(), arq = rootProject.file('chave.properties')
+if (arq.exists()) arq.withInputStream { chave.load(it) }
+android {
+    namespace 'com.virtualsportsresults.raiavirtual'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'com.virtualsportsresults.raiavirtual'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs { if (arq.exists()) envio { storeFile file(chave.arquivo); storePassword chave.senha; keyAlias chave.nome; keyPassword chave.senha } }
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); if (arq.exists()) signingConfig signingConfigs.envio } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }
