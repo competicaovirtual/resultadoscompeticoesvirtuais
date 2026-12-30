@@ -5,10 +5,10 @@ import re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://virtualsportsresults.com'
 PAGES = {
-    'schedule':        ('Schedule · ISF Gymnasiade Rio 2026 · Virtual Sports', 'Event schedule for Virtual Rowing (5 Dec) and Virtual Cycling (6 Dec), in Rio time and your local time.'),
-    'results':         ('Live Results · ISF Gymnasiade Rio 2026 · Virtual Sports', 'Live results for Virtual Rowing and Virtual Cycling – Boys & Girls – ISF Gymnasiade Rio 2026.'),
-    'cyclingweigh-in': ('Cycling Weigh-in · ISF Gymnasiade Rio 2026', 'Virtual Cycling athletes: submit your weigh-in video here. Watch the video guide before recording.'),
-    'admin':           ('Admin · ISF Gymnasiade Rio 2026 · Virtual Sports', 'Technical team area – results entry and weigh-in review.'),
+    'schedule':        ('Schedule · Virtual Sports Results', 'Competition schedule for virtual cycling and virtual rowing, in official time and your local time.'),
+    'results':         ('Live Results · Virtual Sports Results', 'Live results for virtual cycling and virtual rowing competitions.'),
+    'cyclingweigh-in': ('Cycling Weigh-in · Virtual Sports Results', 'Virtual Cycling athletes: submit your weigh-in video here and check your approval status.'),
+    'admin':           ('Admin · Virtual Sports Results', 'Technical team area – results entry and weigh-in review.'),
 }
 src = (ROOT / 'index.html').read_bytes().decode('utf-8')
 nl = '\r\n' if '\r\n' in src else '\n'
@@ -17,7 +17,7 @@ for slug, (title, desc) in PAGES.items():
         '    <!--OG-START-->',
         f'    <meta name="description" content="{desc}">',
         '    <meta property="og:type" content="website">',
-        '    <meta property="og:site_name" content="ISF Gymnasiade Rio 2026 · Virtual Sports Results">',
+        '    <meta property="og:site_name" content="Virtual Sports Results">',
         f'    <meta property="og:title" content="{title}">',
         f'    <meta property="og:description" content="{desc}">',
         f'    <meta property="og:url" content="{BASE}/{slug}">',
