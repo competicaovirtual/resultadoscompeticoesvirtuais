@@ -444,7 +444,8 @@ function clima(l){const td=cfg.hora==='tarde',U=sky.material.uniforms,[sx,sz]=PE
 
 // água: reflexo do céu e das margens por Fresnel, cor de corpo d'água e brilho do sol
 const wn=new T.TextureLoader().load('./ondas.jpg',t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8});wn.wrapS=wn.wrapT=T.RepeatWrapping;
-water=new Water(new T.PlaneGeometry(9000,9000),{textureWidth:768,textureHeight:768,waterNormals:wn,sunDirection:SUN,sunColor:'#fff1d8',waterColor:'#0a4a52',distortionScale:1.5,fog:true});
+// a água é dividida em quadrados: num plano único de 27 km a conta de profundidade falhava em alguns quadros e a água encobria os cascos
+water=new Water(new T.PlaneGeometry(9000,9000,120,120),{textureWidth:768,textureHeight:768,waterNormals:wn,sunDirection:SUN,sunColor:'#fff1d8',waterColor:'#0a4a52',distortionScale:1.5,fog:true});
 /* no nível leve o reflexo é refeito um quadro sim, um não */
 {const o=water.onBeforeRender;let n=0;water.onBeforeRender=(...a)=>{if(hq()||n++%2===0)o.apply(water,a)}}
 {const m=water.material,f=m.fragmentShader,a=f.indexOf('vec4 noise = getNoise( worldPosition.xz * size );'),b=f.indexOf('gl_FragColor = vec4( outgoingLight, alpha );');
