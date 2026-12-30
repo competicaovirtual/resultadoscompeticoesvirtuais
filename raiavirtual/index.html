@@ -95,6 +95,8 @@ kbd{font:600 14px/1 Barlow,sans-serif;display:inline-block;margin-left:7px;paddi
 @media(max-height:430px){.row{height:28px}}
 @media(max-height:560px){#menu{justify-content:safe center;padding-block:10px}#menu h1{font-size:44px}#menu .seg{margin-bottom:8px}#menu nav{gap:6px}#menu nav button,#m-baixa{padding:6px 16px;font-size:22px}}
 
+.par{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:end}.par select,.par input{width:100%;min-width:0}
+
 /* transmissão */
 body.movel :is(.b-tela2,.tela2av,.so-pc,kbd){display:none!important}
 body.tv #pm{display:none!important}
@@ -151,6 +153,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
   <nav>
     <button id="m-org">Organizador<span>Cria a sala, define as raias e dá a largada</span></button>
     <button id="m-cmp">Competidor<span>Conecta o ergômetro e entra com o código da sala</span></button>
+    <button id="m-ind">Individual<span>Prova contra o relógio, sem sala nem organizador</span></button>
     <button id="m-demo">Ver demonstração<span>Prova simulada, sem ergômetro nem sala</span></button>
   </nav>
   <button id="m-baixa" hidden>DOWNLOAD<span></span></button>
@@ -178,6 +181,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
 
 <section class="pn" id="cmp" hidden>
   <div class="cab"><button class="volta">Voltar</button><h1>Competidor<small class="qual"></small></h1></div>
+  <div id="erg-cmp"><div id="erg">
   <h2>Seu ergômetro</h2>
   <div id="rst"></div>
   <div id="rcon">
@@ -186,6 +190,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
     <p class="so-canoa" style="margin-top:8px">Funciona com KayakPro e outros consoles com Bluetooth padrão (FTMS). No KayakPro, é preciso o console Bluetooth, com Distance (Meter) na janela de cima, não Time.</p>
     <button id="b-sim" style="background:none;border:0;padding:6px 0;height:auto;min-height:0;font:inherit;text-decoration:underline">Testar sem ergômetro</button>
   </div>
+  </div></div>
   <h2>Sala da prova</h2>
   <div id="entra">
     <label class="f" for="codi">Código dado pelo organizador<input id="codi" inputmode="numeric" maxlength="6" placeholder="6 números" autocomplete="off" style="font-size:26px;height:56px;letter-spacing:.12em"></label>
@@ -193,6 +198,25 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
   </div>
   <div id="escolhe" hidden></div>
   <p class="rot">Gráficos</p><div class="seg" data-seg="hi" style="margin-top:16px"></div>
+</section>
+
+<section class="pn" id="ind" hidden>
+  <div class="cab"><button class="volta">Voltar</button><h1>Individual<small class="qual"></small></h1></div>
+  <h2>Atleta</h2>
+  <form id="fi">
+    <div class="par"><label class="f" for="i-nome">Nome<input id="i-nome" maxlength="20" autocomplete="given-name"></label>
+    <label class="f" for="i-sobre">Sobrenome<input id="i-sobre" maxlength="24" autocomplete="family-name"></label></div>
+    <div class="par"><label class="f" for="i-pais">País<select id="i-pais"></select></label>
+    <label class="f" for="i-uf" id="l-uf">Estado<select id="i-uf"></select></label>
+    <label class="f" for="i-est" id="l-est" hidden>Estado (opcional)<input id="i-est" maxlength="30" autocomplete="address-level1"></label></div>
+    <p class="rot">Gênero</p><div class="seg" id="i-gen" role="group" aria-label="Gênero"><button type="button" data-g="M">Masculino</button><button type="button" data-g="F">Feminino</button></div>
+  </form>
+  <div id="erg-ind"></div>
+  <h2>Prova</h2>
+  <div class="seg so-canoa" data-seg="cl"></div><div class="seg" data-seg="D"></div><div class="seg" data-seg="sc"></div><div class="seg" data-seg="hora"></div>
+  <p>Bandeira ao lado do nome</p><div class="seg" data-seg="band"></div>
+  <p class="rot">Gráficos</p><div class="seg" data-seg="hi"></div>
+  <div class="pe"><div id="iav" role="alert"></div><button class="go" id="i-larga">Largar</button></div>
 </section>
 
 <section class="pn" id="demo" hidden>
@@ -872,7 +896,7 @@ function sobrepoe(dt){
 /* ===== Câmeras ===== */
 const CAMS=[['auto','Automática','A'],['drone','Drone','D'],['topo','Topo','T'],['lado','Lateral','L'],['atleta','Competidor','C'],['chegada','Chegada','F']];
 /* modo transmissão: diretor de câmeras, tarjas e replay. Só para quem organiza ou assiste; o atleta vê o próprio barco */
-const tv=()=>ehTV||(cfg.tv||tela2>0)&&!(modo==='cmp'&&minhaAid());
+const tv=()=>ehTV||(cfg.tv||tela2>0)&&!minhaAid();
 const CICLO=['lado','lider','drone','duelo','agua','topo'],DUR={largada:7,lado:8,lider:8,drone:9,duelo:8,agua:7,topo:6};
 let hist=[],repl=null,ap={i:-1,t:0},dupla=[0,0],nCorte=0;
 const frente=()=>race.tipo==='remo'?Math.PI*.8:.52;   // de onde se vê o rosto: o remador olha para trás, o canoísta para a frente
@@ -969,8 +993,8 @@ $('speed').onclick=()=>{speed={1:4,4:10,10:1}[speed];$('speed').textContent=spee
 function call(h,p,on){$('call').hidden=!h;if(h){const e=$('call').children;e[0].textContent=h;e[0].className=(on?'on':'')+(/^\d+$/.test(h)?' num':'');e[1].textContent=p||'';e[1].hidden=!p}}
 
 /* cena parada, com os barcos e nomes de quem já tem raia */
-function mostra(){buildCourse(cfg.D);monta(modo==='org'?orgLista():modo==='cmp'&&E?listaE():demoLista());place()}
-function telaDe(m){repl=null;hist=[];document.body.classList.remove('tv','rep','mexe');limpaTm();modo=m;race.state='setup';vo('menu',m==='menu');vo('org',m==='org');vo('cmp',m==='cmp');vo('demo',m==='demo');vo('hud',false);vo('final',false);call();age.array.fill(1);age.needsUpdate=true;speed=1;$('speed').textContent='1×';snap=true;mostra()}
+function mostra(){buildCourse(cfg.D);monta(modo==='org'?orgLista():modo==='cmp'&&E?listaE():modo==='ind'?indLista():demoLista());place()}
+function telaDe(m){repl=null;hist=[];document.body.classList.remove('tv','rep','mexe');limpaTm();modo=m;race.state='setup';vo('menu',m==='menu');vo('org',m==='org');vo('cmp',m==='cmp');vo('ind',m==='ind');if(m==='cmp'||m==='ind')$('erg-'+m).append($('erg'));vo('demo',m==='demo');vo('hud',false);vo('final',false);call();age.array.fill(1);age.needsUpdate=true;speed=1;$('speed').textContent='1×';snap=true;mostra()}
 /* celular e tablet: sem o instalador do Windows e sem a segunda tela, que o Android não abre; o botão Voltar do aparelho volta de painel em vez de fechar o app */
 const movel=/Android|iPhone|iPad/i.test(navigator.userAgent)||matchMedia('(pointer:coarse) and (not (any-pointer:fine))').matches;document.body.classList.toggle('movel',movel);
 if(movel&&!ehTV){let guarda=false;const poe1=()=>{if(!guarda){guarda=true;history.pushState({raia:1},'')}};addEventListener('click',poe1,true);
@@ -991,7 +1015,7 @@ if(!window.raiaPC&&!ehTV&&!movel)fetch('./baixar/versao.json',{cache:'no-cache'}
 function alinha(lista){
   document.activeElement?.blur();limpaTm();buildCourse(cfg.D);monta(lista);place();race.state='ready';
   V0.drone=cfg.sc==='lagoa'?{az:Math.PI*.905,el:.33,r:56,up:10}:{az:Math.PI*.93,el:.52,r:52};orb=structuredClone(V0);
-  for(const k of ['menu','org','cmp','demo','final'])vo(k,false);vo('hud',true);pintaSom();vo('speed',modo==='demo');vo('enc',modo==='org');$('stop').textContent=modo==='cmp'?'Sair':'Anular';
+  for(const k of ['menu','org','cmp','ind','demo','final'])vo(k,false);vo('hud',true);pintaSom();vo('speed',modo==='demo');vo('enc',modo==='org');$('stop').textContent=modo==='cmp'?'Sair':'Anular';
   const minha=race.ath.find(a=>a.aid===minhaAid());sel=(minha||race.ath[0])?.lane??0;
   hist=[];repl=null;ap={i:-1,t:0};nCorte=0;parc=1;pintaTV();
   montaPlacar();setView(tv()?'auto':'drone');snap=true;
@@ -1016,10 +1040,10 @@ $('som').onclick=()=>{cfg.som=!cfg.som;save();pintaSom()};
 /* contagem de 15 s, com o mesmo instante de largada em todos os aparelhos */
 const CONTA=15;let avisoC='';
 function conta(n){if(tv()&&n>5&&!avisoC)return call();call(String(n),avisoC||(tv()?'':'Não reme antes da buzina'),n<=5)}
-function larga(em){go=em;if(modo==='cmp')remo?.arma?.();avisoC='';const f=em-agora();if(f<=0)return ja();
+function larga(em){go=em;if(modo==='cmp'||modo==='ind')remo?.arma?.();avisoC='';const f=em-agora();if(f<=0)return ja();
   conta(Math.min(CONTA,Math.ceil(f/1000)));for(let n=CONTA;n>0;n--){const t=f-n*1000;if(t>=0)later(()=>{conta(n);if(n<=5)bip()},t)}later(ja,f)}
 function avisa(t){avisoC=t;if(race.state==='ready'&&go)$('call').children[1].textContent=t}
-function ja(){race.t=Math.max(0,(agora()-go)/1000);race.state='run';if(modo==='cmp'){remo?.larga?.(race.t,barco());if(minhaAid())setView('atleta')}if(race.t<1.5)buzina();if(race.t<3){call('Remem!','',true);later(()=>call(),1300)}else call()}
+function ja(){race.t=Math.max(0,(agora()-go)/1000);race.state='run';if(modo==='ind'&&queimei)remo?.arma?.();if(modo==='cmp'||modo==='ind'){remo?.larga?.(race.t,barco());if(minhaAid())setView('atleta')}if(race.t<1.5)buzina();if(race.t<3){call('Remem!','',true);later(()=>call(),1300)}else call()}
 $('start').onclick=()=>{alinha(demoLista());let n=0;const tot=race.ath.length;(function prog(){call('Programando painéis',`${race.D} m enviados para ${n} de ${tot} ergômetros`);if(n++<tot)later(prog,240);else later(()=>larga(agora()+CONTA*1000),700)})()};
 $('board').onclick=e=>{const r=e.target.closest('.row');if(r)mostraRaia(+r.dataset.l)};
 let hudT=0;
@@ -1029,16 +1053,16 @@ function hud(force){const now=performance.now();if(!force&&now-hudT<160||!race.a
   $('clock').textContent=fmt(all?Math.max(0,...rk.map(a=>a.fin||0)):race.t);const pre=tv()&&race.state==='ready'&&go;if(pre)$('clock').textContent='0:'+String(Math.max(0,Math.ceil((go-agora())/1000))).padStart(2,'0');$('left').textContent=pre?'Largada':L.fin!==null?'Chegada':Math.max(0,Math.ceil(race.D-L.d))+' m';
   pintaPlacar(rk.map((a,i)=>[a.lane,a.fin!==null?fmc(a.fin):a.nc?'NC':!race.t?'':!i?fmt(race.t):L.fin!==null?Math.max(0,Math.ceil(race.D-a.d))+' m':'+'+seg1((L.d-a.d)/Math.max(L.v,2)),curr&&a.lane===sel]));
   if(tv())hudTV(rk);
-  const p=$('pm');p.hidden=!curr;if(curr){const a=race.ath.find(x=>x.lane===sel)||L,meu=a.aid===minhaAid()&&remo;p.innerHTML=`<small>${a.sim?'Ergômetro simulado':meu?esc(remo.nome):'Painel'}, ${esc(curto(a.name))}</small><div class="big">${a.fin!==null?fmc(a.fin):Math.max(0,Math.ceil(race.D-(meu&&race.state==='run'?remo.dados.d:a.d)))}<em>${a.fin!==null?'':'m'}</em></div><div><span>${race.t&&a.pace?fmt(Math.min(a.pace,599)).slice(0,-2):'0:00'} /500</span><span>${Math.round(a.rate)} ${uVoga()}</span></div><div><span>${Math.round(a.watts)} W</span><span>${rk.indexOf(a)+1}º lugar</span></div>`}
+  const p=$('pm');p.hidden=!curr;if(curr){const a=race.ath.find(x=>x.lane===sel)||L,meu=a.aid===minhaAid()&&remo;p.innerHTML=`<small>${a.sim?'Ergômetro simulado':meu?esc(remo.nome):'Painel'}, ${esc(curto(a.name))}</small><div class="big">${a.fin!==null?fmc(a.fin):Math.max(0,Math.ceil(race.D-(meu&&race.state==='run'?remo.dados.d:a.d)))}<em>${a.fin!==null?'':'m'}</em></div><div><span>${race.t&&a.pace?fmt(Math.min(a.pace,599)).slice(0,-2):'0:00'} /500</span><span>${Math.round(a.rate)} ${uVoga()}</span></div><div><span>${Math.round(a.watts)} W</span><span>${modo==='ind'?kmh(a.v)+' km/h':rk.indexOf(a)+1+'º lugar'}</span></div>`}
 }
 let table='',linhas=[];
 function results(){
   const D=race.D,NP=nParc(D),cn=cfg.esp==='canoa',rk=ranked(),w=rk[0].fin;let pos=0,prev=-1;
   linhas=rk.map((a,i)=>{if(a.fin===null)return{a,nc:true};const c=cent(a.fin);if(c!==prev)pos=i+1;prev=c;const pc=a.fin/D*500,sp=a.splits.length===nParc(D)?a.splits.map((t,j)=>t-(a.splits[j-1]||0)):[];return{a,pos,dif:((c-cent(w))/100).toFixed(2).replace('.',','),pc,rate:Math.round(a.avgRate||0),kmh:seg1(1800/pc),wt:Math.round(2.8*(500/pc)**3),sp}});
   const reais=linhas.filter(r=>!r.nc&&r.a.fonte==='PM5').length,sims=linhas.filter(r=>r.a.sim||r.a.fonte==='SIM').length;
-  $('ressub').textContent=`${nomeProva()}, ${D} m. `+(sims===linhas.length?'Tempos simulados.':`${reais?'PM5: tempo registrado pelo próprio painel, a partir da primeira remada. ':''}${linhas.some(r=>r.a.fonte==='FTMS')?`${cn?'KayakPro e outros consoles':'Painéis de outras marcas'}: tempo medido pelo app desde a buzina, com margem de alguns décimos. `:''}${linhas.some(r=>r.a.fonte==='RP3')?'RP3: distância calculada pelo app, em teste. ':''}${sims?`${sims} atleta(s) simulado(s).`:''}`);
-  $('list').innerHTML=linhas.map((r,i)=>{const a=r.a;return`<li><span class="pos n">${r.nc?'':r.pos+'º'}</span><span class="chip" style="background:${LANES[a.lane][0]}"></span>${flag(a,innerWidth<760?30:34)||'<em></em>'}<strong>${esc(a.name)}<small>${r.nc?'Não completou':`${fmt(r.pc)} /500, ${r.rate} ${uVoga()}<span class="wt">, ${cn?r.kmh+' km/h':r.wt+' W'}</span>`}</small></strong><span class="t n">${r.nc?'NC':fmc(a.fin)}<small>${r.nc?'':i?'+'+r.dif:'vencedor'}</small></span>${r.sp?.length?`<div class="sp n">${r.sp.map((s,j)=>`<span>${D/NP*(j+1)} m ${fmt(s)}</span>`).join('')}</div>`:''}</li>`}).join('');
-  table=['Posição;Raia;Atleta;UF;País;Tempo;Diferença (s);Ritmo /500 m;'+(cn?'Remadas por minuto;km/h':'Voga média;Watts')+';Fonte;'+Array.from({length:NP},(_,j)=>'Parcial '+D/NP*(j+1)+' m').join(';'),...linhas.map(r=>[r.nc?'NC':r.pos,r.a.lane+1,r.a.name.replace(/;/g,','),r.a.uf||'',(r.a.cc||'').toUpperCase(),r.nc?'':fmc(r.a.fin),r.dif||'',r.nc?'':fmt(r.pc),r.rate||'',(cn?r.kmh:r.wt)||'',r.a.fonte,...(r.sp||[]).map(fmt)].join(';'))].join('\n');
+  $('ressub').textContent=`${nomeProva()}, ${D} m. `+(modo==='ind'?indTexto():'')+(sims===linhas.length?'Tempos simulados.':`${reais?'PM5: tempo registrado pelo próprio painel, a partir da primeira remada. ':''}${linhas.some(r=>r.a.fonte==='FTMS')?`${cn?'KayakPro e outros consoles':'Painéis de outras marcas'}: tempo medido pelo app desde a buzina, com margem de alguns décimos. `:''}${linhas.some(r=>r.a.fonte==='RP3')?'RP3: distância calculada pelo app, em teste. ':''}${sims?`${sims} atleta(s) simulado(s).`:''}`);
+  $('list').innerHTML=linhas.map((r,i)=>{const a=r.a;return`<li><span class="pos n">${r.nc?'':r.pos+'º'}</span><span class="chip" style="background:${LANES[a.lane][0]}"></span>${flag(a,innerWidth<760?30:34)||'<em></em>'}<strong>${esc(a.name)}<small>${r.nc?'Não completou':`${fmt(r.pc)} /500, ${r.rate} ${uVoga()}<span class="wt">, ${cn?r.kmh+' km/h':r.wt+' W'}</span>`}</small></strong><span class="t n">${r.nc?'NC':fmc(a.fin)}<small>${r.nc?'':i?'+'+r.dif:modo==='ind'?'':'vencedor'}</small></span>${r.sp?.length?`<div class="sp n">${r.sp.map((s,j)=>`<span>${D/NP*(j+1)} m ${fmt(s)}</span>`).join('')}</div>`:''}</li>`}).join('');
+  table=['Posição;Raia;Atleta;UF;País;Tempo;Diferença (s);Ritmo /500 m;'+(cn?'Remadas por minuto;km/h':'Voga média;Watts')+';Fonte;'+(modo==='ind'?'Gênero;':'')+Array.from({length:NP},(_,j)=>'Parcial '+D/NP*(j+1)+' m').join(';'),...linhas.map(r=>[r.nc?'NC':r.pos,r.a.lane+1,r.a.name.replace(/;/g,','),r.a.uf||'',(r.a.cc||'').toUpperCase(),r.nc?'':fmc(r.a.fin),r.dif||'',r.nc?'':fmt(r.pc),r.rate||'',(cn?r.kmh:r.wt)||'',r.a.fonte,...(modo==='ind'?[GENERO[IND.gen]]:[]),...(r.sp||[]).map(fmt)].join(';'))].join('\n');
   call();vo('final',true);vo('hud',false);$('final').scrollTop=0;$('copy').textContent='Copiar tabela';$('resav').textContent='';trava?.release?.().catch(()=>{});trava=null;
   const env=gravaveis();vo('envia',modo==='org'&&env.length>0);$('envia').textContent='Enviar ao virtualsports';$('envia').dataset.ok='';$('envia').disabled=false;
   $('again').textContent=modo==='org'?(proxima()?'Próxima bateria':'Voltar à sala'):modo==='cmp'?'Voltar à sala':'Nova prova';
@@ -1047,13 +1071,13 @@ const gravaveis=()=>linhas.filter(r=>!r.nc&&r.a.eid&&!r.a.sim&&r.a.fonte!=='SIM'
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(table);$('copy').textContent='Copiada'}catch{$('copy').textContent='Cópia bloqueada'}};
 $('envia').onclick=async()=>{const b=$('envia'),g=gravaveis();if(!b.dataset.ok){b.dataset.ok='1';b.textContent=`Confirmar: gravar ${g.length} tempo(s) no site`;$('resav').textContent='Os tempos vão aparecer na página pública e substituem os que já existirem para esses atletas nesta bateria.';return}
   b.disabled=true;try{const n=await gravaTempos(g.map(r=>({eid:r.a.eid,tempo:r.a.fin})));$('resav').textContent=`${n} tempo(s) gravado(s) no virtualsports.`;b.textContent='Enviado'}catch(e){$('resav').textContent='Não gravou: '+e.message;b.disabled=false;b.dataset.ok='';b.textContent='Enviar ao virtualsports'}};
-$('again').onclick=()=>{if(modo==='org'){const p=proxima();muda('lobby');telaDe('org');if(p){$('bat').value=p.id;usaBateria(p)}else orgMuda()}else if(modo==='cmp'){E&&(E.fase==='fim')&&(vistoFim=E.v);telaDe('cmp');pintaCmp()}else telaDe('demo')};
-$('stop').onclick=()=>{if(modo==='org'){muda('lobby');telaDe('org');orgMuda()}else if(modo==='cmp'){saiSala();telaDe('menu')}else telaDe('demo')};
+$('again').onclick=()=>{if(modo==='org'){const p=proxima();muda('lobby');telaDe('org');if(p){$('bat').value=p.id;usaBateria(p)}else orgMuda()}else if(modo==='cmp'){E&&(E.fase==='fim')&&(vistoFim=E.v);telaDe('cmp');pintaCmp()}else telaDe(modo==='ind'?'ind':'demo')};
+$('stop').onclick=()=>{if(modo==='org'){muda('lobby');telaDe('org');orgMuda()}else if(modo==='cmp'){saiSala();telaDe('menu')}else if(modo==='ind'){iVez++;telaDe('ind')}else telaDe('demo')};
 $('enc').onclick=()=>{race.ath.forEach(a=>{if(a.fin===null)a.nc=true})};
 
 /* ===== Transmissão: tarjas, barra da prova e replay ===== */
 let parc=1,avisoP=null,mexeu=0,mandaT=0;
-function pintaTV(){const on=tv(),c=document.body.classList;c.toggle('tv',on);c.toggle('rep',!!repl);vo('b-tv',!(modo==='cmp'&&minhaAid()));vo('b-t2',!!fio&&!(modo==='cmp'&&minhaAid()));$('b-tv').setAttribute('aria-pressed',on);vo('b-fs',!!document.fullscreenEnabled);
+function pintaTV(){const on=tv(),c=document.body.classList;c.toggle('tv',on);c.toggle('rep',!!repl);vo('b-tv',!minhaAid());vo('b-t2',!!fio&&!minhaAid());$('b-tv').setAttribute('aria-pressed',on);vo('b-fs',!!document.fullscreenEnabled);
   if(on&&tela2)c.add('mexe');vo('tvt',on);vo('tvl',on);vo('tvr',!!repl);const bat=modo==='org'?ORG.bat?.rotulo:modo==='cmp'?E?.bat:'';$('tvt').innerHTML=`<b>${esc(nomeProva())} ${race.D} m</b>${bat?esc(bat):modo==='demo'?'Demonstração':''}`;}
 const mexe=()=>{mexeu=performance.now();if(document.body.classList.contains('tv'))document.body.classList.add('mexe')};
 for(const e of ['pointermove','pointerdown'])addEventListener(e,mexe,{passive:true});   // os atalhos do teclado não trazem os botões de volta para a imagem
@@ -1210,13 +1234,13 @@ function recebeFin(d){const a=race.ath.find(k=>k.aid===d?.aid);if(!a||!(+d.tempo
 let E=null,vistoFim=-1,progV=-1,meuFin=null,queimei=false,querNome='';
 let EU={nome:'',uf:''};try{EU={...EU,...JSON.parse(localStorage.getItem('raia-eu')||'{}')}}catch{}
 const gEU=()=>{try{localStorage.setItem('raia-eu',JSON.stringify(EU))}catch{}};
-const minha=()=>E?.raias.find(r=>r.id===eu)||null,minhaAid=()=>modo==='cmp'?minha()?.aid??null:null;
+const minha=()=>E?.raias.find(r=>r.id===eu)||null,minhaAid=()=>modo==='cmp'?minha()?.aid??null:modo==='ind'?'eu':null;
 const listaE=()=>E.raias.filter(r=>r.id||r.bot||E.fase==='lobby').map(r=>({...r,sim:false}));
 const diz=()=>remo&&{nome:remo.nome,ligado:remo.ligado,tipo:remo.tipo};
 function pintaRemo(av){const r=remo;$('rst').innerHTML=(av?`<div class="avis erro">${esc(av)}</div>`:'')+(r?`<div class="avis ${r.ligado?'bom':'erro'}">${r.ligado?`${esc(r.nome)} conectado. <span id="vivoD"></span>`:`${esc(r.nome)} perdeu a conexão. Tentando de novo…`}</div><button id="troca">Trocar de ergômetro</button>`:temBluetooth()?'':'<div class="avis">Este navegador não tem Bluetooth. Use o Chrome no Android, Windows ou Mac. No iPhone, só com um app nativo.</div>');vo('rcon',!r);if($('troca'))$('troca').onclick=()=>{remo.desliga();remo=null;pintaRemo();avisaVivo()}}
-function comRemo(r){remo=r;r.quando('estado',()=>{pintaRemo();avisaVivo()}).quando('dados',d=>{const e=$('vivoD');if(e&&!$('cmp').hidden)e.textContent=r.tipo==='SIM'?'Serve para testar a sala.':`${Math.round(d.d)} m, ${Math.round(d.rate)} ${uVoga()}`;
+function comRemo(r){remo=r;r.quando('estado',()=>{pintaRemo();avisaVivo()}).quando('dados',d=>{const e=$('vivoD');if(e&&(!$('cmp').hidden||!$('ind').hidden))e.textContent=r.tipo==='SIM'?'Serve para testar.':`${Math.round(d.d)} m, ${Math.round(d.rate)} ${uVoga()}`;
     const aid=minhaAid();if(!aid)return;if(race.state==='run')recebeTel([[aid,d.d,d.t,d.pace,d.rate,d.watts]]);
-    if(race.state==='ready'&&go&&d.d>1&&!queimei){queimei=true;sala?.manda('queima',{aid});avisa('Você queimou a largada. Pare e espere o organizador.')}})
+    if(race.state==='ready'&&go&&d.d>1&&!queimei){queimei=true;sala?.manda('queima',{aid});avisa(modo==='ind'?'Largada antecipada. Pare e espere a buzina.':'Você queimou a largada. Pare e espere o organizador.')}})
   .quando('fim',f=>{const aid=minhaAid();if(!aid||race.state!=='run')return;meuFin={aid,...f,fonte:r.tipo};recebeFin(meuFin);sala?.manda('fin',meuFin)});pintaRemo();avisaVivo()}
 /* um botão só: a lista mostra os ergômetros conhecidos; se nada for escolhido, o próximo toque mostra todos os aparelhos por perto */
 let verTudo=false;
@@ -1249,6 +1273,30 @@ function aplica(n){if(modo!=='cmp'||!n||!Array.isArray(n.raias))return;const ant
     if(m){const v=n.v;(remo?.ligado?remo.programar(n.D).catch(()=>({ok:false})):Promise.resolve({ok:false})).then(r=>{sala?.manda('pronto',{id:eu,v,ok:r.ok,conf:r.conferido});if(progV===v&&race.state==='ready'&&!go)call(r.ok?'Painel pronto':'Painel não programado',r.ok?(r.conferido?`${n.D} m confirmados. Espere a buzina.`:`O app conta os ${n.D} m. Zere o console e espere a buzina.`):remo?`Programe ${n.D} m à mão no painel.`:'Nenhum ergômetro conectado.')})}return}
   if(n.fase==='run'){if(go!==n.go){if(race.state!=='ready'||!race.ath.length)alinha(listaE());larga(n.go)}for(const k in n.fins||{})recebeFin({aid:k,...n.fins[k]});for(const a of race.ath)if((n.ncs||[]).includes(a.aid)&&a.fin===null)a.nc=true;if(meuFin&&!n.fins?.[meuFin.aid])sala.manda('fin',meuFin);return}
   if(n.fase==='fim'&&vistoFim!==n.v&&$('final').hidden){if(!race.ath.length||race.state==='setup'){monta(listaE());place()}for(const k in n.fins||{})recebeFin({aid:k,...n.fins[k]});for(const a of race.ath)if(a.fin===null)a.nc=true;vistoFim=n.v;race.state='end';fimProva()}}
+
+/* ===== Individual: um atleta, sem sala ===== */
+const GENERO={M:'Masculino',F:'Feminino'},ESTADOS={AC:'Acre',AL:'Alagoas',AM:'Amazonas',AP:'Amapá',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MG:'Minas Gerais',MS:'Mato Grosso do Sul',MT:'Mato Grosso',PA:'Pará',PB:'Paraíba',PE:'Pernambuco',PI:'Piauí',PR:'Paraná',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RO:'Rondônia',RR:'Roraima',RS:'Rio Grande do Sul',SC:'Santa Catarina',SE:'Sergipe',SP:'São Paulo',TO:'Tocantins'};
+let IND={nome:'',sobre:'',cc:'br',uf:'',est:'',gen:''},iVez=0;try{IND={...IND,...JSON.parse(localStorage.getItem('raia-ind')||'{}')}}catch{}
+const gInd=()=>{try{localStorage.setItem('raia-ind',JSON.stringify(IND))}catch{}};
+const PAISES=(()=>{let d=null;try{d=new Intl.DisplayNames(['pt-BR'],{type:'region'})}catch{}return Object.keys(BAND.cc).filter(c=>/^[a-z]{2}$/.test(c)&&!['aq','eu','un','xx'].includes(c)).map(c=>[c,d?.of(c.toUpperCase())||c.toUpperCase()]).filter(([c,n])=>!d||n!==c.toUpperCase()).sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'))})();
+const pais=()=>PAISES.find(p=>p[0]===IND.cc)?.[1]||'';
+/* o corpo do atleta 3D muda com a raia: mulher na 3, homem na 4, as duas do centro */
+const indLista=()=>[{l:IND.gen==='M'?3:2,aid:'eu',nome:`${IND.nome} ${IND.sobre}`.trim()||'Seu nome',uf:IND.cc==='br'?IND.uf:'',cc:IND.cc}];
+const indTexto=()=>[GENERO[IND.gen],IND.cc==='br'?ESTADOS[IND.uf]:IND.est,pais()].filter(Boolean).join(', ')+'. '+(queimei?'Largada antecipada. ':'');
+const iAv=t=>$('iav').innerHTML=t?`<div class="avis erro">${esc(t)}</div>`:'';
+function pintaInd(){const br=IND.cc==='br';$('i-nome').value=IND.nome;$('i-sobre').value=IND.sobre;$('i-pais').value=IND.cc;$('i-uf').value=IND.uf;$('i-est').value=IND.est;vo('l-uf',br);vo('l-est',!br);document.querySelectorAll('#i-gen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===IND.gen))}
+$('i-pais').innerHTML=PAISES.map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join('');$('i-uf').innerHTML='<option value="">Escolha</option>'+Object.entries(ESTADOS).sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')).map(([u,n])=>`<option value="${u}">${n}</option>`).join('');
+$('fi').onsubmit=e=>e.preventDefault();
+$('fi').onchange=()=>{IND.nome=$('i-nome').value.trim();IND.sobre=$('i-sobre').value.trim();if($('i-pais').value!==IND.cc)IND.est='',$('i-est').value='';IND.cc=$('i-pais').value;IND.uf=$('i-uf').value;IND.est=$('i-est').value.trim();gInd();iAv();pintaInd();mostra()};
+$('i-gen').onclick=e=>{const g=e.target.closest('[data-g]')?.dataset.g;if(!g)return;IND.gen=g;gInd();iAv();pintaInd();mostra()};
+$('m-ind').onclick=()=>{E=null;verTudo=false;iAv();telaDe('ind');pintaInd();pintaRemo()};
+$('i-larga').onclick=async()=>{const f=[['nome','i-nome','Preencha o nome.'],['sobre','i-sobre','Preencha o sobrenome.'],...(IND.cc==='br'?[['uf','i-uf','Escolha o estado.']]:[])].find(([k])=>!IND[k]);
+  if(f){iAv(f[2]);return $(f[1]).focus()}if(!IND.gen){iAv('Escolha o gênero.');return $('i-gen').firstChild.focus()}
+  if(!remo?.ligado){iAv(remo?'O ergômetro está sem conexão. Espere ele voltar.':'Conecte o ergômetro antes de largar.');return $('erg').scrollIntoView({block:'center'})}
+  iAv();const vez=++iVez;queimei=false;meuFin=null;go=0;desvio=0;alinha(indLista());call('Preparando o ergômetro',`${cfg.D} m. Não reme ainda.`);
+  const r=await remo.programar(cfg.D).catch(()=>({ok:false}));if(vez!==iVez||modo!=='ind'||race.state!=='ready')return;
+  if(!r.ok){telaDe('ind');return iAv('O painel não aceitou a distância. Volte ao menu principal do painel e toque em Largar de novo.')}
+  larga(agora()+CONTA*1000)};
 
 /* batimentos: estado a cada 2 s, telemetria a cada 0,5 s */
 setInterval(()=>{if(modo==='org'){transmite();if(!$('org').hidden)pintaSitu()}else avisaVivo()},2000);
