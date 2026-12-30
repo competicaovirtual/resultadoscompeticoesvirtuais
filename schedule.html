@@ -43,6 +43,7 @@
         .glass { background: var(--ink900); border: 1px solid rgba(255, 255, 255, .11); }
         .glass-strong { background: rgba(13, 19, 26, .92); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(12px); }
         .field { width: 100%; background: rgba(13, 19, 26, .8); border: 1px solid rgba(255, 255, 255, .15); border-radius: .75rem; padding: .6rem .8rem; color: #fff; }
+        .grid > *, .field > span { min-width: 0; }
         .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 184, 245, .25); }
         .field.invalid { border-color: var(--red); }
         .label { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .65); margin-bottom: .3rem; }
@@ -55,7 +56,7 @@
         .btn-strong { background: var(--strong); color: #fff; }
         .btn-green { background: var(--green); color: #fff; }
         .btn-red { background: var(--red); color: #fff; }
-        .chip { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .75rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+        .chip { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .75rem; border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
         .tab-btn.active { background: var(--accent); color: var(--ink950); }
         .sport-btn.active { background: var(--accent); color: var(--ink950); border-color: var(--accent); }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -75,6 +76,18 @@
         select.field option { background: var(--ink950); }
         /* Sport pictograms (equipment photos on a light tile so the black parts stay visible on the dark background) */
         .picto { display: inline-block; flex-shrink: 0; background-color: #fff; background-repeat: no-repeat; background-position: center; background-size: contain; background-origin: content-box; border-radius: .5rem; padding: .12rem .22rem; box-shadow: 0 1px 2px rgba(0,0,0,.25); vertical-align: middle; }
+        .lang-pick { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; padding: .45rem .6rem; border-radius: .7rem; border: 1px solid rgba(255, 255, 255, .15); font-size: .85rem; font-weight: 700; }
+        nav + .lang-pick { margin-left: .5rem; }
+        @media (max-width: 1023px) { nav + .lang-pick { margin-left: auto; } }
+        body.weighin-only .lang-pick { margin-left: auto; }
+        .lang-pick select { background: transparent; color: #fff; cursor: pointer; }
+        .lang-pick select option { background: var(--ink950); }
+        .lang-pick:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+        .cvb-link { display: inline-flex; align-items: center; gap: .9rem; text-align: left; font-size: .9rem; line-height: 1.35; color: rgba(255, 255, 255, .8); }
+        .cvb-link img { width: 62px; height: auto; flex-shrink: 0; }
+        .cvb-link strong { display: block; color: #fff; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 4px; }
+        .cvb-link:hover strong { text-decoration-color: var(--accent); }
+        .cvb-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: .3rem; }
         .sport-tile { display: block; width: 100%; text-align: left; overflow: hidden; border-radius: 1rem; background: var(--ink900); border: 1px solid rgba(255, 255, 255, .11); cursor: pointer; transition: border-color .15s; }
         .sport-tile:hover { border-color: var(--accent); }
         .sport-tile:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -97,18 +110,19 @@
         <div class="brand-line"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between">
             <button onclick="switchTab('home')" class="logo-home flex items-center h-full py-2" aria-label="Virtual Sports Results – Home">
-                <img src="/brand/mark.svg" alt="" class="h-9 md:h-11 w-auto"><span class="ml-3 text-base md:text-lg font-black leading-tight text-left" data-event-name>Virtual Sports Results</span>
+                <img src="/brand/mark.svg" alt="" class="h-9 md:h-11 w-auto"><span class="ml-2 sm:ml-3 text-sm sm:text-base md:text-lg font-black leading-tight text-left" data-event-name>Virtual Sports Results</span>
             </button>
-            <nav class="hidden md:flex items-center gap-1">
+            <nav class="hidden lg:flex items-center gap-1 ml-auto">
                 <button onclick="switchTab('home')" data-nav="home" class="tab-btn btn !py-2 text-sm"><i class="fa-solid fa-house"></i>Home</button>
                 <button onclick="switchTab('schedule')" data-nav="schedule" class="tab-btn btn !py-2 text-sm"><i class="fa-solid fa-calendar-days"></i>Schedule</button>
                 <button onclick="switchTab('results')" data-nav="results" class="tab-btn btn !py-2 text-sm"><i class="fa-solid fa-trophy"></i>Results</button>
                 <button onclick="switchTab('weighin')" data-nav="weighin" class="tab-btn btn !py-2 text-sm"><i class="fa-solid fa-weight-scale"></i>Cycling Weigh-in</button>
                 <button onclick="switchTab('admin')" data-nav="admin" class="tab-btn btn !py-2 text-sm"><i class="fa-solid fa-shield-halved"></i>Admin</button>
             </nav>
-            <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="nav-toggle md:hidden p-2" aria-label="Menu"><i class="fa-solid fa-bars text-xl"></i></button>
+            <label class="lang-pick" ><i class="fa-solid fa-globe" aria-hidden="true"></i><select data-lang-select aria-label="Language" onchange="setLang(this.value)"><option value="pt">PT</option><option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option></select></label>
+            <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="nav-toggle lg:hidden p-2 ml-1" aria-label="Menu"><i class="fa-solid fa-bars text-xl"></i></button>
         </div>
-        <div id="mobile-menu" class="hidden md:hidden px-4 pb-4 space-y-2">
+        <div id="mobile-menu" class="hidden lg:hidden px-4 pb-4 space-y-2">
             <button onclick="switchTab('home')" data-nav="home" class="tab-btn btn w-full !justify-start">Home</button>
             <button onclick="switchTab('schedule')" data-nav="schedule" class="tab-btn btn w-full !justify-start">Schedule</button>
             <button onclick="switchTab('results')" data-nav="results" class="tab-btn btn w-full !justify-start">Results</button>
@@ -128,6 +142,7 @@
                         <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.02]" id="home-title">Virtual Sports Results</h1>
                         <p class="mt-3 font-bold text-[var(--accent)] hidden" id="home-event-info"></p>
                         <p class="mt-4 text-base sm:text-lg text-white/75 max-w-[46ch]">Live results, schedules and start lists for virtual cycling and virtual rowing competitions.</p>
+                        <a href="https://www.competicaovirtual.com.br/" data-cvb-link class="cvb-link mt-6"><img src="/brand/cvb.png" alt="CVB" width="74" height="35"><span><span>Official results page of</span> <strong>Competições Virtuais Brasileiras</strong></span></a>
                     </div>
                     <div id="countdown" class="glass rounded-2xl px-5 py-3 w-fit space-x-2 hidden">
                         <span class="text-3xl font-black text-[var(--accent)]" id="countdown-days">0</span>
@@ -244,7 +259,7 @@
                         <form id="fit-form" class="space-y-4" novalidate onsubmit="event.preventDefault(); submitFit();">
                             <div class="grid sm:grid-cols-3 gap-4">
                                 <div><label class="label" for="f-country">Country *</label><select id="f-country" class="field" required onchange="renderFitAthletes()"></select></div>
-                                <div><label class="label" for="f-gender">Race *</label><select id="f-gender" class="field" required onchange="renderFitAthletes()"><option value="">Select…</option><option value="GIRLS">Girls race</option><option value="BOYS">Boys race</option></select></div>
+                                <div><label class="label" for="f-race">Race *</label><select id="f-race" class="field" required onchange="renderFitAthletes()"><option value="">Select…</option><option value="GIRLS">Girls race</option><option value="BOYS">Boys race</option></select></div>
                                 <div><label class="label" for="f-athlete">Athlete *</label><select id="f-athlete" class="field" required><option value="">Select country and race</option></select></div>
                             </div>
                             <div>
@@ -567,7 +582,8 @@
     <footer class="tv-hidden glass-strong mt-16">
         <div class="brand-line"></div>
         <div class="max-w-7xl mx-auto px-4 py-6 text-center text-sm text-white/70 space-y-3">
-            <span data-event-name>Virtual Sports Results</span> · Virtual Cycling &amp; Virtual Rowing
+            <a href="https://www.competicaovirtual.com.br/" data-cvb-link class="cvb-link"><img src="/brand/cvb.png" alt="CVB" width="74" height="35"><span><span>Official results page of</span> <strong>Competições Virtuais Brasileiras</strong></span></a>
+            <p><span data-event-name>Virtual Sports Results</span> · Virtual Cycling &amp; Virtual Rowing</p>
         </div>
     </footer>
 
@@ -628,7 +644,9 @@
         </div>
     </div>
 
+    <script src="/i18n.js"></script>
     <script>
+    translatePage();
     // ============================================================
     //  CONFIG
     // ============================================================
@@ -650,6 +668,11 @@
     const FIELDS = ['sport', 'first_name', 'last_name', 'username', 'country', 'gender', 'category', 'heat', 'time_ms', 'status'];
     const SPORT_LABEL = { CYCLING: 'Virtual Cycling', ROWING: 'Virtual Rowing' };
     const GENDER_LABEL = { BOYS: 'Boys', GIRLS: 'Girls' };
+    // Public labels in the visitor's language (SPORT_LABEL, GENDER_LABEL and countryName stay in English for the admin and its files).
+    const sportL = s => t(SPORT_LABEL[s] || s || '');
+    const genderL = g => t(GENDER_LABEL[g] || g || '');
+    const countryL = c => (/^[A-Z]{2}$/.test(c || '') && regionNames?.of(c)) || countryName(c);
+    const heatL = h => String(h || '').replace(/^(HEAT|RACE)\b|\bFINAL\b/gi, w => { const x = t(w[0].toUpperCase() + w.slice(1).toLowerCase()); return w === w.toUpperCase() ? x.toUpperCase() : x; });
     const TV_INTERVAL_MS = 7000;
     const FINAL_HEAT = 'FINAL';
     const FINALISTS = 5;
@@ -776,11 +799,11 @@
         const c = COUNTRY_BY_ISO2[code];
         if (!c) return esc(code);
         const flag = code === 'XK' ? '' : `<img src="https://flagcdn.com/w40/${code.toLowerCase()}.png" alt="" class="w-6 h-4 object-cover rounded-sm shadow" loading="lazy" onerror="this.remove()">`;
-        return `<span class="inline-flex items-center gap-2" title="${esc(c.name)}">${flag}<span class="font-bold">${esc(c.iso3)}</span></span>`;
+        return `<span class="inline-flex items-center gap-2" title="${esc(countryL(code))}">${flag}<span class="font-bold">${esc(c.iso3)}</span></span>`;
     }
-    function countryOptions(includeEmpty) {
-        const sorted = [...COUNTRIES].sort((a, b) => a.name.localeCompare(b.name));
-        return (includeEmpty ? '<option value="">— select —</option>' : '') + sorted.map(c => `<option value="${c.iso2}">${esc(c.name)}</option>`).join('');
+    function countryOptions(includeEmpty, name = countryName) {
+        const sorted = [...COUNTRIES].sort((a, b) => name(a.iso2).localeCompare(name(b.iso2)));
+        return (includeEmpty ? `<option value="">${name === countryL ? t('— select —') : '— select —'}</option>` : '') + sorted.map(c => `<option value="${c.iso2}">${esc(name(c.iso2))}</option>`).join('');
     }
 
     // ---------- Ranking ----------
@@ -850,7 +873,7 @@
         refreshUI();
         // Cycling weigh-in: only countries with athletes registered in Virtual Cycling.
         const wc = $('w-country'), cyc = new Set(entries.filter(x => x.sport === 'CYCLING').map(x => x.country).filter(Boolean));
-        if (wc && cyc.size) { const cur = wc.value; wc.innerHTML = '<option value="">— select —</option>' + [...cyc].sort((a, b) => countryName(a).localeCompare(countryName(b))).map(c => `<option value="${c}">${esc(countryName(c))}</option>`).join(''); if (cyc.has(cur)) wc.value = cur; renderWeighinWindow(); }
+        if (wc && cyc.size) { const cur = wc.value; wc.innerHTML = `<option value="">${t('— select —')}</option>` + [...cyc].sort((a, b) => countryL(a).localeCompare(countryL(b))).map(c => `<option value="${c}">${esc(countryL(c))}</option>`).join(''); if (cyc.has(cur)) wc.value = cur; renderWeighinWindow(); }
     }
     function cleanEntry(e) {
         const o = {};
@@ -905,10 +928,10 @@
     }
     function openResults(sport) { setResultsSport(sport); switchTab('results'); }
 
-    function athletesLabel(sport) { const n = qualifyingEntries(sport).length; return n ? `${n} athlete${n === 1 ? '' : 's'} registered` : 'No athletes registered yet'; }
+    function athletesLabel(sport) { const n = qualifyingEntries(sport).length; return !n ? t('No athletes registered yet') : n === 1 ? t('1 athlete registered') : t('{n} athletes registered', { n }); }
     function renderEventName() {
         $('home-title').innerText = EVENT_NAME;
-        $('home-event-info').innerText = EVENT.info || '';
+        $('home-event-info').innerText = (typeof EVENT.info === 'object' ? EVENT.info?.[LANG] || EVENT.info?.en : EVENT.info) || '';
         $('home-event-info').classList.toggle('hidden', !EVENT.info);
         document.querySelectorAll('[data-event-name]').forEach(el => { el.innerText = EVENT_NAME; });
     }
@@ -926,10 +949,10 @@
         const EVENT_START = EVENT.start && new Date(EVENT.start), EVENT_END = EVENT.end && new Date(EVENT.end);
         if (!EVENT_START || !EVENT_END || now > EVENT_END) { box.classList.add('hidden'); return; }
         box.classList.remove('hidden');
-        if (now >= EVENT_START) { $('countdown-days').innerText = 'LIVE'; $('countdown-label').innerText = 'competition on'; return; }
+        if (now >= EVENT_START) { $('countdown-days').innerText = t('LIVE'); $('countdown-label').innerText = t('competition on'); return; }
         const days = Math.ceil((EVENT_START - now) / 86400000);
         $('countdown-days').innerText = days;
-        $('countdown-label').innerText = days === 1 ? 'day to go' : 'days to go';
+        $('countdown-label').innerText = t(days === 1 ? 'day to go' : 'days to go');
     }
 
     // ============================================================
@@ -938,7 +961,7 @@
     // ---------- Schedule ----------
     function rioTime(d) { return d.toLocaleTimeString('en-GB', { timeZone: RIO_TZ, hour: '2-digit', minute: '2-digit' }); }
     function rioDayKey(d) { return d.toLocaleDateString('en-CA', { timeZone: RIO_TZ }); }
-    function rioDayLabel(d) { return d.toLocaleDateString('en-GB', { timeZone: RIO_TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+    function rioDayLabel(d) { return upFirst(d.toLocaleDateString(LOCALE, { timeZone: RIO_TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })); }
     function viewerTime(d) { return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
     function viewerInRio() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === RIO_TZ; } catch { return false; } }
     function setScheduleSport(sport) { scheduleSport = sport; renderSchedule(); }
@@ -954,17 +977,17 @@
     function tzTime(d, tz) { return d.toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }); }
     function allCountryTimes(e, compact) {
         // Only countries with athletes registered in this sport (and gender) take part in the race.
-        let codes = [...new Set(entries.filter(x => x.sport === e.sport && (!e.gender || e.gender === 'ALL' || x.gender === e.gender)).map(x => x.country).filter(c => c && COUNTRY_TZ[c]))].sort((a, b) => countryName(a).localeCompare(countryName(b)));
+        let codes = [...new Set(entries.filter(x => x.sport === e.sport && (!e.gender || e.gender === 'ALL' || x.gender === e.gender)).map(x => x.country).filter(c => c && COUNTRY_TZ[c]))].sort((a, b) => countryL(a).localeCompare(countryL(b)));
         if (!codes.length) codes = [...new Set(schedule.map(x => x.country).filter(c => c && COUNTRY_TZ[c]))];
         if (!codes.length) return '<span class="text-white/40">—</span>';
         // One line per country: flag | ISO3 (fixed width) | local time; two fixed-width columns (no overlap).
         return `<div class="grid grid-cols-2 ${compact ? 'gap-x-3 gap-y-1.5 text-[11px]' : 'gap-x-5 gap-y-1 text-xs min-w-[330px]'}">${codes.map(c =>
-            `<span class="grid ${compact ? 'grid-cols-[20px_30px_auto] gap-1.5' : 'grid-cols-[24px_34px_auto] gap-2'} items-center whitespace-nowrap" title="${esc(countryName(c))}${c === 'CA' ? ' (Quebec)' : ''}"><img src="https://flagcdn.com/w40/${c.toLowerCase()}.png" alt="" class="w-6 h-4 object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold">${esc(COUNTRY_BY_ISO2[c]?.iso3 || c)}</span><span class="font-mono text-white/85">${tzTime(e._start, COUNTRY_TZ[c])}–${tzTime(e._end, COUNTRY_TZ[c])}</span></span>`).join('')}</div>`;
+            `<span class="grid ${compact ? 'grid-cols-[20px_30px_auto] gap-1.5' : 'grid-cols-[24px_34px_auto] gap-2'} items-center whitespace-nowrap" title="${esc(countryL(c))}${c === 'CA' ? ' (Quebec)' : ''}"><img src="https://flagcdn.com/w40/${c.toLowerCase()}.png" alt="" class="w-6 h-4 object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold">${esc(COUNTRY_BY_ISO2[c]?.iso3 || c)}</span><span class="font-mono text-white/85">${tzTime(e._start, COUNTRY_TZ[c])}–${tzTime(e._end, COUNTRY_TZ[c])}</span></span>`).join('')}</div>`;
     }
     // Lane (position in the EXR lobby) of each athlete in a rowing heat; in the finals the country flag is shown too.
     function laneChip(x, withCountry) {
         const flag = withCountry && x.country ? `<img src="https://flagcdn.com/w40/${x.country.toLowerCase()}.png" alt="" class="w-5 h-3.5 object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold text-white/60">${esc(COUNTRY_BY_ISO2[x.country]?.iso3 || x.country)}</span>` : '';
-        return `<span class="inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-2.5 py-1 text-xs"><span class="font-black text-[var(--accent)]">Lane ${x.lane}</span>${flag}<span class="font-semibold text-white/80">${esc(titleCase(x.first_name))}</span> <span class="font-black">${esc(up(x.last_name))}</span></span>`;
+        return `<span class="inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-2.5 py-1 text-xs"><span class="font-black text-[var(--accent)]">${t('Lane')} ${x.lane}</span>${flag}<span class="font-semibold text-white/80">${esc(titleCase(x.first_name))}</span> <span class="font-black">${esc(up(x.last_name))}</span></span>`;
     }
     function laneChips(e) {
         if (e.sport !== 'ROWING') return '';
@@ -986,12 +1009,12 @@
         document.querySelectorAll('[data-sch-sport]').forEach(b => b.classList.toggle('active', b.dataset.schSport === scheduleSport));
         const showYours = !viewerInRio();
         let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
-        $('sch-your-tz').innerText = showYours && tz ? `“Your time” uses your device time zone (${tz}).` : '';
+        $('sch-your-tz').innerText = showYours && tz ? t('“Your time” uses your device time zone ({tz}).', { tz }) : '';
         // Events with hidden: true in config.gym_schedule are not shown (e.g. rowing country heats once the finals are set).
         const visible = scheduleArchived() ? [] : schedule;
         const list = visible.filter(e => !e.hidden && (scheduleSport === 'ALL' || e.sport === scheduleSport));
         if (!list.length) {
-            box.innerHTML = `<div class="glass rounded-3xl p-10 text-center text-white/60"><i class="fa-solid fa-calendar-xmark text-3xl mb-3 !block"></i>No events scheduled at the moment.</div>`;
+            box.innerHTML = `<div class="glass rounded-3xl p-10 text-center text-white/60"><i class="fa-solid fa-calendar-xmark text-3xl mb-3 !block"></i>${t('No events scheduled at the moment.')}</div>`;
             return;
         }
         const now = new Date();
@@ -999,39 +1022,39 @@
         list.forEach(e => (days[rioDayKey(e._start)] ||= []).push(e));
         box.innerHTML = Object.keys(days).sort().map(k => {
             const evs = days[k];
-            const sports = [...new Set(evs.map(e => SPORT_LABEL[e.sport] || e.sport))].join(' · ');
+            const sports = [...new Set(evs.map(e => sportL(e.sport)))].join(' · ');
             const cards = [];
             const rows = evs.map(e => {
                 const live = now >= e._start && now < e._end, done = now >= e._end;
-                const statusChip = live ? '<span class="chip bg-[var(--red)] text-white"><i class="fa-solid fa-circle text-[8px] animate-pulse"></i>LIVE</span>'
-                    : done ? '<span class="chip bg-white/10 text-white/60">Finished</span>'
-                    : '<span class="chip bg-white/10 text-white/80">Upcoming</span>';
-                const icon = `<span class="picto picto-xs picto-${e.sport === 'CYCLING' ? 'cycling' : 'rowing'} mr-2" role="img" aria-label="${esc(SPORT_LABEL[e.sport] || e.sport)}"></span>`;
+                const statusChip = live ? '<span class="chip bg-[var(--red)] text-white"><i class="fa-solid fa-circle text-[8px] animate-pulse"></i>' + t('LIVE') + '</span>'
+                    : done ? '<span class="chip bg-white/10 text-white/60">' + t('Finished') + '</span>'
+                    : '<span class="chip bg-white/10 text-white/80">' + t('Upcoming') + '</span>';
+                const icon = `<span class="picto picto-xs picto-${e.sport === 'CYCLING' ? 'cycling' : 'rowing'} mr-2" role="img" aria-label="${esc(sportL(e.sport))}"></span>`;
                 const isFinal = /FINAL/i.test(e.heat);
-                const who = e.country ? countryDisplay(e.country) : `<span class="text-white/70 font-bold">${isFinal ? `Top ${e.finalists || 5} times` : 'All registered countries'}</span>`;
+                const who = e.country ? countryDisplay(e.country) : `<span class="text-white/70 font-bold">${isFinal ? t('Top {n} times', { n: e.finalists || 5 }) : t('All registered countries')}</span>`;
                 const countryTime = e.local ? esc(e.local.replace('-', '–')) : e.country ? '<span class="text-white/40">—</span>' : allCountryTimes(e);
                 const lanes = laneChips(e);
                 cards.push(`<div class="p-4 ${live ? 'bg-[var(--red)]/15' : done ? 'opacity-60' : ''}">
                     <div class="flex items-start justify-between gap-3">
                         <div><div class="font-mono font-black text-[var(--accent)] text-xl leading-none">${rioTime(e._start)}<span class="text-white/50 text-sm">–${rioTime(e._end)}</span></div>
-                        <div class="text-[10px] uppercase tracking-wider text-white/45 mt-1">Brasília time${showYours ? ` · <span class="normal-case">you: ${viewerTime(e._start)}–${viewerTime(e._end)}</span>` : ''}</div></div>
+                        <div class="text-[10px] uppercase tracking-wider text-white/45 mt-1">${t('Brasília time')}${showYours ? ` · <span class="normal-case">${t('you:')} ${viewerTime(e._start)}–${viewerTime(e._end)}</span>` : ''}</div></div>
                         ${statusChip}</div>
-                    <div class="mt-3"><span class="font-black inline-flex items-center">${icon}${esc(e.heat)}</span>
-                        <span class="block text-xs text-white/60">${esc(SPORT_LABEL[e.sport] || e.sport)} · ${esc(GENDER_LABEL[e.gender] || e.gender || '')} ${esc(e.category || '')}</span></div>
-                    <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">${who}${e.local ? `<span class="font-mono text-white/80 text-xs">local ${esc(e.local.replace('-', '–'))}</span>` : ''}</div>
+                    <div class="mt-3"><span class="font-black inline-flex items-center">${icon}${esc(heatL(e.heat))}</span>
+                        <span class="block text-xs text-white/60">${esc(sportL(e.sport))} · ${esc(genderL(e.gender))} ${esc(e.category || '')}</span></div>
+                    <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">${who}${e.local ? `<span class="font-mono text-white/80 text-xs">${t('local')} ${esc(e.local.replace('-', '–'))}</span>` : ''}</div>
                     ${!e.local && !e.country ? `<div class="mt-2">${allCountryTimes(e, true)}</div>` : ''}
                     ${lanes ? `<div class="mt-3 flex flex-wrap gap-1.5">${lanes}</div>` : ''}
-                    <div class="mt-3 flex flex-wrap gap-2">${e.meet && !done ? `<a href="${esc(e.meet)}" target="_blank" rel="noopener" class="btn btn-accent !py-2 !px-3 text-xs flex-1 justify-center"><i class="fa-solid fa-video"></i>Google Meet</a>` : ''}<button onclick="openHeat('${esc(e.sport)}','${esc(e.heat)}','${esc(e.gender || 'ALL')}')" class="btn btn-ghost !py-2 !px-3 text-xs flex-1 justify-center"><i class="fa-solid fa-trophy"></i>Results</button></div>
+                    <div class="mt-3 flex flex-wrap gap-2">${e.meet && !done ? `<a href="${esc(e.meet)}" target="_blank" rel="noopener" class="btn btn-accent !py-2 !px-3 text-xs flex-1 justify-center"><i class="fa-solid fa-video"></i>Google Meet</a>` : ''}<button onclick="openHeat('${esc(e.sport)}','${esc(e.heat)}','${esc(e.gender || 'ALL')}')" class="btn btn-ghost !py-2 !px-3 text-xs flex-1 justify-center"><i class="fa-solid fa-trophy"></i>${t('Results')}</button></div>
                 </div>`);
                 return `<tr class="${live ? 'bg-[var(--red)]/15' : done ? 'opacity-60' : ''} hover:bg-white/5">
                     <td class="py-3 px-4 font-mono font-black text-[var(--accent)] text-lg whitespace-nowrap">${rioTime(e._start)}<span class="text-white/50 text-sm">–${rioTime(e._end)}</span></td>
-                    <td class="py-3 px-4"><span class="font-black inline-flex items-center">${icon}${esc(e.heat)}</span>
-                        <span class="block text-xs text-white/60">${esc(SPORT_LABEL[e.sport] || e.sport)} · ${esc(GENDER_LABEL[e.gender] || e.gender || '')} ${esc(e.category || '')}</span></td>
+                    <td class="py-3 px-4"><span class="font-black inline-flex items-center">${icon}${esc(heatL(e.heat))}</span>
+                        <span class="block text-xs text-white/60">${esc(sportL(e.sport))} · ${esc(genderL(e.gender))} ${esc(e.category || '')}</span></td>
                     <td class="py-3 px-4">${who}</td>
                     <td class="py-3 px-4 ${e.country ? 'font-mono text-white/80 whitespace-nowrap' : ''}">${countryTime}</td>
                     ${showYours ? `<td class="py-3 px-4 font-mono text-white/80 whitespace-nowrap">${viewerTime(e._start)}–${viewerTime(e._end)}</td>` : ''}
                     <td class="py-3 px-4">${statusChip}</td>
-                    <td class="py-3 px-4 text-right whitespace-nowrap">${e.meet && !done ? `<a href="${esc(e.meet)}" target="_blank" rel="noopener" class="btn btn-accent !py-1.5 !px-3 text-xs mr-1"><i class="fa-solid fa-video"></i>Google Meet</a>` : ''}<button onclick="openHeat('${esc(e.sport)}','${esc(e.heat)}','${esc(e.gender || 'ALL')}')" class="btn btn-ghost !py-1.5 !px-3 text-xs"><i class="fa-solid fa-trophy"></i>Results</button></td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">${e.meet && !done ? `<a href="${esc(e.meet)}" target="_blank" rel="noopener" class="btn btn-accent !py-1.5 !px-3 text-xs mr-1"><i class="fa-solid fa-video"></i>Google Meet</a>` : ''}<button onclick="openHeat('${esc(e.sport)}','${esc(e.heat)}','${esc(e.gender || 'ALL')}')" class="btn btn-ghost !py-1.5 !px-3 text-xs"><i class="fa-solid fa-trophy"></i>${t('Results')}</button></td>
                 </tr>${laneRow(e, showYours)}`;
             }).join('');
             return `<div class="glass rounded-3xl overflow-hidden">
@@ -1042,8 +1065,8 @@
                 <div class="md:hidden divide-y divide-white/10">${cards.join('')}</div>
                 <div class="hidden md:block overflow-x-auto"><table class="w-full text-sm">
                     <thead><tr class="text-left text-[11px] uppercase tracking-wider text-white/50">
-                        <th class="py-3 px-4">Brasília time</th><th class="py-3 px-4">Heat</th><th class="py-3 px-4">Country</th><th class="py-3 px-4">Country time</th>
-                        ${showYours ? '<th class="py-3 px-4">Your time</th>' : ''}<th class="py-3 px-4">Status</th><th class="py-3 px-4"></th>
+                        <th class="py-3 px-4">${t('Brasília time')}</th><th class="py-3 px-4">${t('Heat')}</th><th class="py-3 px-4">${t('Country')}</th><th class="py-3 px-4">${t('Country time')}</th>
+                        ${showYours ? `<th class="py-3 px-4">${t('Your time')}</th>` : ''}<th class="py-3 px-4">${t('Status')}</th><th class="py-3 px-4"></th>
                     </tr></thead>
                     <tbody class="divide-y divide-white/5">${rows}</tbody>
                 </table></div>
@@ -1056,12 +1079,12 @@
         const races = evs.filter(e => e.sport === 'CYCLING' && !e.test && e.gender);
         if (!races.length) return '';
         const cols = races.map(ev => {
-            const list = entries.filter(x => x.sport === 'CYCLING' && x.gender === ev.gender).sort((a, b) => countryName(a.country).localeCompare(countryName(b.country)) || up(a.last_name).localeCompare(up(b.last_name)) || up(a.first_name).localeCompare(up(b.first_name)));
+            const list = entries.filter(x => x.sport === 'CYCLING' && x.gender === ev.gender).sort((a, b) => countryL(a.country).localeCompare(countryL(b.country)) || up(a.last_name).localeCompare(up(b.last_name)) || up(a.first_name).localeCompare(up(b.first_name)));
             if (!list.length) return '';
             const items = list.map((x, i) => `<li class="grid grid-cols-[28px_22px_38px_1fr] gap-2 items-center py-1.5 border-b border-white/5 text-sm"><span class="font-mono font-black text-[var(--accent)] text-right">${i + 1}</span><img src="https://flagcdn.com/w40/${(x.country || '').toLowerCase()}.png" alt="" class="w-[22px] h-[15px] object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold text-white/70 text-xs">${esc(COUNTRY_BY_ISO2[x.country]?.iso3 || x.country || '')}</span><span><span class="font-semibold text-white/85">${esc(titleCase(x.first_name))}</span> <span class="font-black">${esc(up(x.last_name))}</span></span></li>`).join('');
-            return `<div><h4 class="font-black text-base mb-1 flex items-center gap-2"><span class="picto picto-xs picto-cycling" role="img" aria-label="Virtual Cycling"></span>${esc(GENDER_LABEL[ev.gender])} race <span class="font-mono text-[var(--accent)] text-sm">${rioTime(ev._start)}–${rioTime(ev._end)}</span><span class="text-xs text-white/50 font-semibold">${list.length} athletes</span></h4><ol>${items}</ol></div>`;
+            return `<div><h4 class="font-black text-base mb-1 flex items-center gap-2"><span class="picto picto-xs picto-cycling" role="img" aria-label="${t('Virtual Cycling')}"></span>${esc(raceLabel(ev.gender))} <span class="font-mono text-[var(--accent)] text-sm">${rioTime(ev._start)}–${rioTime(ev._end)}</span><span class="text-xs text-white/50 font-semibold">${t('{n} athletes', { n: list.length })}</span></h4><ol>${items}</ol></div>`;
         }).join('');
-        return cols ? `<div class="px-4 md:px-6 py-5 border-t border-white/10"><div class="flex flex-wrap items-baseline justify-between gap-2 mb-3"><h3 class="text-lg font-black">Virtual Cycling · Start list</h3><span class="text-xs text-white/55">All countries race together · Drafting disabled</span></div><div class="grid md:grid-cols-2 gap-x-8 gap-y-5">${cols}</div></div>` : '';
+        return cols ? `<div class="px-4 md:px-6 py-5 border-t border-white/10"><div class="flex flex-wrap items-baseline justify-between gap-2 mb-3"><h3 class="text-lg font-black">${t('Virtual Cycling')} · ${t('Start list')}</h3><span class="text-xs text-white/55">${t('All countries race together · Drafting disabled')}</span></div><div class="grid md:grid-cols-2 gap-x-8 gap-y-5">${cols}</div></div>` : '';
     }
 
     function setResultsSport(sport) {
@@ -1084,10 +1107,10 @@
         const catSel = $('f-category'), heatSel = $('f-heat');
         const curCat = catSel.value || 'ALL', curHeat = heatSel.value || 'ALL';
         const cats = allCategories(sportEntries(resultsSport));
-        catSel.innerHTML = `<option value="ALL">By category</option><option value="OVERALL">Overall (all categories)</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        catSel.innerHTML = `<option value="ALL">${t('By category')}</option><option value="OVERALL">${t('Overall (all categories)')}</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
         catSel.value = ['ALL', 'OVERALL', ...cats].includes(curCat) ? curCat : 'ALL';
         const heats = allHeats(resultsSport);
-        heatSel.innerHTML = `<option value="ALL">All qualifying heats</option>` + heats.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+        heatSel.innerHTML = `<option value="ALL">${t('All qualifying heats')}</option>` + heats.map(h => `<option value="${esc(h)}">${esc(heatL(h))}</option>`).join('');
         heatSel.value = ['ALL', ...heats].includes(curHeat) ? curHeat : 'ALL';
     }
     function leaderboardGroups(sport, gender, category, heat) {
@@ -1121,12 +1144,12 @@
     function renderLeaderboard() {
         const gender = $('f-gender').value, category = $('f-category').value || 'ALL', heat = $('f-heat').value || 'ALL';
         const groups = leaderboardGroups(resultsSport, gender, category, heat);
-        $('tv-title').innerText = SPORT_LABEL[resultsSport].toUpperCase();
-        $('tv-subtitle').innerText = [gender === 'ALL' ? '' : GENDER_LABEL[gender].toUpperCase(), category === 'ALL' ? '' : category, heat === 'ALL' ? '' : heat].filter(Boolean).join(' · ') || 'ALL RESULTS';
+        $('tv-title').innerText = sportL(resultsSport).toUpperCase();
+        $('tv-subtitle').innerText = [gender === 'ALL' ? '' : genderL(gender).toUpperCase(), category === 'ALL' ? '' : category, heat === 'ALL' ? '' : heatL(heat)].filter(Boolean).join(' · ') || t('All results').toUpperCase();
 
         const box = $('leaderboard-container');
         if (!groups.length) {
-            box.innerHTML = `<div class="glass rounded-3xl p-10 text-center text-white/60"><i class="fa-solid fa-flag-checkered text-3xl mb-3 !block"></i>No results yet for this selection.</div>`;
+            box.innerHTML = `<div class="glass rounded-3xl p-10 text-center text-white/60"><i class="fa-solid fa-flag-checkered text-3xl mb-3 !block"></i>${t('No results yet for this selection.')}</div>`;
             return;
         }
         const medalColors = ['var(--gold)', 'var(--silver)', 'var(--bronze)'];
@@ -1142,7 +1165,7 @@
                     ? `<span class="inline-flex w-9 h-9 rounded-full items-center justify-center font-black text-[var(--ink950)]" style="background:${medalColors[r._pos - 1]}">${r._pos}</span>`
                     : `<span class="font-black text-white/70">${r._pos ?? '—'}</span>`;
                 let gap = '';
-                if (r._pos === 1) gap = qualView ? '' : '<span class="text-[var(--accent)] font-black">WINNER</span>';
+                if (r._pos === 1) gap = qualView ? '' : `<span class="text-[var(--accent)] font-black">${LANG !== 'en' && r.gender === 'GIRLS' ? t('WINNER (F)') : t('WINNER')}</span>`;
                 else if (r._has && leader) gap = '+' + formatMs(r.time_ms - leader.time_ms, true);
                 return `<tr class="${r._has ? '' : 'opacity-60'} hover:bg-white/5">
                     <td class="py-3 px-4 text-center w-16">${medal}</td>
@@ -1150,27 +1173,27 @@
                         ${r.username ? `<span class="block text-[11px] font-mono text-white/45">${esc(r.username)}</span>` : ''}</td>
                     <td class="py-3 px-4">${countryDisplay(r.country)}</td>
                     <td class="py-3 px-4 text-white/70">${esc(r.category || '—')}</td>
-                    <td class="py-3 px-4 text-white/60">${esc(r.heat || '—')}</td>
-                    <td class="py-3 px-4 text-right font-mono font-black ${r._has ? 'text-[var(--accent)] text-lg' : 'text-white/50 text-sm'}">${esc(resultLabel(r))}</td>
+                    <td class="py-3 px-4 text-white/60">${esc(heatL(r.heat) || '—')}</td>
+                    <td class="py-3 px-4 text-right font-mono font-black ${r._has ? 'text-[var(--accent)] text-lg' : 'text-white/50 text-sm'}">${esc(t(resultLabel(r)))}</td>
                     <td class="py-3 px-4 text-right font-mono text-xs text-white/60">${gap}</td>
-                    ${qualView ? `<td class="py-3 px-2 text-center w-10">${qIds.has(r.id) ? '<span class="inline-flex w-7 h-7 rounded-full items-center justify-center font-black text-xs bg-[var(--accent)] text-[var(--ink950)]" title="Qualified for the final (provisional)">Q</span>' : ''}</td>` : ''}
+                    ${qualView ? `<td class="py-3 px-2 text-center w-10">${qIds.has(r.id) ? '<span class="inline-flex w-7 h-7 rounded-full items-center justify-center font-black text-xs bg-[var(--accent)] text-[var(--ink950)]" title="' + esc(t('Qualified for the final (provisional)')) + '">Q</span>' : ''}</td>` : ''}
                 </tr>`;
             }).join('');
-            const title = `${GENDER_LABEL[g.gender] || 'Other'} · ${g.category === 'OVERALL' ? 'Overall' : g.category}`;
+            const title = `${GENDER_LABEL[g.gender] ? genderL(g.gender) : t('Other')} · ${g.category === 'OVERALL' ? t('Overall') : g.category}`;
             return `<div class="glass rounded-3xl overflow-hidden">
                 <div class="brand-line !h-1"></div>
                 <div class="px-6 py-4 flex items-center justify-between bg-white/5">
-                    <h3 class="font-black text-lg uppercase tracking-wide"><i class="fa-solid ${qualView ? 'fa-ranking-star' : 'fa-trophy'} text-[var(--accent)] mr-2"></i>${esc(SPORT_LABEL[resultsSport])} · ${qualView ? 'Qualifying ranking · ' : ''}${esc(title)}</h3>
-                    <span class="chip bg-white/10">${finished}/${ranked.length} finished</span>
+                    <h3 class="font-black text-lg uppercase tracking-wide"><i class="fa-solid ${qualView ? 'fa-ranking-star' : 'fa-trophy'} text-[var(--accent)] mr-2"></i>${esc(sportL(resultsSport))} · ${qualView ? t('Qualifying ranking') + ' · ' : ''}${esc(title)}</h3>
+                    <span class="chip bg-white/10">${t('{a}/{b} finished', { a: finished, b: ranked.length })}</span>
                 </div>
                 <div class="overflow-x-auto"><table class="w-full text-left text-sm">
                     <thead><tr class="text-[11px] uppercase tracking-wider text-white/55 border-b border-white/10">
-                        <th class="py-2 px-4 text-center">Rank</th><th class="py-2 px-4">Athlete</th><th class="py-2 px-4">Country</th>
-                        <th class="py-2 px-4">Category</th><th class="py-2 px-4">Heat</th><th class="py-2 px-4 text-right">Time</th><th class="py-2 px-4 text-right">Gap</th>${qualView ? '<th class="py-2 px-2 text-center">Final</th>' : ''}
+                        <th class="py-2 px-4 text-center">${t('Rank')}</th><th class="py-2 px-4">${t('Athlete')}</th><th class="py-2 px-4">${t('Country')}</th>
+                        <th class="py-2 px-4">${t('Category')}</th><th class="py-2 px-4">${t('Heat')}</th><th class="py-2 px-4 text-right">${t('Time')}</th><th class="py-2 px-4 text-right">${t('Gap')}</th>${qualView ? '<th class="py-2 px-2 text-center">' + t('Final') + '</th>' : ''}
                     </tr></thead>
                     <tbody class="divide-y divide-white/5">${rows}</tbody>
                 </table></div>
-                ${qualView ? '<p class="px-6 py-3 text-xs text-white/55 border-t border-white/10">Qualifying round. <b class="text-[var(--accent)]">Q</b> = qualified for the final: 5 best times of all heats per gender (provisional until the last heat).</p>' : ''}
+                ${qualView ? '<p class="px-6 py-3 text-xs text-white/55 border-t border-white/10">' + t('Qualifying round.') + ' <b class="text-[var(--accent)]">Q</b> ' + t('= qualified for the final: 5 best times of all heats per gender (provisional until the last heat).') + '</p>' : ''}
             </div>`;
         }).join('');
     }
@@ -1272,20 +1295,20 @@
         const open = zonedToUtc(w.open, tz), close = zonedToUtc(w.close, tz), now = new Date();
         return { tz, open, close, state: now < open ? 'before' : now > close ? 'after' : 'open' };
     }
-    const fmtLocal = (d, tz) => d.toLocaleString('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const fmtLeft = ms => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}min` : `${m % 60}min`; };
+    const fmtLocal = (d, tz) => d.toLocaleString(LOCALE, { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const fmtLeft = ms => { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return d ? `${d}${LANG === 'fr' ? 'j' : 'd'} ${h}h` : h ? `${h}h ${m % 60}min` : `${m % 60}min`; };
     function renderWeighinWindow() {
         const box = $('w-window'), w = settings.weighin_window;
         if (!w || !w.open) { box.classList.add('hidden'); return; }
         const c = $('w-country').value, info = wiWindow(c);
         const opts = [...$('w-country').options].map(o => o.value).filter(Boolean);
-        const rows = opts.map(cc => { const x = wiWindow(cc); return `<li class="flex justify-between gap-3"><span>${countryDisplay(cc)} ${esc(countryName(cc))}</span><span class="font-mono text-white/80">${fmtLocal(x.open, x.tz)} → ${fmtLocal(x.close, x.tz)}</span></li>`; }).join('');
+        const rows = opts.map(cc => { const x = wiWindow(cc); return `<li class="flex justify-between gap-3"><span>${countryDisplay(cc)} ${esc(countryL(cc))}</span><span class="font-mono text-white/80">${fmtLocal(x.open, x.tz)} → ${fmtLocal(x.close, x.tz)}</span></li>`; }).join('');
         let head;
-        if (!info) head = `<p class="font-black"><i class="fa-solid fa-clock mr-2 text-[var(--accent)]"></i>Weigh-in window (local time of each country)</p><p class="text-xs text-white/60 mb-2">Select your country to see your deadline.</p>`;
+        if (!info) head = `<p class="font-black"><i class="fa-solid fa-clock mr-2 text-[var(--accent)]"></i>${t('Weigh-in window (local time of each country)')}</p><p class="text-xs text-white/60 mb-2">${t('Select your country to see your deadline.')}</p>`;
         else {
-            const st = info.state === 'open' ? `<span class="chip bg-[var(--green)] text-white">OPEN · closes in ${fmtLeft(info.close - new Date())}</span>`
-                : info.state === 'before' ? `<span class="chip bg-[var(--accent)] text-[var(--ink950)]">Opens in ${fmtLeft(info.open - new Date())}</span>` : `<span class="chip bg-[var(--red)] text-white">CLOSED</span>`;
-            head = `<div class="flex flex-wrap items-center justify-between gap-2 mb-1"><p class="font-black">${countryDisplay(c)} ${esc(countryName(c))} – your weigh-in window</p>${st}</div><p class="mb-2">Opens <strong>${fmtLocal(info.open, info.tz)}</strong> · Deadline <strong class="text-[var(--accent)]">${fmtLocal(info.close, info.tz)}</strong> <span class="text-white/60">(${esc(countryName(c))} local time)</span></p>`;
+            const st = info.state === 'open' ? `<span class="chip bg-[var(--green)] text-white">${t('OPEN · closes in {t}', { t: fmtLeft(info.close - new Date()) })}</span>`
+                : info.state === 'before' ? `<span class="chip bg-[var(--accent)] text-[var(--ink950)]">${t('Opens in {t}', { t: fmtLeft(info.open - new Date()) })}</span>` : `<span class="chip bg-[var(--red)] text-white">${t('CLOSED')}</span>`;
+            head = `<div class="flex flex-wrap items-center justify-between gap-2 mb-1"><p class="font-black">${countryDisplay(c)} ${esc(countryL(c))} – ${t('your weigh-in window')}</p>${st}</div><p class="mb-2">${t('Opens')} <strong>${fmtLocal(info.open, info.tz)}</strong> · ${t('Deadline')} <strong class="text-[var(--accent)]">${fmtLocal(info.close, info.tz)}</strong> <span class="text-white/60">(${esc(t('{c} local time', { c: countryL(c) }))})</span></p>`;
         }
         box.innerHTML = head + `<ul class="text-xs space-y-1 ${info ? 'hidden' : ''}">${rows}</ul>`;
         box.classList.remove('hidden');
@@ -1310,22 +1333,22 @@
         const height = Number($('w-height').value), weight = Number($('w-weight').value);
         const file = $('w-video').files[0];
         const errs = [];
-        if (!first) errs.push('First name is required.');
-        if (!last) errs.push('Last name is required.');
-        if (!country) errs.push('Please select your country.');
+        if (!first) errs.push(t('First name is required.'));
+        if (!last) errs.push(t('Last name is required.'));
+        if (!country) errs.push(t('Please select your country.'));
         const win = wiWindow(country);
-        if (win && win.state === 'before') errs.push(`The weigh-in for ${countryName(country)} opens on ${fmtLocal(win.open, win.tz)} (your local time).`);
-        if (win && win.state === 'after') errs.push(`The weigh-in for ${countryName(country)} closed on ${fmtLocal(win.close, win.tz)} (your local time).`);
-        if (!['BOYS', 'GIRLS'].includes(gender)) errs.push('Please select your gender (Male / Female).');
-        if (!nn($('w-username').value)) errs.push('ROUVY username is required (exactly as shown in the ROUVY app).');
-        if (!(height >= 100 && height <= 230)) errs.push('Height must be between 100 and 230 cm.');
-        if (!(weight >= 25 && weight <= 160)) errs.push('Weight must be between 25 and 160 kg.');
-        if (!file) errs.push('Please attach your weigh-in video.');
+        if (win && win.state === 'before') errs.push(t('The weigh-in for {c} opens on {t} (your local time).', { c: countryL(country), t: fmtLocal(win.open, win.tz) }));
+        if (win && win.state === 'after') errs.push(t('The weigh-in for {c} closed on {t} (your local time).', { c: countryL(country), t: fmtLocal(win.close, win.tz) }));
+        if (!['BOYS', 'GIRLS'].includes(gender)) errs.push(t('Please select your gender (Male / Female).'));
+        if (!nn($('w-username').value)) errs.push(t('ROUVY username is required (exactly as shown in the ROUVY app).'));
+        if (!(height >= 100 && height <= 230)) errs.push(t('Height must be between 100 and 230 cm.'));
+        if (!(weight >= 25 && weight <= 160)) errs.push(t('Weight must be between 25 and 160 kg.'));
+        if (!file) errs.push(t('Please attach your weigh-in video.'));
         const mime = file ? videoMime(file) : null;
-        if (file && !mime) errs.push('The file must be a video (MP4, MOV, WEBM…).');
-        if (file && file.size > MAX_VIDEO_BYTES) errs.push(`The video is ${(file.size / 1048576).toFixed(1)} MB. Maximum is 45 MB — record at a lower resolution (720p) or trim it.`);
-        if (!$('w-consent').checked) errs.push('Please confirm the declaration.');
-        if (errs.length) { showModal('Please check the form', errs.join('\n'), 'error'); return; }
+        if (file && !mime) errs.push(t('The file must be a video (MP4, MOV, WEBM…).'));
+        if (file && file.size > MAX_VIDEO_BYTES) errs.push(t('The video is {n} MB. Maximum is 45 MB — record at a lower resolution (720p) or trim it.', { n: (file.size / 1048576).toFixed(1) }));
+        if (!$('w-consent').checked) errs.push(t('Please confirm the declaration.'));
+        if (errs.length) { showModal(t('Please check the form'), errs.join('\n'), 'error'); return; }
 
         const code = crypto.randomUUID();
         const ext = ((file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4').slice(0, 5);
@@ -1333,12 +1356,12 @@
         $('w-submit').disabled = true; $('w-progress').classList.remove('hidden');
         try {
             const up1 = await sb.storage.from(VIDEO_BUCKET).upload(path, file, { contentType: mime, upsert: false });
-            if (up1.error) throw new Error('Video upload failed: ' + up1.error.message);
+            if (up1.error) throw new Error(t('Video upload failed:') + ' ' + up1.error.message);
             const ins = await sb.from('gym_weighins').insert({
                 code, first_name: first, last_name: up(last), country, gender,
                 username: nn($('w-username').value), height_cm: Math.round(height * 10) / 10, weight_kg: Math.round(weight * 10) / 10, video_path: path
             });
-            if (ins.error) throw new Error('Could not save your data: ' + ins.error.message);
+            if (ins.error) throw new Error(t('Could not save your data:') + ' ' + ins.error.message);
             rememberCode(code, `${titleCase(first)} ${up(last)}`);
             $('weighin-form').classList.add('hidden');
             $('weighin-success').classList.remove('hidden');
@@ -1348,12 +1371,12 @@
             // Immediate username check against the delegation's list (same spelling; upper/lower case ignored).
             const chk = await sb.rpc('gym_weighin_username_status', { p_code: code });
             const st = chk.data, typed = nn($('w-username').value);
-            const msg = { MISMATCH: `The ROUVY username you entered (${typed}) does NOT match the username sent by your delegation.`,
-                NO_ATHLETE: 'We could not find your name in the Virtual Cycling entries of your country. Please check the spelling of your first and last name (as registered in ERAS).',
-                NO_REFERENCE: 'Your delegation has not sent your ROUVY username yet. Please ask your team leader to send it to the organizers.' }[st];
-            if (msg) showModal('Please check your ROUVY username', msg + '\n\nYour weigh-in was received. Please check your ROUVY profile and tell your team leader. The organizers have been notified.', 'error');
+            const msg = { MISMATCH: t('The ROUVY username you entered ({u}) does NOT match the username sent by your delegation.', { u: typed }),
+                NO_ATHLETE: t('We could not find your name in the Virtual Cycling entries of your country. Please check the spelling of your first and last name (as in your official registration).'),
+                NO_REFERENCE: t('Your delegation has not sent your ROUVY username yet. Please ask your team leader to send it to the organizers.') }[st];
+            if (msg) showModal(t('Please check your ROUVY username'), msg + '\n\n' + t('Your weigh-in was received. Please check your ROUVY profile and tell your team leader. The organizers have been notified.'), 'error');
         } catch (err) {
-            showModal('Submission failed', err.message + '\n\nPlease try again. If it keeps failing, contact the technical team.', 'error');
+            showModal(t('Submission failed'), err.message + '\n\n' + t('Please try again. If it keeps failing, contact the technical team.'), 'error');
         } finally {
             $('w-submit').disabled = false; $('w-progress').classList.add('hidden');
         }
@@ -1366,7 +1389,7 @@
     }
     function updateVideoName() {
         const f = $('w-video').files[0], el = $('w-video-name');
-        el.innerText = f ? `${f.name} · ${(f.size / 1048576).toFixed(1)} MB` : 'No file selected';
+        el.innerText = f ? `${f.name} · ${(f.size / 1048576).toFixed(1)} MB` : t('No file selected');
         el.classList.toggle('text-white/60', !f); el.classList.toggle('text-white', !!f);
         el.classList.toggle('text-red-300', !!f && f.size > MAX_VIDEO_BYTES);
     }
@@ -1375,32 +1398,32 @@
         $('weighin-form').classList.remove('hidden');
         $('weighin-success').classList.add('hidden');
     }
-    function copyCode() { navigator.clipboard?.writeText($('w-code').innerText).then(() => showModal('Copied', 'Submission code copied to the clipboard.')); }
+    function copyCode() { navigator.clipboard?.writeText($('w-code').innerText).then(() => showModal(t('Copied'), t('Submission code copied to the clipboard.'))); }
     function rememberCode(code, name) {
         try { const list = JSON.parse(localStorage.getItem('gym_weighin_codes') || '[]'); list.unshift({ code, name }); localStorage.setItem('gym_weighin_codes', JSON.stringify(list.slice(0, 5))); } catch (e) { }
     }
     function renderSavedCodes() {
         let list = [];
         try { list = JSON.parse(localStorage.getItem('gym_weighin_codes') || '[]'); } catch (e) { }
-        $('saved-codes').innerHTML = list.length ? `<p class="label !mt-2">Saved on this device</p>` + list.map(c =>
+        $('saved-codes').innerHTML = list.length ? `<p class="label !mt-2">${t('Saved on this device')}</p>` + list.map(c =>
             `<button class="block w-full text-left text-xs font-mono text-white/70 hover:text-white py-1" data-use-code="${esc(c.code)}">${esc(c.name)} · ${esc(c.code.slice(0, 8))}…</button>`).join('') : '';
     }
     async function checkWeighinStatus() {
         const code = $('status-code').value.trim();
         const box = $('status-result');
-        if (!/^[0-9a-f-]{36}$/i.test(code)) { box.innerHTML = `<p class="text-sm text-red-300">Invalid code format.</p>`; return; }
+        if (!/^[0-9a-f-]{36}$/i.test(code)) { box.innerHTML = `<p class="text-sm text-red-300">${t('Invalid code format.')}</p>`; return; }
         const { data, error } = await sb.rpc('gym_weighin_status', { p_code: code.toLowerCase() });
         if (error) { box.innerHTML = `<p class="text-sm text-red-300">${esc(error.message)}</p>`; return; }
-        if (!data?.length) { box.innerHTML = `<p class="text-sm text-red-300">No submission found with this code.</p>`; return; }
+        if (!data?.length) { box.innerHTML = `<p class="text-sm text-red-300">${t('No submission found with this code.')}</p>`; return; }
         const w = data[0];
         const style = { PENDING: 'bg-[var(--amber)] text-[var(--ink950)]', APPROVED: 'bg-[var(--green)] text-white', REJECTED: 'bg-[var(--red)] text-white' }[w.status];
         const text = { PENDING: 'Under review by the technical team.', APPROVED: 'Your weigh-in was approved. You are cleared to race.', REJECTED: 'Your weigh-in was rejected. Please submit a new one following the instructions.' }[w.status];
         box.innerHTML = `<div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-2">
             <p class="font-black">${esc(titleCase(w.first_name))} ${esc(up(w.last_name))}</p>
-            <span class="chip ${style}">${esc(w.status)}</span>
-            <p class="text-sm text-white/80">${text}</p>
-            ${w.review_note ? `<p class="text-sm"><strong>Note:</strong> ${esc(w.review_note)}</p>` : ''}
-            <p class="text-xs text-white/50">Submitted ${new Date(w.submitted_at).toLocaleString('en-GB')}</p>
+            <span class="chip ${style}">${esc(t(w.status))}</span>
+            <p class="text-sm text-white/80">${t(text)}</p>
+            ${w.review_note ? `<p class="text-sm"><strong>${t('Note:')}</strong> ${esc(w.review_note)}</p>` : ''}
+            <p class="text-xs text-white/50">${t('Submitted {t}', { t: new Date(w.submitted_at).toLocaleString(LOCALE) })}</p>
         </div>`;
     }
 
@@ -1410,11 +1433,11 @@
     async function adminLogin() {
         const email = $('a-email').value.trim(), password = $('a-pass').value;
         const err = $('a-error'); err.classList.add('hidden');
-        if (!email || !password) { err.innerText = 'Enter e-mail and password.'; err.classList.remove('hidden'); return; }
+        if (!email || !password) { err.innerText = t('Enter e-mail and password.'); err.classList.remove('hidden'); return; }
         $('a-login-btn').disabled = true;
         const { error } = await sb.auth.signInWithPassword({ email, password });
         $('a-login-btn').disabled = false;
-        if (error) { err.innerText = 'Wrong e-mail or password.'; err.classList.remove('hidden'); return; }
+        if (error) { err.innerText = t('Wrong e-mail or password.'); err.classList.remove('hidden'); return; }
         $('a-pass').value = '';
         await refreshAdmin(true);
     }
@@ -1426,7 +1449,7 @@
             ok = !error && data === true;
             if (!ok) {
                 await sb.auth.signOut();
-                if (fromLogin) { $('a-error').innerText = 'This account is not an administrator.'; $('a-error').classList.remove('hidden'); }
+                if (fromLogin) { $('a-error').innerText = t('This account is not an administrator.'); $('a-error').classList.remove('hidden'); }
             } else $('a-user').innerText = session.user.email;
         }
         isAdmin = ok;
@@ -2452,16 +2475,16 @@
     async function exportPDF(sport) {
         sport = sport || adminSport;
         const all = sportEntries(sport);
-        if (!all.length) { showModal('Nothing to export', 'No athletes in this sport yet.', 'error'); return; }
+        if (!all.length) { showModal(t('Nothing to export'), t('No athletes in this sport yet.'), 'error'); return; }
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const W = 210, logo = await pdfLoadLogo();
         const quals = qualifyingEntries(sport), finals = finalEntries(sport);
         const isRow = sport === 'ROWING';
         const complete = isRow ? (finals.length > 0 && finals.every(hasResult)) : all.every(hasResult);
-        const statusLabel = complete ? 'OFFICIAL RESULTS' : 'PROVISIONAL RESULTS';
+        const statusLabel = t(complete ? 'OFFICIAL RESULTS' : 'PROVISIONAL RESULTS');
         const evDate = (schedule.find(e => e.sport === sport)?._start) || null;
-        const dateTxt = evDate ? new Date(evDate).toLocaleDateString('en-GB', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        const dateTxt = evDate ? upFirst(new Date(evDate).toLocaleDateString(LOCALE, { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) : '';
         const key = e => [e.country, up(e.first_name), up(e.last_name), e.gender].join('|');
         const qIdsPdf = qualifiedIds(sport);
         const finalistKeys = new Set(finals.length ? finals.map(key) : qualifiedIds(sport).size ? quals.filter(e => qIdsPdf.has(e.id)).map(key) : []);
@@ -2471,15 +2494,15 @@
         ['GIRLS', 'BOYS'].forEach(g => {
             if (isRow) {
                 const fl = finals.filter(e => e.gender === g);
-                if (fl.length) sections.push({ title: `FINAL · ${GENDER_LABEL[g].toUpperCase()}`, list: fl, medals: true, heatCol: false });
+                if (fl.length) sections.push({ title: `${t('Final').toUpperCase()} · ${genderL(g).toUpperCase()}`, list: fl, medals: true, heatCol: false });
             } else {
                 const groups = leaderboardGroups(sport, g, 'ALL', 'ALL');
-                groups.forEach(gr => sections.push({ title: `RACE · ${GENDER_LABEL[g].toUpperCase()}${groups.length > 1 ? ' · ' + gr.category : ''}`, list: gr.list, medals: true, heatCol: false }));
+                groups.forEach(gr => sections.push({ title: `${t('Race').toUpperCase()} · ${genderL(g).toUpperCase()}${groups.length > 1 ? ' · ' + (gr.category === 'OVERALL' ? t('Overall') : gr.category) : ''}`, list: gr.list, medals: true, heatCol: false }));
             }
         });
         if (isRow) ['GIRLS', 'BOYS'].forEach(g => {
             const ql = quals.filter(e => e.gender === g);
-            if (ql.length) sections.push({ title: `QUALIFYING HEATS · OVERALL RANKING · ${GENDER_LABEL[g].toUpperCase()}`, list: ql, medals: false, heatCol: true, qual: true });
+            if (ql.length) sections.push({ title: `${t('QUALIFYING HEATS · OVERALL RANKING')} · ${genderL(g).toUpperCase()}`, list: ql, medals: false, heatCol: true, qual: true });
         });
 
         let y = 44;
@@ -2488,13 +2511,13 @@
             doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(42, 103, 184);
             doc.text(sec.title, 14, y);
             const ranked = rankRows(sec.list), leader = ranked.find(r => r._pos === 1);
-            const head = [['Rank', 'Athlete', 'Country', ...(sec.heatCol ? ['Heat'] : []), 'Time', 'Gap', ...(sec.qual ? [''] : [])]];
+            const head = [[t('Rank'), t('Athlete'), t('Country'), ...(sec.heatCol ? [t('Heat')] : []), t('Time'), t('Gap'), ...(sec.qual ? [''] : [])]];
             const body = ranked.map(r => [
                 r._pos ?? '-',
                 `${titleCase(r.first_name)} ${up(r.last_name)}`,
-                `${countryName(r.country)}${COUNTRY_BY_ISO2[r.country]?.iso3 ? ' (' + COUNTRY_BY_ISO2[r.country].iso3 + ')' : ''}`,
-                ...(sec.heatCol ? [(r.heat || '').replace(/^HEAT\s*(\d+).*$/i, 'Heat $1')] : []),
-                resultLabel(r),
+                `${countryL(r.country)}${COUNTRY_BY_ISO2[r.country]?.iso3 ? ' (' + COUNTRY_BY_ISO2[r.country].iso3 + ')' : ''}`,
+                ...(sec.heatCol ? [(r.heat || '').replace(/^HEAT\s*(\d+).*$/i, t('Heat') + ' $1')] : []),
+                t(resultLabel(r)),
                 r._has && leader && r._pos !== 1 ? '+' + formatMs(r.time_ms - leader.time_ms, true) : '',
                 ...(sec.qual ? [finalistKeys.has(key(r)) ? 'Q' : ''] : [])
             ]);
@@ -2516,7 +2539,7 @@
                 willDrawCell: d => { if (sec.medals && d.section === 'body' && d.column.index === 0 && ranked[d.row.index]?._pos <= 3 && ranked[d.row.index]?._pos) d.cell.text = ['']; }
             });
             y = doc.lastAutoTable.finalY + 6;
-            if (sec.qual) { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120); doc.text(finals.length ? 'Q = qualified for the final (5 best times).' : 'Qualifying round. Q = qualified for the final (5 best times of all heats, provisional).', 14, y); y += 6; }
+            if (sec.qual) { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120); doc.text(t(finals.length ? 'Q = qualified for the final (5 best times).' : 'Qualifying round. Q = qualified for the final (5 best times of all heats, provisional).'), 14, y); y += 6; }
             y += 4;
         });
 
@@ -2531,7 +2554,7 @@
             doc.setFont('helvetica', 'bold'); doc.setTextColor(108, 184, 245); doc.setFontSize(9);
             doc.text(EVENT_NAME, x0, 11);
             doc.setTextColor(255, 255, 255); doc.setFontSize(17);
-            doc.text(`${SPORT_LABEL[sport].toUpperCase()}`, x0, 19.5);
+            doc.text(`${sportL(sport).toUpperCase()}`, x0, 19.5);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
             doc.text(dateTxt, x0, 26);
             doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
@@ -2539,21 +2562,21 @@
             doc.text(statusLabel, W - 14, 19.5, { align: 'right' });
             doc.setDrawColor(220, 220, 228); doc.line(14, 285, W - 14, 285);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120);
-            doc.text(`virtualsportsresults.com · Generated ${gen} (Brasília, UTC-3)`, 14, 290);
-            doc.text(`Page ${i} of ${pages}`, W - 14, 290, { align: 'right' });
+            doc.text(`virtualsportsresults.com · ${t('Generated {t} (Brasília, UTC-3)', { t: gen })}`, 14, 290);
+            doc.text(t('Page {a} of {b}', { a: i, b: pages }), W - 14, 290, { align: 'right' });
         }
         doc.save(`${FILE_PREFIX}_${SPORT_LABEL[sport].replace(/\s+/g, '')}_${complete ? 'Official' : 'Provisional'}_Results.pdf`);
     }
 
     // Official start list PDF per sport (public Schedule tab): rowing by heat and lane (girls before boys), cycling by gender.
     async function exportStartList(sport) {
-        if (!sportEntries(sport).length) { showModal('Nothing to export', 'No start list available yet.', 'error'); return; }
+        if (!sportEntries(sport).length) { showModal(t('Nothing to export'), t('No start list available yet.'), 'error'); return; }
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const W = 210, logo = await pdfLoadLogo();
         const name = e => `${titleCase(e.first_name)} ${up(e.last_name)}`;
-        const ctry = c => `${countryName(c)}${COUNTRY_BY_ISO2[c]?.iso3 ? ' (' + COUNTRY_BY_ISO2[c].iso3 + ')' : ''}`;
-        const dayTxt = d => d ? d.toLocaleDateString('en-GB', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        const ctry = c => `${countryL(c)}${COUNTRY_BY_ISO2[c]?.iso3 ? ' (' + COUNTRY_BY_ISO2[c].iso3 + ')' : ''}`;
+        const dayTxt = d => d ? upFirst(d.toLocaleDateString(LOCALE, { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) : '';
         const table = (y, head, body, cols) => {
             doc.autoTable({ startY: y, head: [head], body, theme: 'striped', margin: { top: 38, bottom: 18, left: 14, right: 14 },
                 styles: { font: 'helvetica', fontSize: 9, cellPadding: 2, valign: 'middle' },
@@ -2561,8 +2584,8 @@
                 alternateRowStyles: { fillColor: [241, 245, 249] }, columnStyles: cols || {} });
             return doc.lastAutoTable.finalY;
         };
-        const title = (t, y, sub) => {
-            doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(42, 103, 184); doc.text(t, 14, y);
+        const title = (txt, y, sub) => {
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(42, 103, 184); doc.text(txt, 14, y);
             if (sub) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 100); doc.text(sub, W - 14, y, { align: 'right' }); }
         };
         const pageSport = [];
@@ -2572,22 +2595,22 @@
             pageSport.push('ROWING');
             let y = 44;
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 100);
-            doc.text(rowEv.some(ev => ev.heat !== 'FINAL') ? 'Country heats: Girls 20 min, then Boys 20 min. 1000 m, all athletes of the heat row at the same time in the EXR lobby.' : `Finals: ${rowEv[0].finalists || 5} best qualifying times per gender. 1000 m, all finalists row at the same time in the EXR lobby.`, 14, y); y += 7;
+            doc.text(rowEv.some(ev => ev.heat !== 'FINAL') ? t('Country heats: Girls 20 min, then Boys 20 min. 1000 m, all athletes of the heat row at the same time in the EXR lobby.') : t('Finals: {n} best qualifying times per gender. 1000 m, all finalists row at the same time in the EXR lobby.', { n: rowEv[0].finalists || 5 }), 14, y); y += 7;
             rowEv.forEach(ev => {
                 const list = entries.filter(x => x.sport === 'ROWING' && x.heat === ev.heat && x.gender === ev.gender).sort((a, b) => (a.lane || 99) - (b.lane || 99) || up(a.last_name).localeCompare(up(b.last_name)));
                 if (!list.length) return;
                 if (y > 235) { doc.addPage(); pageSport.push('ROWING'); y = 44; }
                 const tz = COUNTRY_TZ[ev.country];
-                const loc = tz ? `${tzTime(ev._start, tz)}–${tzTime(ev._end, tz)} ${countryName(ev.country)}` : '';
-                title(`${ev.heat.replace(/\s*-\s*/, ' · ')} · ${GENDER_LABEL[ev.gender].toUpperCase()}`, y, `${rioTime(ev._start)}–${rioTime(ev._end)} BRT${loc ? ' · ' + loc : ''}`);
-                y = table(y + 2.5, ['Lane', 'Athlete', 'Country'], list.map(e => [e.lane || '-', name(e), ctry(e.country)]), { 0: { halign: 'center', cellWidth: 16, fontStyle: 'bold' } }) + 8;
+                const loc = tz ? `${tzTime(ev._start, tz)}–${tzTime(ev._end, tz)} ${countryL(ev.country)}` : '';
+                title(`${heatL(ev.heat).replace(/\s*-\s*/, ' · ')} · ${genderL(ev.gender).toUpperCase()}`, y, `${rioTime(ev._start)}–${rioTime(ev._end)} BRT${loc ? ' · ' + loc : ''}`);
+                y = table(y + 2.5, [t('Lane'), t('Athlete'), t('Country')], list.map(e => [e.lane || '-', name(e), ctry(e.country)]), { 0: { halign: 'center', cellWidth: 16, fontStyle: 'bold' } }) + 8;
             });
             const fin = schedule.filter(e => e.sport === 'ROWING' && e.heat === 'FINAL' && !e.test && !rowEv.includes(e));
             if (fin.length) {
                 if (y > 255) { doc.addPage(); pageSport.push('ROWING'); y = 44; }
-                title('FINALS', y); y += 5;
+                title(t('FINALS'), y); y += 5;
                 doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(40, 40, 50);
-                fin.forEach(ev => { doc.text(`${GENDER_LABEL[ev.gender]} Final: ${rioTime(ev._start)}–${rioTime(ev._end)} BRT · ${ev.finalists || 5} best qualifying times`, 14, y); y += 5; });
+                fin.forEach(ev => { doc.text(`${t('Final')} · ${genderL(ev.gender)}: ${rioTime(ev._start)}–${rioTime(ev._end)} BRT · ${t('{n} best qualifying times', { n: ev.finalists || 5 })}`, 14, y); y += 5; });
             }
         }
         // ---- Cycling
@@ -2597,16 +2620,16 @@
             pageSport.push('CYCLING');
             let y = 44;
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 100);
-            doc.text('All countries race together in one race per gender on ROUVY. Drafting disabled.', 14, y); y += 7;
+            doc.text(t('All countries race together in one race per gender on ROUVY. Drafting disabled.'), 14, y); y += 7;
             cycEv.forEach(ev => {
-                const list = entries.filter(x => x.sport === 'CYCLING' && x.gender === ev.gender).sort((a, b) => countryName(a.country).localeCompare(countryName(b.country)) || up(a.last_name).localeCompare(up(b.last_name)) || up(a.first_name).localeCompare(up(b.first_name)));
+                const list = entries.filter(x => x.sport === 'CYCLING' && x.gender === ev.gender).sort((a, b) => countryL(a.country).localeCompare(countryL(b.country)) || up(a.last_name).localeCompare(up(b.last_name)) || up(a.first_name).localeCompare(up(b.first_name)));
                 if (!list.length) return;
                 if (y > 200) { doc.addPage(); pageSport.push('CYCLING'); y = 44; }
-                title(`RACE · ${GENDER_LABEL[ev.gender].toUpperCase()} (${list.length} athletes)`, y, `${rioTime(ev._start)}–${rioTime(ev._end)} BRT`);
-                y = table(y + 2.5, ['No.', 'Athlete', 'Country'], list.map((e, i) => [i + 1, name(e), ctry(e.country)]), { 0: { halign: 'center', cellWidth: 16, fontStyle: 'bold' } }) + 9;
+                title(`${t('Race').toUpperCase()} · ${genderL(ev.gender).toUpperCase()} (${t('{n} athletes', { n: list.length })})`, y, `${rioTime(ev._start)}–${rioTime(ev._end)} BRT`);
+                y = table(y + 2.5, [t('No.'), t('Athlete'), t('Country')], list.map((e, i) => [i + 1, name(e), ctry(e.country)]), { 0: { halign: 'center', cellWidth: 16, fontStyle: 'bold' } }) + 9;
             });
         }
-        if (!pageSport.length) { showModal('Nothing to export', 'No start list available yet.', 'error'); return; }
+        if (!pageSport.length) { showModal(t('Nothing to export'), t('No start list available yet.'), 'error'); return; }
         const pages = doc.getNumberOfPages();
         const gen = new Date().toLocaleString('en-GB', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         for (let i = 1; i <= pages; i++) {
@@ -2620,15 +2643,15 @@
             doc.setFont('helvetica', 'bold'); doc.setTextColor(108, 184, 245); doc.setFontSize(9);
             doc.text(EVENT_NAME, x0, 11);
             doc.setTextColor(255, 255, 255); doc.setFontSize(17);
-            doc.text(`${SPORT_LABEL[sp].toUpperCase()}`, x0, 19.5);
+            doc.text(`${sportL(sp).toUpperCase()}`, x0, 19.5);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
             doc.text(dayTxt(d), x0, 26);
             doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(108, 184, 245);
-            doc.text('START LIST', W - 14, 19.5, { align: 'right' });
+            doc.text(t('Start list').toUpperCase(), W - 14, 19.5, { align: 'right' });
             doc.setDrawColor(220, 220, 228); doc.line(14, 285, W - 14, 285);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120);
-            doc.text(`virtualsportsresults.com · Updated ${gen} (Brasília, UTC-3)`, 14, 290);
-            doc.text(`Page ${i} of ${pages}`, W - 14, 290, { align: 'right' });
+            doc.text(`virtualsportsresults.com · ${t('Updated {t} (Brasília, UTC-3)', { t: gen })}`, 14, 290);
+            doc.text(t('Page {a} of {b}', { a: i, b: pages }), W - 14, 290, { align: 'right' });
         }
         doc.save(`${FILE_PREFIX}_${SPORT_LABEL[sport].replace(/\s+/g, '_')}_Start_List.pdf`);
     }
@@ -2726,27 +2749,27 @@
         const deadline = new Date(started._end.getTime() + fitMinutes() * 60000);
         return { state: now <= deadline ? (now < started._end ? 'racing' : 'open') : 'closed', ev: started, deadline };
     }
-    const fitDate = d => d.toLocaleString('en-GB', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const raceLabel = g => g === 'GIRLS' ? 'Girls race' : 'Boys race';
+    const fitDate = d => d.toLocaleString(LOCALE, { timeZone: 'America/Sao_Paulo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const raceLabel = g => t(g === 'GIRLS' ? 'Girls race' : 'Boys race');
     function renderFitBanner() {
         const box = $('fit-banner'); if (!box) return;
         const open = ['GIRLS', 'BOYS'].map(g => ({ g, w: fitWindow(g) })).filter(x => x.w && (x.w.state === 'open' || x.w.state === 'racing'));
         if (!open.length || OBS_MODE) { box.classList.add('hidden'); return; }
-        box.innerHTML = `<div class="text-sm"><p class="font-black text-base"><i class="fa-solid fa-file-arrow-up mr-2 text-[var(--accent)]"></i>Cyclists: upload your ROUVY .FIT file</p>${open.map(x => `<p>${raceLabel(x.g)} – deadline <strong class="text-[var(--accent)]">${esc(fitDate(x.w.deadline))}</strong> (Brasília time)${x.w.state === 'open' ? ` · <strong>${fmtLeft(x.w.deadline - new Date())} left</strong>` : ' · opens at the finish'}</p>`).join('')}</div><button onclick="switchTab('weighin'); setTimeout(() => $('fit-section').scrollIntoView({ behavior: 'smooth' }), 50);" class="btn btn-accent !py-2 text-sm shrink-0"><i class="fa-solid fa-upload"></i>Upload .FIT</button>`;
+        box.innerHTML = `<div class="text-sm"><p class="font-black text-base"><i class="fa-solid fa-file-arrow-up mr-2 text-[var(--accent)]"></i>${t('Cyclists: upload your ROUVY .FIT file')}</p>${open.map(x => `<p>${raceLabel(x.g)} – ${t('deadline')} <strong class="text-[var(--accent)]">${esc(fitDate(x.w.deadline))}</strong> ${t('(Brasília time)')}${x.w.state === 'open' ? ` · <strong>${t('{t} left', { t: fmtLeft(x.w.deadline - new Date()) })}</strong>` : ' · ' + t('opens at the finish')}</p>`).join('')}</div><button onclick="switchTab('weighin'); setTimeout(() => $('fit-section').scrollIntoView({ behavior: 'smooth' }), 50);" class="btn btn-accent !py-2 text-sm shrink-0"><i class="fa-solid fa-upload"></i>${t('Upload .FIT')}</button>`;
         box.classList.remove('hidden');
     }
     function renderFitStatus() {
         document.querySelectorAll('[data-fit-minutes]').forEach(el => el.innerText = fitMinutes());
         const box = $('fit-status'); if (!box) return;
-        const g = $('f-gender').value;
+        const g = $('f-race').value;
         const rows = ['GIRLS', 'BOYS'].map(gg => {
             const w = fitWindow(gg); if (!w) return '';
-            const chip = w.state === 'open' ? `<span class="chip bg-[var(--green)] text-white">OPEN · ${fmtLeft(w.deadline - new Date())} left</span>`
-                : w.state === 'racing' ? `<span class="chip bg-[var(--accent)] text-[var(--ink950)]">Race in progress</span>`
-                : w.state === 'before' ? `<span class="chip bg-white/15 text-white">Opens at the race</span>` : `<span class="chip bg-[var(--red)] text-white">CLOSED</span>`;
-            return `<li class="flex flex-wrap justify-between gap-2 ${g && g !== gg ? 'opacity-60' : ''}"><span><strong>${raceLabel(gg)}</strong> · deadline ${esc(fitDate(w.deadline))} (Brasília)</span>${chip}</li>`;
+            const chip = w.state === 'open' ? `<span class="chip bg-[var(--green)] text-white">${t('OPEN')} · ${t('{t} left', { t: fmtLeft(w.deadline - new Date()) })}</span>`
+                : w.state === 'racing' ? `<span class="chip bg-[var(--accent)] text-[var(--ink950)]">${t('Race in progress')}</span>`
+                : w.state === 'before' ? `<span class="chip bg-white/15 text-white">${t('Opens at the race')}</span>` : `<span class="chip bg-[var(--red)] text-white">${t('CLOSED')}</span>`;
+            return `<li class="flex flex-wrap justify-between gap-2 ${g && g !== gg ? 'opacity-60' : ''}"><span><strong>${raceLabel(gg)}</strong> · ${t('deadline')} ${esc(fitDate(w.deadline))} (Brasília)</span>${chip}</li>`;
         }).join('');
-        box.innerHTML = `<p class="font-black mb-2"><i class="fa-solid fa-clock mr-2 text-[var(--accent)]"></i>Upload deadline: ${fitMinutes()} min after the end of each race</p><ul class="space-y-1">${rows || '<li>No cycling race in the schedule.</li>'}</ul>`;
+        box.innerHTML = `<p class="font-black mb-2"><i class="fa-solid fa-clock mr-2 text-[var(--accent)]"></i>${t('Upload deadline: {n} min after the end of each race', { n: fitMinutes() })}</p><ul class="space-y-1">${rows || `<li>${t('No cycling race in the schedule.')}</li>`}</ul>`;
         const w = g ? fitWindow(g) : null;
         $('f-submit').disabled = !!(w && !settings.fit_upload?.force_open && (w.state === 'before' || w.state === 'closed'));
     }
@@ -2756,10 +2779,10 @@
         fitReceived = new Map((data || []).map(r => [Number(r.entry_id), r.submitted_at]));
     }
     function renderFitAthletes() {
-        const c = $('f-country').value, g = $('f-gender').value, sel = $('f-athlete');
+        const c = $('f-country').value, g = $('f-race').value, sel = $('f-athlete');
         const list = entries.filter(e => e.sport === 'CYCLING' && e.country === c && (!g || e.gender === g)).sort((a, b) => sortName(a).localeCompare(sortName(b)));
         const keep = sel.value;
-        sel.innerHTML = (c && g) ? `<option value="">Select athlete…</option>` + list.map(e => `<option value="${e.id}">${esc(sortName(e))}${e.username ? ' · ' + esc(e.username) : ''}</option>`).join('') : '<option value="">Select country and race</option>';
+        sel.innerHTML = (c && g) ? `<option value="">${t('Select athlete…')}</option>` + list.map(e => `<option value="${e.id}">${esc(sortName(e))}${e.username ? ' · ' + esc(e.username) : ''}</option>`).join('') : `<option value="">${t('Select country and race')}</option>`;
         if (keep && list.some(e => String(e.id) === keep)) sel.value = keep;
         if (!$('fit-received')) { renderFitStatus(); return; }
         const all = entries.filter(e => e.sport === 'CYCLING' && e.country === c).sort((a, b) => (a.gender > b.gender ? 1 : -1) || sortName(a).localeCompare(sortName(b)));
@@ -2772,7 +2795,7 @@
         if (!$('f-country')) return;
         const cyc = new Set(entries.filter(x => x.sport === 'CYCLING').map(x => x.country).filter(Boolean));
         const cur = $('f-country').value;
-        $('f-country').innerHTML = `<option value="">Select…</option>` + [...cyc].sort((a, b) => countryName(a).localeCompare(countryName(b))).map(cc => `<option value="${esc(cc)}">${esc(countryName(cc))}</option>`).join('');
+        $('f-country').innerHTML = `<option value="">${t('Select…')}</option>` + [...cyc].sort((a, b) => countryL(a).localeCompare(countryL(b))).map(cc => `<option value="${esc(cc)}">${esc(countryL(cc))}</option>`).join('');
         if (cur) $('f-country').value = cur;
         if (isAdmin) await loadFitReceived();
         renderFitAthletes();
@@ -2781,7 +2804,7 @@
     function parseFit(buf) {
         const dv = new DataView(buf), u8 = new Uint8Array(buf);
         const hs = u8[0];
-        if (buf.byteLength < 14 || String.fromCharCode(u8[8], u8[9], u8[10], u8[11]) !== '.FIT') throw new Error('This is not a valid .FIT file.');
+        if (buf.byteLength < 14 || String.fromCharCode(u8[8], u8[9], u8[10], u8[11]) !== '.FIT') throw new Error(t('This is not a valid .FIT file.'));
         const end = hs + dv.getUint32(4, true);
         const defs = {}, out = { devices: [], recs: [], events: [] };
         const BASE = { 0x00: [1, 'u8', 0xFF], 0x01: [1, 's8', 0x7F], 0x02: [1, 'u8', 0xFF], 0x83: [2, 's16', 0x7FFF], 0x84: [2, 'u16', 0xFFFF], 0x85: [4, 's32', 0x7FFFFFFF], 0x86: [4, 'u32', 0xFFFFFFFF], 0x0A: [1, 'u8', 0], 0x8B: [2, 'u16', 0], 0x8C: [4, 'u32', 0], 0x0D: [1, 'u8', 0xFF] };
@@ -2795,7 +2818,7 @@
         while (p < end) {
             const h = u8[p++];
             if (h & 0x80) {
-                const d = defs[(h >> 5) & 3]; if (!d) throw new Error('Corrupted .FIT file.');
+                const d = defs[(h >> 5) & 3]; if (!d) throw new Error(t('Corrupted .FIT file.'));
                 const r = {}; let q = p;
                 d.fields.forEach(([f, sz, bt]) => { r[f] = rd(q, bt, sz, d.le); q += sz; });
                 p += d.size;
@@ -2810,7 +2833,7 @@
                 if (h & 0x20) { const nd = u8[p++]; for (let i = 0; i < nd; i++) { size += u8[p + 1]; p += 3; } }
                 defs[lt] = { g, le, fields, size };
             } else {
-                const d = defs[lt]; if (!d) throw new Error('Corrupted .FIT file.');
+                const d = defs[lt]; if (!d) throw new Error(t('Corrupted .FIT file.'));
                 const r = {}; let q = p;
                 d.fields.forEach(([f, sz, bt]) => { r[f] = rd(q, bt, sz, d.le); q += sz; });
                 p += d.size;
@@ -2863,34 +2886,34 @@
     async function updateFitName() {
         const f = $('f-file').files[0], el = $('f-file-name'), pv = $('f-preview');
         fitParsed = null; pv.classList.add('hidden');
-        el.innerText = f ? `${f.name} · ${(f.size / 1024).toFixed(0)} KB` : 'No file selected';
+        el.innerText = f ? `${f.name} · ${(f.size / 1024).toFixed(0)} KB` : t('No file selected');
         el.classList.toggle('text-white/60', !f); el.classList.toggle('text-white', !!f);
         if (!f) return;
         try {
             fitParsed = parseFit(await f.arrayBuffer());
-            pv.innerText = `Read from file → start ${fitParsed.start ? fitDate(fitParsed.start) : '—'} · time ${fmtDur(fitParsed.timer)} · distance ${fitParsed.distance ? (fitParsed.distance / 1000).toFixed(2) + ' km' : '—'} · weight in app ${fitParsed.weight ?? '—'} kg`;
+            pv.innerText = t('Read from file → start {a} · time {b} · distance {c} · weight in app {d} kg', { a: fitParsed.start ? fitDate(fitParsed.start) : '—', b: fmtDur(fitParsed.timer), c: fitParsed.distance ? (fitParsed.distance / 1000).toFixed(2) + ' km' : '—', d: fitParsed.weight ?? '—' });
             pv.classList.remove('hidden');
         } catch (e) { pv.innerText = '⚠ ' + e.message; pv.classList.remove('hidden'); }
     }
     async function submitFit() {
         const id = Number($('f-athlete').value), f = $('f-file').files[0], errs = [];
-        if (!$('f-country').value) errs.push('Please select the country.');
-        if (!$('f-gender').value) errs.push('Please select the race (girls / boys).');
-        if (!id) errs.push('Please select the athlete.');
-        if (!f) errs.push('Please choose the ROUVY .FIT file.');
-        if (f && !/\.fit$/i.test(f.name)) errs.push('The file must be a .FIT file exported from ROUVY.');
-        if (f && f.size > MAX_FIT_BYTES) errs.push('The file is larger than 10 MB.');
+        if (!$('f-country').value) errs.push(t('Please select the country.'));
+        if (!$('f-race').value) errs.push(t('Please select the race (girls / boys).'));
+        if (!id) errs.push(t('Please select the athlete.'));
+        if (!f) errs.push(t('Please choose the ROUVY .FIT file.'));
+        if (f && !/\.fit$/i.test(f.name)) errs.push(t('The file must be a .FIT file exported from ROUVY.'));
+        if (f && f.size > MAX_FIT_BYTES) errs.push(t('The file is larger than 10 MB.'));
         if (f && !fitParsed) { try { fitParsed = parseFit(await f.arrayBuffer()); } catch (e) { errs.push(e.message); } }
-        if (!$('f-consent').checked) errs.push('Please confirm the declaration.');
-        const w = fitWindow($('f-gender').value);
-        if (w && !settings.fit_upload?.force_open && w.state === 'closed') errs.push(`The upload deadline was ${fitDate(w.deadline)} (Brasília time). Please contact the organizers.`);
-        if (w && !settings.fit_upload?.force_open && w.state === 'before') errs.push('The upload opens when your race starts.');
-        if (errs.length) { showModal('Please check the form', errs.join('\n'), 'error'); return; }
+        if (!$('f-consent').checked) errs.push(t('Please confirm the declaration.'));
+        const w = fitWindow($('f-race').value);
+        if (w && !settings.fit_upload?.force_open && w.state === 'closed') errs.push(t('The upload deadline was {t} (Brasília time). Please contact the organizers.', { t: fitDate(w.deadline) }));
+        if (w && !settings.fit_upload?.force_open && w.state === 'before') errs.push(t('The upload opens when your race starts.'));
+        if (errs.length) { showModal(t('Please check the form'), errs.join('\n'), 'error'); return; }
         const code = crypto.randomUUID(), path = `${code}/race-${Date.now()}.fit`, e = entries.find(x => x.id === id);
         $('f-submit').disabled = true; $('f-progress').classList.remove('hidden');
         try {
             const up1 = await sb.storage.from(FIT_BUCKET).upload(path, f, { contentType: 'application/octet-stream', upsert: false });
-            if (up1.error) throw new Error('File upload failed: ' + up1.error.message);
+            if (up1.error) throw new Error(t('File upload failed:') + ' ' + up1.error.message);
             const x = fitParsed || {};
             const ins = await sb.from('gym_fit_uploads').insert({
                 code, entry_id: id, file_path: path, file_name: f.name.slice(0, 200), file_size: f.size,
@@ -2901,10 +2924,10 @@
             });
             if (ins.error) throw new Error(ins.error.message);
             $('fit-form').classList.add('hidden'); $('fit-success').classList.remove('hidden');
-            $('fit-success-text').innerText = `${e ? sortName(e) : 'Athlete'} – file ${f.name} received at ${new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })} (Brasília time).`;
+            $('fit-success-text').innerText = t('{who} – file {file} received at {t} (Brasília time).', { who: e ? sortName(e) : t('Athlete'), file: f.name, t: rioTime(new Date()) });
             await loadFitReceived(); renderFitAthletes();
         } catch (err) {
-            showModal('Upload failed', err.message + '\n\nPlease try again. If it keeps failing, contact the technical team.', 'error');
+            showModal(t('Upload failed'), err.message + '\n\n' + t('Please try again. If it keeps failing, contact the technical team.'), 'error');
         } finally { $('f-submit').disabled = false; $('f-progress').classList.add('hidden'); }
     }
     function resetFitForm() {
@@ -3043,11 +3066,11 @@
     let reloadTimer = null, settingsTimer = null;
     setInterval(() => { if (isAdmin && !$('wi-list').contains(document.activeElement)) loadWeighins(); if ($('w-window')) renderWeighinWindow(); }, 60000); // keeps the username alerts fresh for admins
     document.addEventListener('DOMContentLoaded', async () => {
-        $('w-country').innerHTML = countryOptions(true);
+        $('w-country').innerHTML = countryOptions(true, countryL);
         $('m-country').innerHTML = countryOptions(true);
         bindTimeInput($('m-time'));
         $('a-tbody').addEventListener('focusout', () => setTimeout(() => { if (adminTableDeferred && !$('a-tbody').contains(document.activeElement)) renderAdminTable(); }, 120));
-        if (WEIGHIN_ONLY) { document.body.classList.add('weighin-only'); document.title = `Cycling Weigh-in – ${EVENT_NAME}`; }
+        if (WEIGHIN_ONLY) { document.body.classList.add('weighin-only'); document.title = `${t('Cycling Weigh-in')} – ${EVENT_NAME}`; }
         // Direct links: #schedule and #results open that page (e.g. .../#schedule for the test-event schedule).
         const START_TAB = (location.hash.match(/^#\/?(schedule|results|admin)$/i) || [])[1] || (['schedule', 'results', 'admin'].includes(PATH_ROUTE) ? PATH_ROUTE : null);
         switchTab(START_TAB ? START_TAB.toLowerCase() : 'home');
