@@ -1,7 +1,7 @@
 // Artes do evento: imagens PNG e JPG enviadas para as placas, faixas, bandeiras, o barco de arbitragem e a transmissão.
 // Cada item tem o seu tamanho; a imagem é recortada das bordas vazias e encaixada sem esticar.
 export const ITENS = [
-  { k: 'placas', n: 'Placas laterais das raias', onde: 'Dos dois lados do percurso, da largada à chegada', w: 1536, h: 256, bg: '#0c2f42', fg: '#ffffff', txt: 'RAIA VIRTUAL' },
+  { k: 'placas', n: 'Placas laterais das raias', onde: 'Grupos de três, dos dois lados do percurso', w: 1536, h: 256, bg: '#0c2f42', fg: '#ffffff', txt: 'RAIA VIRTUAL' },
   { k: 'portico', n: 'Pórtico de chegada', onde: 'Faixa sobre a linha de chegada', w: 4096, h: 184, bg: '#e8391d', fg: '#ffffff', txt: 'CHEGADA' },
   { k: 'bandeiras', n: 'Bandeiras dos mastros', onde: 'Na largada e na chegada', w: 512, h: 320, bg: '#ffffff', fg: '#0c2f42', txt: '' },
   { k: 'distancia', n: 'Placas de distância', onde: 'A metragem continua aparecendo ao lado da arte', w: 1024, h: 308, bg: '#ffffff', fg: '#0c2230', txt: '' },

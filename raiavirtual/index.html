@@ -305,7 +305,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import CEU from './ceu.js?v=2612301600';
 import CORPO from './corpo.js?v=2612301900';
-import * as Arte from './arte.js?v=2612302240';
+import * as Arte from './arte.js?v=2612302245';
 import GENTE from './gente.js?v=2612302130';
 import LAGOA from './lagoa.js?v=2612301600';
 import BAND from './bandeiras.js?v=2612301600';
@@ -319,13 +319,16 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const LANES=[['#e0352b','#fff'],['#1c62d1','#fff'],['#f5c518','#1b1b1b'],['#138a4e','#fff'],['#7a35c4','#fff'],['#f07a13','#1b1b1b']];
 const UFS='AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
 const DIST={remo:[500,1000,2000],canoa:[200,500,1000]};
-// nomes da demonstração, um conjunto por esporte: raias 1, 3 e 5 têm corpo feminino; 2, 4 e 6, masculino
-const ELENCO={remo:{names:['Fabiana Beltrame','Lucas Verthein','Thais Capovilla','Werner Hoher','Beatriz Tavares','Willian Giaretton'],ufs:['SC','RJ','','','','']},canoa:{names:['Marina Sales','Caio Prado','Lia Fontes','Ivo Barreto','Nina Duarte','Téo Vidal'],ufs:['RJ','SP','RS','PA','BA','SC']}};
-const cfg={esp:'remo',cl:'K1',Ds:{remo:1000,canoa:500},sc:'lagoa',hora:'dia',hi:matchMedia('(pointer:fine)').matches?'ultra':true,som:true,tv:true,falsa:true,D:1000,band:'uf',elenco:structuredClone(ELENCO),get names(){return this.elenco[this.esp].names},get ufs(){return this.elenco[this.esp].ufs}};
+// nomes da demonstração, um conjunto por barco: raias 1, 3 e 5 têm corpo feminino; 2, 4 e 6, masculino
+const ELENCO={remo:{names:['Fabiana Beltrame','Lucas Verthein','Thais Capovilla','Werner Hoher','Beatriz Tavares','Willian Giaretton'],ufs:['SC','RJ','','','','']},
+ C1:{names:['Valdenice Conceição','Isaquias Queiroz','Lorrane Souza','Jacky Godmann','Adriely Viana','Gabriel Assunção'],ufs:['BA','BA','BA','BA','BA','BA']},
+ K1:{names:['Ana Paula Vergutz','Roberto Maehler','Michelly Souza','Vagner Souta','Mathilde Serena Rosa','Felipe Folador'],ufs:['PR','','MG','PR','','PR']}};
+const NOMES0='Marina Sales,Caio Prado,Lia Fontes,Ivo Barreto,Nina Duarte,Téo Vidal';   // nomes fictícios das versões antigas: quem ainda os tem guardados passa para os novos
+const cfg={esp:'remo',cl:'K1',Ds:{remo:1000,canoa:500},sc:'lagoa',hora:'dia',hi:matchMedia('(pointer:fine)').matches?'ultra':true,som:true,tv:true,falsa:true,D:1000,band:'uf',elenco:structuredClone(ELENCO),get names(){return this.elenco[this.esp==='remo'?'remo':this.cl].names},get ufs(){return this.elenco[this.esp==='remo'?'remo':this.cl].ufs}};
 const KEY='raia-virtual-1',TELA2=new URLSearchParams(location.search).get('tela'),ehTV=!!TELA2;   // ehTV: esta janela é a segunda tela, só de transmissão
 let previa=false;const hq=()=>previa?false:cfg.hi;   // com a segunda tela aberta, a principal desenha no nível leve
 const escUI=()=>ehTV?Math.max(1,innerHeight/760):1;
-const poe=d=>{if(!d||typeof d!=='object')return;if(DIST[d.esp])cfg.esp=d.esp;if(['K1','C1'].includes(d.cl))cfg.cl=d.cl;for(const k in DIST)if(DIST[k].includes(d.Ds?.[k]))cfg.Ds[k]=d.Ds[k];cfg.D=DIST[cfg.esp].includes(d.D)?d.D:cfg.Ds[cfg.esp];cfg.Ds[cfg.esp]=cfg.D;if(['lagoa','lagoa2','raia'].includes(d.sc))cfg.sc=d.sc;if(['uf','cc','nao'].includes(d.band))cfg.band=d.band;if(typeof d.hi==='boolean'||d.hi==='ultra')cfg.hi=d.hi;if(['dia','tarde'].includes(d.hora))cfg.hora=d.hora;if(typeof d.som==='boolean')cfg.som=d.som;if(typeof d.tv==='boolean')cfg.tv=d.tv;if(typeof d.falsa==='boolean')cfg.falsa=d.falsa;for(const k in ELENCO){const e=d.elenco?.[k]||(d.names?.length===6&&String(d.names)!==String(ELENCO.canoa.names)?d:null);if(e?.names?.length===6&&e.ufs?.length===6)cfg.elenco[k]={names:e.names.map(String),ufs:e.ufs.map(String)}}};
+const poe=d=>{if(!d||typeof d!=='object')return;if(DIST[d.esp])cfg.esp=d.esp;if(['K1','C1'].includes(d.cl))cfg.cl=d.cl;for(const k in DIST)if(DIST[k].includes(d.Ds?.[k]))cfg.Ds[k]=d.Ds[k];cfg.D=DIST[cfg.esp].includes(d.D)?d.D:cfg.Ds[cfg.esp];cfg.Ds[cfg.esp]=cfg.D;if(['lagoa','lagoa2','raia'].includes(d.sc))cfg.sc=d.sc;if(['uf','cc','nao'].includes(d.band))cfg.band=d.band;if(typeof d.hi==='boolean'||d.hi==='ultra')cfg.hi=d.hi;if(['dia','tarde'].includes(d.hora))cfg.hora=d.hora;if(typeof d.som==='boolean')cfg.som=d.som;if(typeof d.tv==='boolean')cfg.tv=d.tv;if(typeof d.falsa==='boolean')cfg.falsa=d.falsa;for(const k in ELENCO){const e=d.elenco?.[k]||(!d.elenco&&d.names?.length===6&&String(d.names)!==NOMES0?d:null);if(e?.names?.length===6&&e.ufs?.length===6)cfg.elenco[k]={names:e.names.map(String),ufs:e.ufs.map(String)}}};
 try{poe(JSON.parse(localStorage.getItem(KEY)))}catch{}
 /* lagoa: largada junto ao Estádio de Remo; lagoa2: sentido da Rio 2016, com a chegada em frente às arquibancadas */
 const naLagoa=()=>cfg.sc!=='raia';
@@ -671,11 +674,11 @@ function buildCourse(D){
   box(G,wood,-BOW*2-7,.35,0,3,.5,LW*6+6);
   for(let i=0;i<6;i++){box(G,wood,-BOW*2-2.9,.3,laneZ(i),5.6,.3,1.3);const b=box(G,std('#fff',.7,0,{map:label(String(i+1),LANES[i][0],LANES[i][1],128,128)}),-BOW*2-7,1.5,laneZ(i),.15,1.7,1.7);b.castShadow=false}
   // placas de distância
-  const dq0=D<=200?100:250;for(let dq=dq0,d=dq;d<D;d+=dq)for(const s of [-1,1]){const z=s*(LW*3+5),m=std('#fff',.7,0,{map:arteTex('distancia',d+' m')});box(G,m,d,1.75,z,.2,1.5,5);box(G,white,d,.3,z,1.4,.6,5.6)}
+  for(let dq=D<=200?100:250,d=dq;d<D;d+=dq)for(const s of [-1,1]){const z=s*(LW*3+5),m=std('#fff',.7,0,{map:arteTex('distancia',d+' m')});box(G,m,d,1.75,z,.2,1.5,5);box(G,white,d,.3,z,1.4,.6,5.6)}
   // painel da largada, atrás da plataforma
   {const x=-BOW*2-8.7,m=std('#fff',.6,0,{map:arteTex('largada')});box(G,[m,m,white,white,white,white],x,3.6,0,.16,2,14);for(const z of [-6,0,6])box(G,white,x-.12,1.6,z,.14,3.2,.14);box(G,wood,x,.35,0,1.2,.5,15)}
-  // placas laterais: flutuam dos dois lados do percurso, viradas para as raias
-  {const pl=[],passo=8,zp=LW*3+3.6;for(let x=4;x<D-5;x+=passo)if(!(x%dq0<4||x%dq0>dq0-4)||x<5)for(const s of [-1,1])pl.push([x,s*zp]);const a=std('#fff',.55,0,{map:arteTex('placas'),emissive:'#fff',emissiveMap:arteTex('placas'),emissiveIntensity:.10}),mt=[white,white,white,white,a,a];
+  // placas laterais: grupos de três a cada 50 m, dos dois lados do percurso, viradas para as raias
+  {const pl=[],zp=LW*3+3.6;for(let x=25;x<D;x+=50)for(const o of [-6.5,0,6.5])for(const s of [-1,1])pl.push([x+o,s*zp]);const a=std('#fff',.55,0,{map:arteTex('placas'),emissive:'#fff',emissiveMap:arteTex('placas'),emissiveIntensity:.10}),mt=[white,white,white,white,a,a];
     inst(new T.BoxGeometry(6,1,.12),mt,pl.length,(i,k)=>k.setMatrixAt(i,M.makeTranslation(pl[i][0],.82,pl[i][1])),{cast:true});
     inst(new T.CapsuleGeometry(.20,1.1,4,10).rotateX(Math.PI/2),white,pl.length*2,(i,k)=>{const p=pl[i>>1];k.setMatrixAt(i,M.makeTranslation(p[0]+(i&1?2.2:-2.2),.12,p[1]))})}
   // chegada
@@ -1027,7 +1030,7 @@ let arteFoco='';const dDist=()=>cfg.D<=200?100:250;
 const visX=i=>boats[i].g.position.x;
 function camera(dt){
   const act=race.ath,rk=ranked(),D=race.D,perto=D-(D<=200?36:46);let k=view;
-  if(race.state==='setup'&&arteFoco&&!ehTV){const z=LW*3+3.6,[p,q]={placas:[[34,3.2,z-15],[45,.8,z]],portico:[[D-24,5,3],[D,9.2,0]],bandeiras:[[D+2,5.5,LW*3-7],[D+17,5.6,LW*3+7]],distancia:[[dDist()-9,3,z-9],[dDist(),1.8,z+1]],faixa:[...(()=>{const n=naLagoa(),x=n?(cfg.sc==='lagoa2'?D-55:55):D-42,s=cfg.sc==='lagoa'?-1:1,b=n?139:63;return[[x-6,5,s*(b-25)],[x,3.4,s*b]]})()],largada:[[-BOW*2+7,3.6,0],[-BOW*2-8.7,3.2,0]],barco:[[-21.6,2.0,-(LW*3+7.4)],[-24.6,.9,-(LW*3+13)]],logo:[[-26,9,12],[8,2,0]]}[arteFoco];gP.set(...p);gT.set(...q);if(cam.aspect<1)gP.lerp(gT,-.5)}
+  if(race.state==='setup'&&arteFoco&&!ehTV){const z=LW*3+3.6,[p,q]={placas:[[13,3.4,z-19],[23,.8,z]],portico:[[D-24,5,3],[D,9.2,0]],bandeiras:[[D+2,5.5,LW*3-7],[D+17,5.6,LW*3+7]],distancia:[[dDist()-9,3,z-9],[dDist(),1.8,z+1]],faixa:[...(()=>{const n=naLagoa(),x=n?(cfg.sc==='lagoa2'?D-55:55):D-42,s=cfg.sc==='lagoa'?-1:1,b=n?139:63;return[[x-6,5,s*(b-25)],[x,3.4,s*b]]})()],largada:[[-BOW*2+7,3.6,0],[-BOW*2-8.7,3.2,0]],barco:[[-21.6,2.0,-(LW*3+7.4)],[-24.6,.9,-(LW*3+13)]],logo:[[-26,9,12],[8,2,0]]}[arteFoco];gP.set(...p);gT.set(...q);if(cam.aspect<1)gP.lerp(gT,-.5)}
   else if(race.state==='setup'||!act.length){const a=performance.now()/1000*.05;gT.set(1,naLagoa()?(innerWidth<760?6.5:4):1.2,naLagoa()?-5:0);const r=innerWidth<760?31:36;gP.set(gT.x+Math.cos(2.5+Math.sin(a)*.5)*r,9,Math.sin(2.5+Math.sin(a)*.5)*r)}
   else if(repl){const u=clamp((repl.t-repl.a)/(repl.b-repl.a)),z=laneZ(repl.lane),q=cam.aspect<1?1.5:1;   // na linha de chegada, bem baixo, aproximando
     gT.set(D-1.5,.9,z*.45);gP.set(D+(7.5-3*u)*q,2.3,z*.45+(17-3.5*u)*q)}
@@ -1082,7 +1085,7 @@ function pintaEsp(){document.body.dataset.esp=cfg.esp;document.querySelectorAll(
 function drawSetup(){pintaEsp();
   document.querySelectorAll('[data-seg]').forEach(e=>{const k=e.dataset.seg;e.innerHTML=segs[k].map(([v,n])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${cfg[k]===v}">${n}</button>`).join('')});
   $('names').innerHTML=cfg.names.map((n,i)=>`<div class="lane">${chip(i)}<input id="nome${i}" data-i="${i}" maxlength="24" value="${esc(n)}" aria-label="Atleta da raia ${i+1}" placeholder="Raia vazia">${selUF(cfg.ufs[i],`id="uf${i}" data-i="${i}" aria-label="Estado do atleta da raia ${i+1}"`)}</div>`).join('')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-k][data-v]');if(!b||!b.parentElement.dataset.seg)return;const k=b.dataset.k,v=segs[k].find(x=>String(x[0])===b.dataset.v)[0];if(cfg[k]===v)return;cfg[k]=v;if(k==='D')cfg.Ds[cfg.esp]=v;if(k==='esp'){cfg.D=cfg.Ds[v];save();drawSetup();return setTimeout(mostra,30)}save();pintaEsp();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k][data-v]');if(!b||!b.parentElement.dataset.seg)return;const k=b.dataset.k,v=segs[k].find(x=>String(x[0])===b.dataset.v)[0];if(cfg[k]===v)return;cfg[k]=v;if(k==='D')cfg.Ds[cfg.esp]=v;if(k==='esp'){cfg.D=cfg.Ds[v];save();drawSetup();return setTimeout(mostra,30)}if(k==='cl')drawSetup();save();pintaEsp();
   document.querySelectorAll(`[data-seg=${k}] button`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===b.dataset.v));
   if(k==='hi'){auto2=false;nitidez();size();return}
   setTimeout(()=>{if(modo==='org'){ORG.fase==='prog'&&muda('lobby');orgMuda()}else mostra()},30)});
