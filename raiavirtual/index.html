@@ -890,19 +890,28 @@ function corta(k,rk){auto.k=k;auto.t=0;snap=true;nCorte++;if(k==='lider')sel=rk[
 const V0={drone:{az:Math.PI*.93,el:.52,r:52},topo:{az:Math.PI,el:1.5,r:62},lado:{az:Math.PI/2-.28,el:.14,r:40},atleta:{az:Math.PI*.83,el:.26,r:13}};
 let view='drone',orb=structuredClone(V0),sel=0,auto={k:'lado',t:0},cPos=new T.Vector3(),cTar=new T.Vector3(),snap=true,offX=0,offY=0;
 const gP=new T.Vector3(),gT=new T.Vector3();
+/* orbital: uma volta de 360 graus em torno do que a câmera escolhida está mostrando; no fim, volta ao mesmo enquadramento */
+const VOLTA=12;let giro=null;
+const pintaGiro=()=>$('c-orbital').setAttribute('aria-pressed',!!giro);
+function orbita(){giro=giro?null:{t:0};pintaGiro()}
+function fimGiro(){if(giro){giro=null;pintaGiro()}}
+function giraCam(dt){if(!giro)return;giro.t+=dt;const u=giro.t/VOLTA;if(u>=1)return fimGiro();
+  const x=gP.x-gT.x,z=gP.z-gT.z,r=Math.hypot(x,z),a=Math.atan2(z,x)+Math.PI*2*(u<.12?u*u/.2112:u>.88?1-(1-u)**2/.2112:(u-.06)/.88),m=Math.sin(u*Math.PI)**.5,q=r+(Math.min(r,38)-r)*m;   // distância média, sem entrar na margem
+  gP.x=gT.x+Math.cos(a)*q;gP.z=gT.z+Math.sin(a)*q}
 const visX=i=>boats[i].g.position.x;
 function camera(dt){
   const act=race.ath,rk=ranked(),D=race.D,perto=D-(D<=200?36:46);let k=view;
   if(race.state==='setup'||!act.length){const a=performance.now()/1000*.05;gT.set(1,cfg.sc==='lagoa'?(innerWidth<760?6.5:4):1.2,cfg.sc==='lagoa'?-5:0);const r=innerWidth<760?31:36;gP.set(gT.x+Math.cos(2.5+Math.sin(a)*.5)*r,9,Math.sin(2.5+Math.sin(a)*.5)*r)}
   else if(repl){const u=clamp((repl.t-repl.a)/(repl.b-repl.a)),z=laneZ(repl.lane),q=cam.aspect<1?1.5:1;   // na linha de chegada, bem baixo, aproximando
     gT.set(D-1.5,.9,z*.45);gP.set(D+(7.5-3*u)*q,2.3,z*.45+(17-3.5*u)*q)}
-  else if(race.state==='ready'&&k==='auto'&&tv()){const falta=go?(go-agora())/1000:99;ap.t+=dt;
-    if(falta<4.6){if(ap.i!==99){ap.i=99;snap=true}enquadra(plano('largada',4.6-falta,-BOW))}
+  else if(race.state==='ready'&&k==='auto'&&tv()){const falta=go?(go-agora())/1000:99;if(!giro)ap.t+=dt;
+    if(falta<4.6){if(ap.i!==99){fimGiro();ap.i=99;snap=true}enquadra(plano('largada',4.6-falta,-BOW))}
     else{const i=Math.floor(ap.t/2.3)%act.length;if(i!==ap.i){ap.i=i;snap=true}sel=act[i].lane;const q=plano('lider',ap.t%2.3,0);q.az=Math.abs(q.az)*(i&1?1:-1);q.r*=.92;enquadra(q)}}
   else if(!$('final').hidden){const a=performance.now()/1000*.045,m=cam.aspect<1?46:38,x=Math.min(D,ranked()[0].d)-6;gT.set(x,4,0);gP.set(x+Math.cos(2.7+a)*m,12,Math.sin(2.7+a)*m)}
   else{
-    if(k==='auto'){auto.t+=dt;const lead=rk[0]?.d||0;
-      if(lead>perto){if(auto.k!=='chegada')corta('chegada',rk)}
+    if(k==='auto'){if(!giro)auto.t+=dt;const lead=rk[0]?.d||0;
+      if(lead>perto){if(auto.k!=='chegada'){fimGiro();corta('chegada',rk)}}
+      else if(giro){}
       else if(race.t<DUR.largada&&race.state==='run'){if(auto.k!=='largada')corta('largada',rk)}
       else if(auto.k==='chegada'||auto.k==='largada'||auto.t>DUR[auto.k]){auto.n=(auto.n??-1)+1;let w=CICLO[auto.n%CICLO.length];if(w==='duelo'&&rk.length<2)w='drone';corta(w,rk)}
       k=auto.k}
@@ -912,6 +921,7 @@ function camera(dt){
     else{const o=orb[k],z=k==='atleta'?laneZ(sel):0,x=k==='atleta'?visX(sel):(hi+mid)/2-4;const port=cam.aspect<1?1.62:1,tilt=cam.aspect<1&&k==='drone'&&!o.up?.18:0;const r=(k==='atleta'?o.r*(cfg.esp==='canoa'?.8:1):o.r+clamp(spread-14,0,40)*.7)*(k==='lado'?1.05:port);
       gT.set(x,k==='atleta'?(o.up||.8):(o.up||.3),z);gP.set(x+Math.cos(o.az+tilt)*Math.cos(o.el)*r,.8+Math.sin(o.el)*r,z+Math.sin(o.az+tilt)*Math.cos(o.el)*r)}
   }
+  if(race.state==='setup'||repl||!$('final').hidden)fimGiro();giraCam(dt);
   gP.y=Math.max(gP.y,.9);if(snap)nCut++;
   const f=snap?1:1-Math.exp(-dt*(drag?14:5));if(!snap&&follow.on){cPos.x+=follow.dx;cTar.x+=follow.dx}
   cPos.lerp(gP,f);cTar.lerp(gT,f);snap=false;miraCam(f)}
@@ -950,12 +960,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-k][data-v]
   if(k==='hi'){auto2=false;nitidez();size();return}
   setTimeout(()=>{if(modo==='org'){ORG.fase==='prog'&&muda('lobby');orgMuda()}else mostra()},30)});
 $('names').oninput=e=>{const i=+e.target.dataset.i;e.target.tagName==='SELECT'?cfg.ufs[i]=e.target.value:cfg.names[i]=e.target.value;save();const ok=demoLista().length>1;$('start').disabled=!ok;$('start').textContent=ok?'Largar':'Preencha ao menos 2 raias';mostra()};
-$('cams').innerHTML=CAMS.map(([k,n,t])=>`<button id="c-${k}" data-c="${k}" title="Tecla ${t}">${n}<kbd>${t}</kbd></button>`).join('')+LANES.map(([a,b],i)=>`<button class="r" data-r="${i}" title="Tecla ${i+1}" aria-label="Mostrar a raia ${i+1}" style="background:${a};color:${b}">${i+1}</button>`).join('');
+$('cams').innerHTML=CAMS.map(([k,n,t])=>`<button id="c-${k}" data-c="${k}" title="Tecla ${t}">${n}<kbd>${t}</kbd></button>`).join('')+'<button id="c-orbital" aria-pressed="false" title="Tecla O">Orbital<kbd>O</kbd></button>'+LANES.map(([a,b],i)=>`<button class="r" data-r="${i}" title="Tecla ${i+1}" aria-label="Mostrar a raia ${i+1}" style="background:${a};color:${b}">${i+1}</button>`).join('');
 const nitidez=()=>{pr=Math.min(devicePixelRatio||1,previa?1:cfg.hi?cfg.hi==='ultra'?1.5:2:1.25)};
 /* mostra o competidor de uma raia; as teclas 1 a 6 e os botões coloridos usam o mesmo caminho */
 function mostraRaia(l){if(!race.ath.some(a=>a.lane===l))return;sel=l;orb.atleta={...V0.atleta};setView('atleta')}
-function setView(k){view=k;snap=k!=='drone';if(k==='auto')auto={k:'lado',t:0};document.querySelectorAll('#cams button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c?b.dataset.c===k:k==='atleta'&&+b.dataset.r===sel));hud(true)}
-$('cams').onclick=e=>{const b=e.target.closest('button'),k=b?.dataset.c;if(b?.dataset.r)return mostraRaia(+b.dataset.r);if(!k)return;if(orb[k])orb[k]={...V0[k]};setView(k)};
+function setView(k){fimGiro();view=k;snap=k!=='drone';if(k==='auto')auto={k:'lado',t:0};document.querySelectorAll('#cams button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c?b.dataset.c===k:k==='atleta'&&+b.dataset.r===sel));hud(true)}
+$('cams').onclick=e=>{const b=e.target.closest('button'),k=b?.dataset.c;if(b?.id==='c-orbital')return orbita();if(b?.dataset.r)return mostraRaia(+b.dataset.r);if(!k)return;if(orb[k])orb[k]={...V0[k]};setView(k)};
 $('speed').onclick=()=>{speed={1:4,4:10,10:1}[speed];$('speed').textContent=speed+'×'};
 function call(h,p,on){$('call').hidden=!h;if(h){const e=$('call').children;e[0].textContent=h;e[0].className=(on?'on':'')+(/^\d+$/.test(h)?' num':'');e[1].textContent=p||'';e[1].hidden=!p}}
 
@@ -1052,7 +1062,7 @@ function hudTV(rk){if(!tela2&&performance.now()-mexeu>3500)document.body.classLi
   if(race.state==='ready')return tarja((view==='auto'&&ap.i>=0&&ap.i<99||view==='atleta')&&at(sel)?cartao(at(sel),`Raia ${sel+1}${at(sel).uf&&cfg.band==='uf'?', '+esc(at(sel).uf):''}`):'');
   if(race.state!=='run')return tarja('');
   if(parc<n&&L.d>=q){avisoP={ate:race.t+4.5,h:cartao(L,`${q} m em ${fmt(race.t-(L.d-q)/Math.max(L.v,1))}${rk[1]?`, ${esc(curto(rk[1].name))} a ${seg1((L.d-rk[1].d)/Math.max(L.v,2))} s`:''}`,1)};parc++}
-  if(avisoP&&race.t<avisoP.ate&&race.t>.5)return tarja(avisoP.h);avisoP=null;
+  if(k!=='atleta'&&avisoP&&race.t<avisoP.ate&&race.t>.5)return tarja(avisoP.h);avisoP=null;
   if(k==='lider'||k==='atleta'){const a=at(sel)||L;return tarja(cartao(a,a.fin!==null?fmc(a.fin):`${kmh(a.v)} km/h, ${Math.round(a.rate)} ${uVoga()}`,rk.indexOf(a)+1))}
   if(k==='duelo'&&view==='auto'){const[a,b]=dupla.map(at).sort((x,y)=>y.d-x.d);if(a&&b&&a!==b)return tarja(`<span class="num n" style="background:#ffd23d;color:#0c2230">${rk.indexOf(a)+1}º</span><div class="tx"><strong>${esc(curto(a.name))} x ${esc(curto(b.name))}</strong><small>Disputa pelo ${rk.indexOf(a)+1}º lugar: ${seg1((a.d-b.d)/Math.max(a.v,2))} s</small></div>`)}
   tarja('')}
@@ -1071,8 +1081,8 @@ $('pula').onclick=fimReplay;
 $('b-tv').onclick=()=>{cfg.tv=!cfg.tv;save();pintaTV();setView(cfg.tv?'auto':'drone')};
 $('b-fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
 document.addEventListener('fullscreenchange',()=>$('b-fs').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia');
-/* atalhos do operador: A, D, T, L, C e F escolhem a câmera; 1 a 6 mostram o competidor da raia */
-function tecla(k){if($('hud').hidden||repl)return false;const c=CAMS.find(x=>x[2]===k.toUpperCase());if(c){$('c-'+c[0]).click();return true}if(/^[1-6]$/.test(k)){mostraRaia(k-1);return true}return false}
+/* atalhos do operador: A, D, T, L, C e F escolhem a câmera; O dá uma volta de 360 graus nela; 1 a 6 mostram o competidor da raia */
+function tecla(k){if($('hud').hidden||repl)return false;if(/^o$/i.test(k)){orbita();return true}const c=CAMS.find(x=>x[2]===k.toUpperCase());if(c){$('c-'+c[0]).click();return true}if(/^[1-6]$/.test(k)){mostraRaia(k-1);return true}return false}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.closest?.('input,select,textarea,dialog'))return;if(ehTV){if(/^[1-6a-z]$/i.test(e.key))fio?.postMessage({t:'tecla',k:e.key});return}if(tecla(e.key))e.preventDefault()});
 
 /* ===== Segunda tela: a janela principal comanda e a outra só mostra =====
