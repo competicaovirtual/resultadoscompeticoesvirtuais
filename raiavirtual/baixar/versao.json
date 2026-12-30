@@ -1,8 +1,8 @@
 {
  "versao": "0.5.0",
  "nome": "Raia-Virtual-Instalador-0.5.0.exe",
- "bytes": 111426612,
- "sha256": "48b6576e9c53c95dbcd97d9442d28d4ea5547b429aaf57b16f03c02802174783",
+ "bytes": 111417757,
+ "sha256": "ef89c83faef781baf5bfe6db75f07339856dda797c6d7242008cb6ad7dc7c612",
  "partes": [
   "raia-virtual-0.5.0.1.bin",
   "raia-virtual-0.5.0.2.bin",

@@ -1286,7 +1286,7 @@ const relogio=()=>performance.timeOrigin+performance.now();
 const n3=x=>Math.round(x*1000)/1000;
 function mandaTela(vis){if(!tela2)return;
   const c={esp:cfg.esp,cl:cfg.cl,D:race.D,sc:cfg.sc,inv:cfg.inv,hora:cfg.hora,band:cfg.band,hi:cfg.hi,ath:race.ath.map(a=>({lane:a.lane,name:a.name,uf:a.uf,cc:a.cc}))},j=JSON.stringify(c);if(j!==ultCena){ultCena=j;fio.postMessage({t:'cena',c})}
-  fio.postMessage({t:'q',T:relogio(),n:nCut,st:race.state,rt:race.t,c:[...cPos.toArray(),...cTar.toArray()].map(n3),v:view,k:auto.k,s:sel,ap:ap.i,r:!!repl,a:vis.map(a=>[a.lane,n3(a.d),n3(a.ph),n3(a.v),a.rate,race.ath.find(x=>x.lane===a.lane).fin])});
+  fio.postMessage({t:'q',T:relogio(),n:nCut,st:race.state,rt:race.t,c:[...cPos.toArray(),...cTar.toArray()].map(n3),v:view,k:auto.k,s:sel,ap:ap.i,r:!!repl,a:vis.map(a=>[a.lane,n3(a.vd??a.d),n3(a.vp??a.ph),n3(a.v),a.rate,race.ath.find(x=>x.lane===a.lane).fin])});
   if(performance.now()-mandaT<60)return;mandaT=performance.now();
   const h=$('call').children,rot=modo==='org'?ORG.bat?.rotulo:modo==='cmp'?E?.bat:'',op=/pain[eé]/i.test(h[0].textContent);
   const u={hud:!$('hud').hidden,rel:[$('clock').textContent,$('left').textContent,$('tvt').innerHTML],pl:placar,
@@ -1541,7 +1541,7 @@ function quadro(now,ve){
   if(repl&&!repl.sai&&!ehTV){repl.t+=dt*.32;if(repl.t>=repl.b)fimReplay()}
   // a prova anda em passos fixos; o desenho soma o resto do passo, para o barco deslizar igual em todos os quadros
   let mean=0;const vis=repl&&!ehTV?quadros():race.ath,rs=run&&!repl&&!ehTV?acc:0,cic=race.tipo==='K1'?2:1;
-  for(const a of vis){const b=boats[a.lane],tp=race.tipo,on=run&&a.rate>0,dv=a.d+(a.v||0)*rs,ph=(a.ph+(a.rate||0)/60/cic*rs)%1,s=ph<.4?-Math.cos(ph/.4*Math.PI):Math.cos((ph-.4)/.6*Math.PI),c=Math.PI*2*ph,bal=Math.sin(T0*.9+a.lane)*.012;mean+=dv;
+  for(const a of vis){const b=boats[a.lane],tp=race.tipo,on=run&&a.rate>0,dv=a.d+(a.v||0)*rs,ph=(a.ph+(a.rate||0)/60/cic*rs)%1,s=ph<.4?-Math.cos(ph/.4*Math.PI):Math.cos((ph-.4)/.6*Math.PI),c=Math.PI*2*ph,bal=Math.sin(T0*.9+a.lane)*.012;mean+=dv;a.vd=dv;a.vp=ph;
     // o barco avança e balança conforme o gesto de cada tipo
     const av=!on?0:tp==='remo'?s*.12:tp==='K1'?Math.sin(c*2-.9)*.035:Math.sin(c-.6)*.13,ro=!on||tp==='remo'?0:tp==='K1'?Math.sin(c)*.035:b.lado*Math.sin(c)*.022,ar=!on?0:tp==='remo'?s*.006:tp==='K1'?0:Math.sin(c+.4)*.012;
     b.g.position.set(dv-BOW+av,Math.sin(T0*1.1+a.lane*2)*.02,laneZ(a.lane));b.g.rotation.set(bal+ro,0,ar);
