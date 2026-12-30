@@ -79,6 +79,10 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px}label.f i
 #pm .big{font-size:46px;line-height:1;justify-content:flex-start;gap:6px}#pm .big em{font-style:normal;font-size:18px}
 #call{inset:auto 0 auto 0;top:63%;text-align:center}@media(min-aspect-ratio:1/1){#call{top:41%}}
 #call h2{display:inline-block;max-width:94%;background:var(--ink);color:#fff;font-size:clamp(34px,5vw,44px);padding:8px 24px;border-radius:8px}#call h2.on{background:var(--go)}
+#call h2.num{min-width:1.7em;font-size:clamp(84px,15vh,150px);line-height:1;padding:4px 20px 10px;background:#06202ea6;font-variant-numeric:tabular-nums}#call h2.num.on{background:#e8391dd9}
+#call:has(.num){top:29%}
+@media(min-aspect-ratio:1/1){#call:has(.num){top:15%}}
+@media(max-width:560px){#ctl{flex-direction:column;align-items:flex-end}}
 #call p{margin:8px auto 0;width:max-content;max-width:90%;background:#fff;color:var(--ink);border-radius:6px;padding:6px 14px;font-weight:500}
 @media(max-height:430px){.row{height:28px}#menu h1{font-size:44px}}
 
@@ -167,7 +171,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px}label.f i
   <div id="rel" class="n vd"><div id="clock">0:00,0</div><div id="left"></div></div>
   <div id="board" class="n vd"></div>
   <div id="pm" class="n" hidden></div>
-  <div id="ctl"><button id="speed" aria-label="Velocidade da simulação">1×</button><button id="enc" hidden>Encerrar</button><button id="stop">Anular</button></div>
+  <div id="ctl"><button id="som" aria-pressed="true">Som ligado</button><button id="speed" aria-label="Velocidade da simulação">1×</button><button id="enc" hidden>Encerrar</button><button id="stop">Anular</button></div>
   <div id="cams" role="group" aria-label="Câmeras"></div>
   <div id="call" aria-live="assertive" hidden><h2></h2><p></p></div>
 </div>
@@ -204,9 +208,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const LANES=[['#e0352b','#fff'],['#1c62d1','#fff'],['#f5c518','#1b1b1b'],['#138a4e','#fff'],['#7a35c4','#fff'],['#f07a13','#1b1b1b']];
 const UFS='AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
-const cfg={sc:'lagoa',hi:true,D:1000,band:'uf',names:['Marina Sales','Caio Prado','Lia Fontes','Ivo Barreto','Nina Duarte','Téo Vidal'],ufs:['RJ','SP','RS','PA','BA','SC']};
+const cfg={sc:'lagoa',hi:true,som:true,D:1000,band:'uf',names:['Marina Sales','Caio Prado','Lia Fontes','Ivo Barreto','Nina Duarte','Téo Vidal'],ufs:['RJ','SP','RS','PA','BA','SC']};
 const KEY='raia-virtual-1';
-const poe=d=>{if(!d||typeof d!=='object')return;if([500,1000,2000].includes(d.D))cfg.D=d.D;if(['lagoa','raia'].includes(d.sc))cfg.sc=d.sc;if(['uf','cc','nao'].includes(d.band))cfg.band=d.band;if(typeof d.hi==='boolean')cfg.hi=d.hi;if(d.names?.length===6)cfg.names=d.names.map(String);if(d.ufs?.length===6)cfg.ufs=d.ufs.map(String)};
+const poe=d=>{if(!d||typeof d!=='object')return;if([500,1000,2000].includes(d.D))cfg.D=d.D;if(['lagoa','raia'].includes(d.sc))cfg.sc=d.sc;if(['uf','cc','nao'].includes(d.band))cfg.band=d.band;if(typeof d.hi==='boolean')cfg.hi=d.hi;if(typeof d.som==='boolean')cfg.som=d.som;if(d.names?.length===6)cfg.names=d.names.map(String);if(d.ufs?.length===6)cfg.ufs=d.ufs.map(String)};
 try{poe(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}};
 // décimos durante a prova; centésimos no tempo final, como o PM5 transmite
@@ -697,7 +701,7 @@ $('cams').innerHTML=CAMS.map(([k,n])=>`<button id="c-${k}" data-c="${k}">${n}</b
 function setView(k){view=k;snap=k==='chegada'||k==='atleta';if(k==='auto')auto={k:'lado',t:0};document.querySelectorAll('#cams button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k));hud(true)}
 $('cams').onclick=e=>{const k=e.target.dataset.c;if(!k)return;if(orb[k])orb[k]={...V0[k]};setView(k)};
 $('speed').onclick=()=>{speed={1:4,4:10,10:1}[speed];$('speed').textContent=speed+'×'};
-function call(h,p,on){$('call').hidden=!h;if(h){const e=$('call').children;e[0].textContent=h;e[0].className=on?'on':'';e[1].textContent=p||'';e[1].hidden=!p}}
+function call(h,p,on){$('call').hidden=!h;if(h){const e=$('call').children;e[0].textContent=h;e[0].className=(on?'on':'')+(/^\d+$/.test(h)?' num':'');e[1].textContent=p||'';e[1].hidden=!p}}
 
 /* cena parada, com os barcos e nomes de quem já tem raia */
 function mostra(){buildCourse(cfg.D);monta(modo==='org'?orgLista():modo==='cmp'&&E?listaE():demoLista());place()}
@@ -709,17 +713,31 @@ $('m-demo').onclick=()=>telaDe('demo');
 function alinha(lista){
   document.activeElement?.blur();limpaTm();buildCourse(cfg.D);monta(lista);place();race.state='ready';
   V0.drone=cfg.sc==='lagoa'?{az:Math.PI*.905,el:.33,r:56,up:10}:{az:Math.PI*.93,el:.52,r:52};orb=structuredClone(V0);
-  for(const k of ['menu','org','cmp','demo','final'])vo(k,false);vo('hud',true);vo('speed',modo==='demo');vo('enc',modo==='org');$('stop').textContent=modo==='cmp'?'Sair':'Anular';
+  for(const k of ['menu','org','cmp','demo','final'])vo(k,false);vo('hud',true);pintaSom();vo('speed',modo==='demo');vo('enc',modo==='org');$('stop').textContent=modo==='cmp'?'Sair':'Anular';
   const minha=race.ath.find(a=>a.aid===minhaAid());sel=(minha||race.ath[0])?.lane??0;
   const rh=innerHeight<=430?28:32,sf=race.ath.every(a=>bidx(a)===null);
   $('board').innerHTML=race.ath.map(a=>`<div class="row${sf?' semfl':''}" data-l="${a.lane}"><i></i><span class="c" style="background:${LANES[a.lane][0]};color:${LANES[a.lane][1]}">${a.lane+1}</span>${sf?'':flag(a)||'<em></em>'}<span class="nm">${esc(a.name)}</span><u></u></div>`).join('');
   $('board').style.height=race.ath.length*rh+'px';setView('drone');snap=true;
   try{navigator.wakeLock?.request('screen').then(w=>trava=w,()=>{})}catch{}
 }
-function larga(em){go=em;const falta=em-agora();
-  if(falta>0){call('Atenção','Aguarde o sinal para remar');later(ja,falta)}else ja()}
-function ja(){race.t=Math.max(0,(agora()-go)/1000);race.state='run';if(modo==='cmp'){remo?.larga?.();if(minhaAid())setView('atleta')}if(race.t<3){call('Remem!','',true);later(()=>call(),1300)}else call()}
-$('start').onclick=()=>{alinha(demoLista());let n=0;const tot=race.ath.length;(function prog(){call('Programando painéis',`${race.D} m enviados para ${n} de ${tot} remos`);if(n++<tot)later(prog,240);else later(()=>larga(agora()+2300+Math.random()*1200),700)})()};
+/* sons gerados na hora; o navegador só libera áudio depois do primeiro toque na tela */
+let ac=null,saida=null;
+const destrava=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();saida=ac.createDynamicsCompressor();saida.connect(ac.destination)}if(ac.state!=='running')ac.resume()}catch{}};
+for(const e of ['pointerdown','keydown','touchend'])addEventListener(e,destrava,{capture:true,passive:true});
+function toca(notas,tipo,dur,vol,corte){if(!cfg.som||!ac||ac.state!=='running')return;const t=ac.currentTime+.005,g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=corte;f.connect(g);g.connect(saida);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.setValueAtTime(vol,t+dur-.08);g.gain.linearRampToValueAtTime(0,t+dur);
+  for(const n of notas){const o=ac.createOscillator();o.type=tipo;o.frequency.setValueAtTime(n*(dur>1?.94:1),t);o.frequency.linearRampToValueAtTime(n,t+.06);o.connect(f);o.start(t);o.stop(t+dur)}}
+const bip=()=>toca([440],'sine',.16,.22,2000),buzina=()=>toca([233,235,293.7,349.2],'sawtooth',1.7,.3,2600);
+const pintaSom=()=>{$('som').textContent=cfg.som?'Som ligado':'Som desligado';$('som').setAttribute('aria-pressed',cfg.som)};
+$('som').onclick=()=>{cfg.som=!cfg.som;save();pintaSom()};
+/* contagem de 15 s, com o mesmo instante de largada em todos os aparelhos */
+const CONTA=15;let avisoC='';
+function conta(n){call(String(n),avisoC||'Não reme antes da buzina',n<=5)}
+function larga(em){go=em;avisoC='';const f=em-agora();if(f<=0)return ja();
+  conta(Math.min(CONTA,Math.ceil(f/1000)));for(let n=CONTA;n>0;n--){const t=f-n*1000;if(t>=0)later(()=>{conta(n);if(n<=5)bip()},t)}later(ja,f)}
+function avisa(t){avisoC=t;if(race.state==='ready'&&go)$('call').children[1].textContent=t}
+function ja(){race.t=Math.max(0,(agora()-go)/1000);race.state='run';if(modo==='cmp'){remo?.larga?.();if(minhaAid())setView('atleta')}if(race.t<1.5)buzina();if(race.t<3){call('Remem!','',true);later(()=>call(),1300)}else call()}
+$('start').onclick=()=>{alinha(demoLista());let n=0;const tot=race.ath.length;(function prog(){call('Programando painéis',`${race.D} m enviados para ${n} de ${tot} remos`);if(n++<tot)later(prog,240);else later(()=>larga(agora()+CONTA*1000),700)})()};
 $('board').onclick=e=>{const r=e.target.closest('.row');if(r){sel=+r.dataset.l;orb.atleta={...V0.atleta};setView('atleta')}};
 let hudT=0;
 const seg1=s=>s.toFixed(1).replace('.',',');
@@ -799,12 +817,12 @@ async function abreOrg(){telaDe('org');desvio=0;ORG.pool=[];ORG.raias.fill(null)
     .quando('sair',d=>{ORG.pool.forEach(p=>{if(p.id===d?.id){p.id=null}});delete ORG.ap[d?.id];orgMuda2()})
     .quando('pronto',d=>{if(ORG.fase==='prog'&&d.v===ORG.vProg){ORG.pronto[d.id]={ok:!!d.ok,conf:!!d.conf};pintaSitu()}})
     .quando('tel',recebeTel).quando('fin',d=>{if(ORG.fase==='run'){recebeFin(d);transmite()}})
-    .quando('queima',d=>{const a=race.ath.find(x=>x.aid===d?.aid);if(a&&(race.state==='ready'||race.t<2)){call('Queima de largada',`Raia ${a.lane+1}, ${a.name}. Toque em Anular para repetir.`,true);limpaTm();if(race.state==='ready')later(ja,Math.max(0,go-agora()));later(()=>call(),6000)}});
+    .quando('queima',d=>{const a=race.ath.find(x=>x.aid===d?.aid);if(!a)return;const q=`Queima: raia ${a.lane+1}, ${a.name}. Toque em Anular para repetir.`;if(race.state==='ready')avisa(q);else if(race.t<2){call('Queima de largada',q,true);later(()=>call(),6000)}});
     pintaSitu();transmite()}catch(e){orgAv('A sala não abriu: '+e.message+' Volte e tente de novo.')}}
 const orgMuda2=()=>ORG.fase==='lobby'?orgMuda():transmite();
 $('m-org').onclick=abreOrg;
 $('prog').onclick=()=>{if(ORG.fase!=='prog'){ORG.pronto={};ORG.fase='prog';ORG.v++;ORG.vProg=ORG.v;transmite();pintaOrg();return}
-  ORG.go=Date.now()+4200+Math.random()*1500;ORG.fins={};ORG.fase='run';ORG.v++;alinha(orgLista());larga(ORG.go);transmite()};
+  ORG.go=Date.now()+CONTA*1000+400;ORG.fins={};ORG.fase='run';ORG.v++;alinha(orgLista());larga(ORG.go);transmite()};
 function recebeTel(l){if(!Array.isArray(l))return;const now=performance.now();for(const x of l){const a=race.ath.find(k=>k.aid===x[0]);if(!a||a.fin!==null)continue;if(a.sim&&modo==='org')continue;const pace=+x[3]||0;a.tel={d:+x[1]||0,t:+x[2]||0,v:pace>40?500/pace:0,pace,rate:+x[4]||0,watts:+x[5]||0,at:now}}}
 function recebeFin(d){const a=race.ath.find(k=>k.aid===d?.aid);if(!a||!(+d.tempo>20))return;const f={tempo:+d.tempo,voga:+d.voga||0,parciais:Array.isArray(d.parciais)?d.parciais.slice(0,4).map(Number):[],fonte:['PM5','FTMS','SIM'].includes(d.fonte)?d.fonte:'',exato:!!d.exato};if(modo==='org')ORG.fins[a.aid]=f;chegou(a,f)}
 
@@ -818,7 +836,7 @@ const diz=()=>remo&&{nome:remo.nome,ligado:remo.ligado,tipo:remo.tipo};
 function pintaRemo(av){const r=remo;$('rst').innerHTML=(av?`<div class="avis erro">${esc(av)}</div>`:'')+(r?`<div class="avis ${r.ligado?'bom':'erro'}">${r.ligado?`${esc(r.nome)} conectado. <span id="vivoD"></span>`:`${esc(r.nome)} perdeu a conexão. Tentando de novo…`}</div><button id="troca">Trocar de remo</button>`:temBluetooth()?'':'<div class="avis">Este navegador não tem Bluetooth. Use o Chrome no Android, Windows ou Mac. No iPhone, só com um app nativo.</div>');vo('rcon',!r);if($('troca'))$('troca').onclick=()=>{remo.desliga();remo=null;pintaRemo();avisaVivo()}}
 function comRemo(r){remo=r;r.quando('estado',()=>{pintaRemo();avisaVivo()}).quando('dados',d=>{const e=$('vivoD');if(e&&!$('cmp').hidden)e.textContent=r.tipo==='SIM'?'Serve para testar a sala.':`${Math.round(d.d)} m, ${Math.round(d.rate)} v/min`;
     const aid=minhaAid();if(!aid)return;if(race.state==='run')recebeTel([[aid,d.d,d.t,d.pace,d.rate,d.watts]]);
-    if(race.state==='ready'&&go&&d.d>1&&!queimei){queimei=true;sala?.manda('queima',{aid});call('Queima de largada','Espere a decisão do organizador',true)}})
+    if(race.state==='ready'&&go&&d.d>1&&!queimei){queimei=true;sala?.manda('queima',{aid});avisa('Você queimou a largada. Pare e espere o organizador.')}})
   .quando('fim',f=>{const aid=minhaAid();if(!aid||race.state!=='run')return;meuFin={aid,...f,fonte:r.tipo};recebeFin(meuFin);sala?.manda('fin',meuFin)});pintaRemo();avisaVivo()}
 async function liga(o,b){const t=b.textContent;b.disabled=true;b.textContent='Conectando…';try{comRemo(await Remo.conectar(o))}catch(e){pintaRemo(e.name==='NotFoundError'?'Nenhum painel escolhido. Confira o número e se o Bluetooth do painel está ligado.':e.name==='SecurityError'||/permission|policy|disallowed/i.test(e.message)?'O Bluetooth é bloqueado nesta prévia. Ele funciona no site publicado; aqui, use o remo simulado.':e.message)}b.disabled=false;b.textContent=t}
 $('b-serie').onclick=e=>{const n=$('serie').value.replace(/\D/g,'');if(n.length<6)return pintaRemo('Digite o número de série completo, só os números.');EU.serie=n;gEU();liga({serie:n,modo:'serie'},e.target)};
@@ -830,7 +848,7 @@ function abreCmp(cod){E=null;telaDe('cmp');$('serie').value=EU.serie;pintaRemo()
 $('codi').onkeydown=e=>{if(e.key==='Enter')$('b-ent').click()};
 $('b-ent').onclick=async()=>{const c=$('codi').value.replace(/\D/g,''),b=$('b-ent');if(c.length!==6)return pintaCmp('O código tem 6 números.');b.disabled=true;b.textContent='Entrando…';saiSala();E=null;
   try{const s=await abreSala(c);if(modo!=='cmp')return s.sai();sala=s;let pg=0;
-    s.quando('estado',aplica).quando('tel',recebeTel).quando('fin',recebeFin).quando('pong',d=>{if(d?.id!==eu)return;const n=Date.now(),rt=n-d.c;if(rt<(melhor??1e9)){melhor=rt;desvio=d.o-(d.c+rt/2)}}).quando('queima',d=>{const a=race.ath.find(x=>x.aid===d?.aid);if(a&&a.aid!==minhaAid())call('Queima de largada',`Raia ${a.lane+1}, ${a.name}`,true)});
+    s.quando('estado',aplica).quando('tel',recebeTel).quando('fin',recebeFin).quando('pong',d=>{if(d?.id!==eu)return;const n=Date.now(),rt=n-d.c;if(rt<(melhor??1e9)){melhor=rt;desvio=d.o-(d.c+rt/2)}}).quando('queima',d=>{const a=race.ath.find(x=>x.aid===d?.aid);if(a&&a.aid!==minhaAid())avisa(`Queima: raia ${a.lane+1}, ${a.name}`)});
     let melhor=null;const p=()=>{if(sala===s&&pg++<6){s.manda('ping',{id:eu,c:Date.now()});setTimeout(p,400)}};s.manda('oi',{id:eu});p();avisaVivo();
     setTimeout(()=>{if(sala===s&&!E){saiSala();pintaCmp('Nenhuma sala aberta com esse código. Confira com o organizador.')}},7000)}
   catch(e){pintaCmp('Não entrou: '+e.message)}b.disabled=false;b.textContent='Entrar na sala'};
@@ -847,7 +865,7 @@ function aplica(n){if(modo!=='cmp'||!n||!Array.isArray(n.raias))return;const ant
   const m=minha();
   if(n.fase==='lobby'){if(era&&era!=='lobby'&&era!=='fim'||!antes){meuFin=null;telaDe('cmp')}if($('final').hidden){if(!antes||antes.v!==n.v){mostra();pintaCmp()}}return}
   if(n.fase==='prog'&&progV!==n.v){progV=n.v;meuFin=null;queimei=false;go=0;alinha(listaE());call('Programando painéis',m?`${n.D} m no seu painel. Não reme ainda.`:'A largada vem em seguida.');
-    if(m){const v=n.v;(remo?.ligado?remo.programar(n.D).catch(()=>({ok:false})):Promise.resolve({ok:false})).then(r=>{sala?.manda('pronto',{id:eu,v,ok:r.ok,conf:r.conferido});if(progV===v&&race.state==='ready'&&!go)call(r.ok?'Painel pronto':'Painel não programado',r.ok?(r.conferido?`${n.D} m confirmados. Espere o sinal.`:`Confira se o painel mostra ${n.D} m. Espere o sinal.`):remo?`Programe ${n.D} m à mão no painel.`:'Nenhum remo conectado.')})}return}
+    if(m){const v=n.v;(remo?.ligado?remo.programar(n.D).catch(()=>({ok:false})):Promise.resolve({ok:false})).then(r=>{sala?.manda('pronto',{id:eu,v,ok:r.ok,conf:r.conferido});if(progV===v&&race.state==='ready'&&!go)call(r.ok?'Painel pronto':'Painel não programado',r.ok?(r.conferido?`${n.D} m confirmados. Espere a buzina.`:`Confira se o painel mostra ${n.D} m. Espere a buzina.`):remo?`Programe ${n.D} m à mão no painel.`:'Nenhum remo conectado.')})}return}
   if(n.fase==='run'){if(go!==n.go){if(race.state!=='ready'||!race.ath.length)alinha(listaE());larga(n.go)}for(const k in n.fins||{})recebeFin({aid:k,...n.fins[k]});for(const a of race.ath)if((n.ncs||[]).includes(a.aid)&&a.fin===null)a.nc=true;if(meuFin&&!n.fins?.[meuFin.aid])sala.manda('fin',meuFin);return}
   if(n.fase==='fim'&&vistoFim!==n.v&&$('final').hidden){if(!race.ath.length||race.state==='setup'){monta(listaE());place()}for(const k in n.fins||{})recebeFin({aid:k,...n.fins[k]});for(const a of race.ath)if(a.fin===null)a.nc=true;vistoFim=n.v;race.state='end';results()}}
 
