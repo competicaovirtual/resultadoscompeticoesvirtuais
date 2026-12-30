@@ -131,6 +131,12 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
 #espera h1{font-size:84px}#espera p{margin:6px 0 18px;font:600 24px/1.25 Barlow,sans-serif}
 #espera ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:430px}#espera li{display:grid;grid-template-columns:8px 34px minmax(0,1fr);gap:12px;align-items:center;min-height:44px;background:#071f2d8c;border-radius:4px;overflow:hidden;font:600 24px/1.2 Barlow,sans-serif}#espera li b{align-self:stretch}#espera li .fl{width:34px;height:23.8px;background-size:578px 404.6px}
 
+#lg-tv{right:calc(16px + var(--sa-r));bottom:calc(16px + var(--sa-b));max-width:210px;max-height:88px;object-fit:contain}body:not(.tv) #lg-tv,body.tv.mexe:not(.saida) #lg-tv,body.rep #lg-tv{visibility:hidden}@media(max-width:759px){#lg-tv{max-width:110px;max-height:50px}}
+#lg-esp{position:fixed;z-index:4;right:48px;top:44px;width:min(26vw,460px);height:24vh;object-fit:contain;object-position:right top;display:none}#espera:not([hidden])~#lg-esp:not([hidden]){display:block}
+#lg-fim{float:right;max-width:min(34vw,300px);height:clamp(48px,10vh,96px);object-fit:contain;object-position:right center}
+#arte{z-index:6}#ad-sai{background:none;border:0;padding:6px 0;height:auto;min-height:0;font:inherit;text-decoration:underline}#arl{display:grid;gap:12px}#arl article{border:2px solid var(--soft);border-radius:8px;padding:10px}#arl article.vis{border-color:var(--ink)}#arl h3{margin:0;font:700 21px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}#arl p{margin:2px 0 8px;font-size:14px}
+#arl .mini{display:block;width:100%;padding:0;height:auto;min-height:0;background:repeating-conic-gradient(#dfe5e7 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:4px;overflow:hidden}#arl canvas{display:block;width:100%;height:auto}#arl .mini.alto{width:62%;margin:auto}
+#arl .bt{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}#arl .seg{margin:6px 0 0}#arl .solta{outline:3px dashed var(--go);outline-offset:3px}
 #final{position:fixed;inset:0;z-index:7;overflow-y:auto;color:#fff;background:#06202e70;padding:calc(18px + var(--sa-t)) max(16px,var(--sa-r)) calc(18px + var(--sa-b)) max(16px,var(--sa-l));display:flex;flex-direction:column;text-shadow:0 1px 3px #000a}
 #final>div{width:100%;max-width:1100px;margin:auto}
 #final h1{font-size:clamp(44px,8vw,84px)}#final p{margin:4px 0 14px;font-size:16px}
@@ -181,6 +187,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
   <h2>Prova</h2>
   <div class="seg so-canoa" data-seg="cl"></div><div class="seg" data-seg="D"></div><div class="seg" data-seg="sc"></div><div class="seg" data-seg="hora"></div>
   <p>Bandeira ao lado do nome</p><div class="seg" data-seg="band"></div>
+  <h2>Artes do evento</h2><button class="b-arte" style="width:100%">Personalizar o percurso</button><p>Logos e patrocinadores nas placas, bandeiras, pórtico e barco. Só para administradores do virtualsportsresults.</p>
   <p class="rot">Se houver largada falsa</p><div class="seg" data-seg="falsa"></div>
   <div class="seg" data-seg="tv"></div><p class="rot">Gráficos</p><div class="seg" data-seg="hi"></div>
   <p class="rot so-pc">Transmissão</p><button class="b-tela2" style="width:100%">Abrir segunda tela</button><p class="tela2av"></p>
@@ -227,6 +234,23 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
   <div class="pe"><div id="iav" role="alert"></div><button class="go" id="i-larga">Largar</button></div>
 </section>
 
+<section class="pn" id="arte" hidden>
+  <div class="cab"><button id="a-volta">Voltar</button><h1>Personalizar</h1></div>
+  <form id="adf" hidden><p>Só administradores do virtualsportsresults podem enviar imagens. Entre com a mesma conta da área de administração do site.</p>
+    <label class="f" for="ad-e">E-mail<input id="ad-e" type="email" autocomplete="username" required></label><label class="f" for="ad-s">Senha<input id="ad-s" type="password" autocomplete="current-password" required></label>
+    <div id="adav" role="alert"></div><button class="go" id="ad-b">Entrar</button></form>
+  <p id="adq" hidden>Conferindo a sua conta…</p>
+  <div id="ars" hidden>
+  <p>Envie imagens PNG ou JPG. O sistema corta as margens vazias e encaixa cada uma sem esticar. Toque em um item para vê-lo na cena.</p>
+  <div id="arav" role="alert"></div>
+  <div id="arl"></div>
+  <p id="arn">As imagens ficam guardadas neste navegador e aparecem também na segunda tela e nos aparelhos da sala.</p>
+  <button id="ad-sai">Sair da conta de administrador</button>
+  <input type="file" id="arf" accept="image/png,image/jpeg" hidden>
+  <div class="pe"><button class="go" id="a-ok">Pronto</button></div>
+  </div>
+</section>
+
 <section class="pn" id="demo" hidden>
   <div class="cab"><button class="volta">Voltar</button><h1>Demonstração<small class="qual"></small></h1></div>
   <p>Atletas fictícios e ergômetros simulados. Deixe um nome vazio para tirar a raia.</p>
@@ -235,6 +259,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
   <p>Bandeira ao lado do nome</p><div class="seg" data-seg="band"></div>
   <div class="seg" data-seg="tv"></div><p class="rot">Gráficos</p><div class="seg" data-seg="hi"></div>
   <p class="rot so-pc">Transmissão</p><button class="b-tela2" style="width:100%">Abrir segunda tela</button><p class="tela2av"></p>
+  <h2>Artes do evento</h2><button class="b-arte" style="width:100%">Personalizar o percurso</button>
   <div class="pe"><button class="go" id="start">Largar</button></div>
 </section>
 
@@ -244,6 +269,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
   <div id="pm" class="n" hidden></div>
   <div id="ctl"><button id="som" aria-pressed="true">Som ligado</button><button id="b-tv" aria-pressed="true">Transmissão</button><button class="b-tela2" id="b-t2">Abrir segunda tela</button><button id="b-fs" hidden>Tela cheia</button><button id="speed" aria-label="Velocidade da simulação">1×</button><button id="enc" hidden>Encerrar</button><button id="stop">Anular</button></div>
   <div id="cams" role="group" aria-label="Câmeras"></div>
+  <img class="logoev" id="lg-tv" alt="Logo do evento" hidden>
   <div id="tvl" class="sai" hidden></div>
   <div id="tvr" class="n" hidden><b>Replay</b><span class="vd" id="tvrt"></span><button id="pula">Pular</button></div>
   <div id="call" aria-live="assertive" hidden><h2></h2><p></p></div>
@@ -251,10 +277,11 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
 </div>
 
 <section id="espera" hidden></section>
+<img class="logoev" id="lg-esp" alt="" hidden>
 <div id="corte"></div>
 
 <section id="final" hidden><div>
-  <h1>Resultado</h1><p id="ressub"></p>
+  <img class="logoev" id="lg-fim" alt="Logo do evento" hidden><h1>Resultado</h1><p id="ressub"></p>
   <ol id="list"></ol>
   <div class="ac"><button id="again" class="go">Nova bateria</button><button id="envia" hidden>Enviar ao virtualsports</button><button id="copy">Copiar tabela</button></div>
   <p id="resav"></p>
@@ -278,11 +305,12 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import CEU from './ceu.js?v=2612301600';
 import CORPO from './corpo.js?v=2612301900';
+import * as Arte from './arte.js?v=2612302240';
 import GENTE from './gente.js?v=2612302130';
 import LAGOA from './lagoa.js?v=2612301600';
 import BAND from './bandeiras.js?v=2612301600';
 import {temBluetooth,Remo,RemoSimulado,remador,ritmo,nParc,WATT} from './remo.js?v=2612301800';
-import {baterias,posiciona,gravaTempos,novoCodigo,novoId,abreSala} from './rede.js?v=2612301600';
+import {ehAdmin,entraAdmin,saiAdmin,baterias,posiciona,gravaTempos,novoCodigo,novoId,abreSala} from './rede.js?v=2612302240';
 
 /* ===== Prova: regras e simulação, sem nada de 3D ===== */
 const $=i=>document.getElementById(i);
@@ -440,6 +468,10 @@ water.rotation.x=-Math.PI/2;water.scale.setScalar(3);water.receiveShadow=true;wa
 const std=(c,r=.7,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
 const mesh=(g,m,p,x=0,y=0,z=0)=>{const k=new T.Mesh(g,m);k.position.set(x,y,z);k.castShadow=true;k.receiveShadow=true;p.add(k);return k};
 const box=(p,m,x,y,z,a,b,c)=>mesh(new T.BoxGeometry(a,b,c),m,p,x,y,z);
+/* texturas que aceitam a arte do evento: uma por item, redesenhada quando a imagem muda */
+const ATEX=new Map();
+function arteTex(k,texto=''){const id=k+texto;if(!ATEX.has(id)){const i=Arte.ITENS.find(x=>x.k===k),c=document.createElement('canvas');c.width=i.w;c.height=i.h;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.userData={k,texto};ATEX.set(id,t);repinta(t)}return ATEX.get(id)}
+function repinta(t){const c=t.image;Arte.pinta(c.getContext('2d'),t.userData.k,c.width,c.height,t.userData.texto);t.needsUpdate=true}
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
 const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);return (hash(i,j)*(1-f)+hash(i+1,j)*f)*(1-g)+(hash(i,j+1)*(1-f)+hash(i+1,j+1)*f)*g};
@@ -589,6 +621,9 @@ function lagoon(G){const w=std('#eeece6',.75),gl=new T.MeshPhysicalMaterial({col
   const b=new T.Group();b.position.set(1850,1.4,152);G.add(b);box(b,w,0,3,0,62,6,20);box(b,std('#7f8f98',.5,.4),0,6.3,0,65,.5,24);for(let i=-3;i<=3;i++)box(b,std('#2d3d46',.6),i*8.6,2.4,-10.1,6.4,4.4,.3);
   box(G,cz,1850,1.35,136,60,.5,14);for(const x of [1832,1852,1872]){box(G,wd,x,.45,118,3,.35,26);box(G,wd,x,.45,104,14,.35,3)}
   for(let i=0;i<9;i++){const h=mesh(HG,std(LANES[i%6][0],.3),G,1830+(i%3)*10,2.1,134+Math.floor(i/3)*2);h.rotation.x=Math.PI;h.scale.setScalar(1.2)}}
+/* a arte da bandeira se lê dos dois lados do pano */
+const doisLados=m=>{m.onBeforeCompile=h=>{h.fragmentShader=h.fragmentShader.replace('#include <map_fragment>','diffuseColor*=texture2D(map,gl_FrontFacing?vMapUv:vec2(1.-vMapUv.x,vMapUv.y));')};return m};
+let BMAST=null;const CB=new T.Color(),corBand=i=>CB.set(Arte.artes.bandeiras?'#ffffff':LANES[i%6][0]);
 let course=null,courseD='',aves=null,lancha=null;
 function buildCourse(D){
   usaFrota();const cn=cfg.esp==='canoa',lag=naLagoa(),key=D+cfg.esp+cfg.sc;if(courseD===key){if(climaK!==cfg.sc+cfg.hora){climaK=cfg.sc+cfg.hora;clima(lag)}return}if(climaK!==cfg.sc+cfg.hora){climaK=cfg.sc+cfg.hora;clima(lag)}courseD=key;seed=7;water.material.uniforms.mg.value=lag?0:1;
@@ -634,29 +669,36 @@ function buildCourse(D){
   box(G,wood,-BOW*2-7,.35,0,3,.5,LW*6+6);
   for(let i=0;i<6;i++){box(G,wood,-BOW*2-2.9,.3,laneZ(i),5.6,.3,1.3);const b=box(G,std('#fff',.7,0,{map:label(String(i+1),LANES[i][0],LANES[i][1],128,128)}),-BOW*2-7,1.5,laneZ(i),.15,1.7,1.7);b.castShadow=false}
   // placas de distância
-  for(let dq=D<=200?100:250,d=dq;d<D;d+=dq)for(const s of [-1,1]){const z=s*(LW*3+5),m=std('#fff',.7,0,{map:label(d+' m','#ffffff','#0c2230')});box(G,m,d,1.75,z,.2,1.5,5);box(G,white,d,.3,z,1.4,.6,5.6)}
+  const dq0=D<=200?100:250;for(let dq=dq0,d=dq;d<D;d+=dq)for(const s of [-1,1]){const z=s*(LW*3+5),m=std('#fff',.7,0,{map:arteTex('distancia',d+' m')});box(G,m,d,1.75,z,.2,1.5,5);box(G,white,d,.3,z,1.4,.6,5.6)}
+  // painel da largada, atrás da plataforma
+  {const x=-BOW*2-8.7,m=std('#fff',.6,0,{map:arteTex('largada')});box(G,[m,m,white,white,white,white],x,3.6,0,.16,2,14);for(const z of [-6,0,6])box(G,white,x-.12,1.6,z,.14,3.2,.14);box(G,wood,x,.35,0,1.2,.5,15)}
+  // placas laterais: flutuam dos dois lados do percurso, viradas para as raias
+  {const pl=[],passo=8,zp=LW*3+3.6;for(let x=4;x<D-5;x+=passo)if(!(x%dq0<4||x%dq0>dq0-4)||x<5)for(const s of [-1,1])pl.push([x,s*zp]);const a=std('#fff',.55,0,{map:arteTex('placas'),emissive:'#fff',emissiveMap:arteTex('placas'),emissiveIntensity:.10}),mt=[white,white,white,white,a,a];
+    inst(new T.BoxGeometry(6,1,.12),mt,pl.length,(i,k)=>k.setMatrixAt(i,M.makeTranslation(pl[i][0],.82,pl[i][1])),{cast:true});
+    inst(new T.CapsuleGeometry(.20,1.1,4,10).rotateX(Math.PI/2),white,pl.length*2,(i,k)=>{const p=pl[i>>1];k.setMatrixAt(i,M.makeTranslation(p[0]+(i&1?2.2:-2.2),.12,p[1]))})}
   // chegada
   const ck=document.createElement('canvas');ck.width=8;ck.height=192;{const g=ck.getContext('2d');for(let y=0;y<48;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)&1?'#fff':'#14202a';g.fillRect(x*4,y*4,4,4)}}
   const ct=new T.CanvasTexture(ck);ct.magFilter=T.NearestFilter;ct.colorSpace=T.SRGBColorSpace;
   const ln=new T.Mesh(new T.PlaneGeometry(2,LW*6),new T.MeshStandardMaterial({map:ct,roughness:.8,transparent:true,opacity:.92}));ln.rotation.x=-Math.PI/2;ln.position.set(D+1,.05,0);ln.receiveShadow=true;ln.layers.set(1);G.add(ln);
   const red=std('#e8391d',.55,0,{emissive:'#e8391d',emissiveIntensity:.22});
   for(const s of [-1,1]){const z=s*(LW*3+2.5);box(G,white,D,.4,z,3.6,.9,3.6);mesh(new T.CylinderGeometry(.35,.45,11,14),red,G,D,5.8,z)}
-  const bm=label('CHEGADA','#e8391d','#ffffff',2048,96);const mats=[0,1,2,3,4,5].map(i=>i<2?std('#fff',.6,0,{map:bm,emissive:'#fff',emissiveMap:bm,emissiveIntensity:.25}):red);box(G,mats,D,10.4,0,.7,2.4,LW*6+5.6);
+  const bm=arteTex('portico');const mats=[0,1,2,3,4,5].map(i=>i<2?std('#fff',.6,0,{map:bm,emissive:'#fff',emissiveMap:bm,emissiveIntensity:.25}):red);box(G,mats,D,10.4,0,.7,2.4,LW*6+5.6);
   // mastros com bandeiras ao vento, na chegada e na largada
   {const ms=[];for(const s of [-1,1])for(let i=0;i<4;i++)ms.push([D+6+i*7,s*(LW*3+7)],[-BOW*2-9+i*7,s*(LW*3+7)]);
     inst(new T.CylinderGeometry(.05,.07,7,6).translate(0,3.5,0),white,ms.length,(i,k)=>k.setMatrixAt(i,M.makeTranslation(ms[i][0],0,ms[i][1])),{cast:true});
     inst(new T.SphereGeometry(.55,12,8),white,ms.length,(i,k)=>k.setMatrixAt(i,M.makeTranslation(ms[i][0],0,ms[i][1])));
-    inst(new T.PlaneGeometry(2.4,1.5,14,4).translate(1.2,6.1,0),mexe3(std('#fff',.75,0,{side:T.DoubleSide}),'{float b_=rel*4.2+instanceMatrix[3].x;float w_=position.x*.42;transformed.z+=sin(position.x*3.2-b_)*.26*w_;transformed.y+=sin(position.x*2.1-b_*.8)*.08*w_-w_*.10;}'),ms.length,(i,k)=>{k.setMatrixAt(i,M.makeTranslation(ms[i][0],0,ms[i][1]));k.setColorAt(i,C.set(LANES[i%6][0]))},{cast:true})}
+    BMAST=inst(new T.PlaneGeometry(2.4,1.5,14,4).translate(1.2,6.1,0),mexe3(doisLados(std('#fff',.75,0,{side:T.DoubleSide,map:arteTex('bandeiras')})),'{float b_=rel*4.2+instanceMatrix[3].x;float w_=position.x*.42;transformed.z+=sin(position.x*3.2-b_)*.26*w_;transformed.y+=sin(position.x*2.1-b_*.8)*.08*w_-w_*.10;}'),ms.length,(i,k)=>{k.setMatrixAt(i,M.makeTranslation(ms[i][0],0,ms[i][1]));k.setColorAt(i,corBand(i))},{cast:true})}
   // arquibancada e torre
   const TG=lag?lago:G,XC=lag?1945:D-42,BEIRA=lag?124:48;
   if(!(lag&&lago.userData.ok)){
   const st=new T.Group();st.position.set(XC,0,BEIRA+15);TG.add(st);
   for(let r=0;r<9;r++)box(st,r%2?std('#d5dcdc',.9):std('#c3cccd',.9),0,1.2+r*.42,r*1.5,96,2.4+r*.84,1.5);
   for(let i=-4;i<=4;i++)box(st,white,i*11.5,8.5,13.2,.35,11,.35);
+  {const t=arteTex('faixa');t.wrapS=T.RepeatWrapping;t.repeat.set(8,1);const f=box(st,[white,white,white,white,white,std('#fff',.7,0,{map:t})],0,2.15,-1.7,96,1.2,.10);f.castShadow=false}
   const roof=box(st,white,0,13.6,6.5,102,.35,17);roof.rotation.x=.1;
   const kits=['#e8391d','#ffc61a','#1c62d1','#f4f4f0','#138a4e','#24323a','#f07a13','#dfe7ea'];
   // bancos e torcida: seis pessoas sentadas e quatro em pé, com roupas, alturas e gestos diferentes
-  for(let r=0;r<9;r++)for(let i=0;i<8;i++)box(st,std(i&1?'#1f5f86':'#2a7aa8',.6),-42+i*12,2.4+r*.84+.39,r*1.5+.34,11.4,.06,.42).castShadow=false;
+  inst(new T.BoxGeometry(11.4,.06,.42),std('#fff',.6),72,(i,k)=>{const r=Math.floor(i/8);k.setMatrixAt(i,M.makeTranslation(-42+i%8*12,2.79+r*.84,r*1.5+.34));k.setColorAt(i,C.set(i&1?'#1f5f86':'#2a7aa8'))},{to:st});
   const cp=[],bnd=[];for(let r=0;r<9;r++)for(let i=0;i<150;i++)if(rnd()<.62){const pe=rnd()<.24,k=Math.floor(rnd()*(pe?4:6)),e=[XC-47+i*.63+rnd()*.12,2.4+r*.84,BEIRA+15+r*1.5+(pe?-.12:.30)];cp.push([...e,pe?'pe':'sentado',k]);if(pe&&k<2&&rnd()<.45)bnd.push(e)}
   for(const t of ['sentado','pe'])GENTE[t].forEach((c,q)=>{const l=cp.filter(e=>e[3]===t&&e[4]===q),g=pessoaGeo(c);for(const par of [0,1]){const l2=l.filter((_,i)=>i%2===par);inst(g,genteMat(TORCE(t==='sentado',POSES[t][q])),l2.length,(i,k)=>{const[x,y,z]=l2[i],s=.94+hash(i,q+3)*.12;k.setMatrixAt(i,M.compose(P.set(x,y,z),Q.setFromAxisAngle(V.set(0,1,0),(hash(i,q+9)-.5)*.7),V.set(s,s,s)));k.setColorAt(i,C.set(kits[Math.floor(hash(i,q+1+par*20)*8)]))},{to:TG,layer:par?2:0})}});
   // bandeirinhas agitadas pela torcida
@@ -703,7 +745,7 @@ function buildCourse(D){
  perfil([[-.36,.02],[.18,0],[.24,.16],[.22,.40],[.10,.52],[-.20,.54],[-.38,.42],[-.42,.20]],.40,std('#101417',.22,.1,{envMapIntensity:1.2}),-2.82,.74,.09);box(g,std('#e2511f',.4),-2.90,.92,0,.50,.045,.408);perfil([[-.24,0],[.14,0],[.10,.24],[-.22,.24]],.30,std('#5b656c',.4,.4),-2.80,.54,.03);perfil([[-.12,0],[.10,0],[.08,.72],[-.14,.72]],.13,std('#101417',.35,.2),-2.80,-.16,.03);box(g,std('#101417',.4),-2.86,-.02,0,.44,.02,.24);box(g,mt,-2.55,.60,0,.14,.26,.30);
  // tripulação
  for(const[c,x,y,z,a]of[[GENTE.piloto,-.38,.33,0,0],[GENTE.arbitro,-1.60,.33,.24,-.35]]){const m=mesh(pessoaGeo(c),genteMat(),g,x,y,z);m.rotation.y=-Math.PI/2+a}
- for(const s of [-1,1]){const tx=label('ÁRBITRO','#f4f5f3','#0c2230',1024,120);tx.center.set(.5,.5);tx.rotation=-s*Math.PI/2;const q=mesh(new T.CylinderGeometry(.258,.258,2.05,16,1,true,s>0?.04:Math.PI-.97,.93),std('#fff',.6,0,{map:tx}),g,-1.0,.405,s*.84);q.rotation.z=Math.PI/2}
+ for(const s of [-1,1]){const tx=new T.Texture();tx.center.set(.5,.5);tx.rotation=-s*Math.PI/2;tx.updateMatrix();const q=mesh(new T.CylinderGeometry(.258,.258,2.05,16,1,true,s>0?.04:Math.PI-.97,.93),std('#fff',.6,0,{map:arteTex('barco')}),g,-1.0,.405,s*.84);q.geometry.attributes.uv.applyMatrix3(tx.matrix);q.rotation.z=Math.PI/2}
  const e=new T.Mesh(new T.PlaneGeometry(26,3.4,1,1).rotateX(-Math.PI/2).translate(-15,.05,0),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{rel:REL,f:{value:0}},vertexShader:'varying vec2 u;varying vec3 w;void main(){u=uv;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
   fragmentShader:NOISE+'varying vec2 u;varying vec3 w;uniform float rel,f;void main(){float x=1.-u.x,z=abs(u.y-.5)*2.,l=.18+x*.75;float n=vn(w.xz*2.6)*.6+vn(w.xz*7.+rel)*.5;float a=smoothstep(.30,.0,abs(z-l))*.55+smoothstep(.30,.0,z)*.8*(1.-x);a*=smoothstep(.42,.95,n+.22)*(1.-x)*(1.-x)*f;gl_FragColor=vec4(.88,.94,.95,a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));e.layers.set(1);g.add(e);g.userData.esp=e.material.uniforms.f}
 let lanX=null,lanV=0;
@@ -888,7 +930,7 @@ function poseK(b,ph,rowing){b.rema=rowing;const Bd=b.body,kd=Bd.kd,j=kd.j;if(!ro
   const c=mix3(L,R0,.5),d=sub(L,R0).normalize();L=c.clone().addScaledVector(d,KG/2);R0=c.clone().addScaledVector(d,-KG/2);
   const O=tronco(Bd,v3(0,.335,0),-.16,giro);
   braco(Bd,'L',L,d,null,O.che,v3(.25,-.6,.75));braco(Bd,'R',R0,d.clone().negate(),null,O.che,v3(.25,-.6,-.75));
-  for(const[q,z]of[['L',1],['R',-1]]){const hp=j['hip'+q].clone().applyMatrix4(O.pel),an=v3(-(kd.th+kd.sh)*.875,.11,z*.075),kn=ik(hp,an,kd.th,kd.sh,v3(0,1,z*.12),new T.Vector3());perna(Bd,q,hp,kn,an,v3(-1,-.12,0))}
+  for(const[q,z]of[['L',1],['R',-1]]){const hp=j['hip'+q].clone().applyMatrix4(O.pel),an=v3(-(kd.th+kd.sh)*.875,.12,z*.05),kn=ik(hp,an,kd.th,kd.sh,v3(0,1,-z*.06),new T.Vector3());perna(Bd,q,hp,kn,an,v3(-1,-.12,0))}
   const P1=c.clone().addScaledVector(d,1.02),P2=c.clone().addScaledVector(d,-1.02);between(b.haste,P1,P2,.0165);
   for(const k of b.side){const e=k.s>0?d:d.clone().negate(),ct=c.clone().addScaledVector(e,KP-KG/2+.05),min=k.s===s&&agua;poePa(b,k,ct,e,min?0:k.s*.95*(agua?1:.6),rowing&&min&&u>.05&&u<.97)}}
 /* canoa: um joelho no chão, pá só de um lado */
@@ -979,10 +1021,12 @@ function fimGiro(){if(giro){giro=null;pintaGiro()}}
 function giraCam(dt){if(!giro)return;giro.t+=dt;const u=giro.t/VOLTA;if(u>=1)return fimGiro();
   const x=gP.x-gT.x,z=gP.z-gT.z,r=Math.hypot(x,z),a=Math.atan2(z,x)+Math.PI*2*(u<.12?u*u/.2112:u>.88?1-(1-u)**2/.2112:(u-.06)/.88),m=Math.sin(u*Math.PI)**.5,q=r+(Math.min(r,38)-r)*m;   // distância média, sem entrar na margem
   gP.x=gT.x+Math.cos(a)*q;gP.z=gT.z+Math.sin(a)*q}
+let arteFoco='';const dDist=()=>cfg.D<=200?100:250;
 const visX=i=>boats[i].g.position.x;
 function camera(dt){
   const act=race.ath,rk=ranked(),D=race.D,perto=D-(D<=200?36:46);let k=view;
-  if(race.state==='setup'||!act.length){const a=performance.now()/1000*.05;gT.set(1,naLagoa()?(innerWidth<760?6.5:4):1.2,naLagoa()?-5:0);const r=innerWidth<760?31:36;gP.set(gT.x+Math.cos(2.5+Math.sin(a)*.5)*r,9,Math.sin(2.5+Math.sin(a)*.5)*r)}
+  if(race.state==='setup'&&arteFoco&&!ehTV){const z=LW*3+3.6,[p,q]={placas:[[34,3.2,z-15],[45,.8,z]],portico:[[D-24,5,3],[D,9.2,0]],bandeiras:[[D+2,5.5,LW*3-7],[D+17,5.6,LW*3+7]],distancia:[[dDist()-9,3,z-9],[dDist(),1.8,z+1]],faixa:[...(()=>{const n=naLagoa(),x=n?(cfg.sc==='lagoa2'?D-55:55):D-42,s=cfg.sc==='lagoa'?-1:1,b=n?139:63;return[[x-6,5,s*(b-25)],[x,3.4,s*b]]})()],largada:[[-BOW*2+7,3.6,0],[-BOW*2-8.7,3.2,0]],barco:[[-21.6,2.0,-(LW*3+7.4)],[-24.6,.9,-(LW*3+13)]],logo:[[-26,9,12],[8,2,0]]}[arteFoco];gP.set(...p);gT.set(...q);if(cam.aspect<1)gP.lerp(gT,-.5)}
+  else if(race.state==='setup'||!act.length){const a=performance.now()/1000*.05;gT.set(1,naLagoa()?(innerWidth<760?6.5:4):1.2,naLagoa()?-5:0);const r=innerWidth<760?31:36;gP.set(gT.x+Math.cos(2.5+Math.sin(a)*.5)*r,9,Math.sin(2.5+Math.sin(a)*.5)*r)}
   else if(repl){const u=clamp((repl.t-repl.a)/(repl.b-repl.a)),z=laneZ(repl.lane),q=cam.aspect<1?1.5:1;   // na linha de chegada, bem baixo, aproximando
     gT.set(D-1.5,.9,z*.45);gP.set(D+(7.5-3*u)*q,2.3,z*.45+(17-3.5*u)*q)}
   else if(race.state==='ready'&&k==='auto'&&tv()){const falta=go?(go-agora())/1000:99;if(!giro)ap.t+=dt;
@@ -1040,6 +1084,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-k][data-v]
   document.querySelectorAll(`[data-seg=${k}] button`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===b.dataset.v));
   if(k==='hi'){auto2=false;nitidez();size();return}
   setTimeout(()=>{if(modo==='org'){ORG.fase==='prog'&&muda('lobby');orgMuda()}else mostra()},30)});
+/* artes do evento: painel de envio e troca ao vivo na cena */
+let arK=null;const arAv=(t='')=>$('arav').innerHTML=t?`<div class="avis erro">${esc(t)}</div>`:'';
+function pintaArte(){for(const t of ATEX.values())repinta(t);if(BMAST){for(let i=0;i<BMAST.count;i++)BMAST.setColorAt(i,corBand(i));BMAST.instanceColor.needsUpdate=true}
+  for(const e of document.querySelectorAll('.logoev')){const a=Arte.artes.logo;e.hidden=!a;if(a&&e.dataset.s!==a.src.length+a.src.slice(-40)){e.dataset.s=a.src.length+a.src.slice(-40);const[x,y,w,h]=a.r,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(a.im,x,y,w,h,0,0,w,h);e.src=c.toDataURL('image/png')}}
+  if(!$('arte').hidden&&adm)listaArte();mandaArte()}
+const mandaArte=()=>{if(tela2&&!ehTV)fio.postMessage({t:'arte',a:Arte.limpa(Arte.artes)})};
+function listaArte(){$('arl').innerHTML=Arte.ITENS.map(i=>{const a=Arte.artes[i.k];return`<article data-k="${i.k}" class="${arteFoco===i.k?'vis':''}"><h3>${i.n}</h3><p>${i.onde}. Tamanho ideal: ${i.w} x ${i.h}.</p><button class="mini${i.w/i.h<3?' alto':''}" data-f="ver" aria-label="Ver ${i.n} na cena"><canvas width="${Math.round(Math.min(i.w,Math.max(i.w/4,420)))}" height="${Math.round(Math.min(i.w,Math.max(i.w/4,420))*i.h/i.w)}"></canvas></button>
+  ${a&&i.k!=='logo'?`<div class="seg" role="group" aria-label="Encaixe">${Arte.MODOS.map(([m,n])=>`<button data-f="modo" data-m="${m}" aria-pressed="${a.modo===m}">${n}</button>`).join('')}</div>`:''}<div class="bt"><button data-f="envia">${a?'Trocar imagem':'Enviar imagem'}</button>${a?'<button data-f="tira">Remover</button>':''}</div></article>`}).join('');
+  for(const e of $('arl').children){const c=e.querySelector('canvas');Arte.pinta(c.getContext('2d'),e.dataset.k,c.width,c.height)}}
+async function recebeArte(k,f){arAv();try{if(!await ehAdmin()){portaArte(false);return}await Arte.poe(k,await Arte.leArquivo(f));veArte(k)}catch(e){arAv(e.message||'A imagem não abriu.')}}
+function veArte(k){arteFoco=k;snap=true;for(const e of $('arl').children)e.classList.toggle('vis',e.dataset.k===k)}
+/* o painel só abre para administrador do virtualsportsresults; a conta é conferida de novo a cada envio */
+let adm=false;function portaArte(ok,av=''){adm=ok;vo('adq',false);vo('adf',!ok);vo('ars',ok);$('adav').innerHTML=av?`<div class="avis erro">${esc(av)}</div>`:'';if(ok){listaArte();veArte('placas')}else arteFoco=''}
+async function abreArte(){arAv();adm=false;vo('arte',true);$('arte').scrollTop=0;vo('ars',false);vo('adf',false);vo('adq',true);try{portaArte(await ehAdmin())}catch{portaArte(false,'Não consegui falar com o virtualsportsresults. Confira a internet e tente de novo.')}}
+$('adf').onsubmit=async e=>{e.preventDefault();const b=$('ad-b');b.disabled=true;b.textContent='Entrando…';try{await entraAdmin($('ad-e').value.trim(),$('ad-s').value);portaArte(true)}catch(x){portaArte(false,x.message)}$('ad-s').value='';b.disabled=false;b.textContent='Entrar'};
+$('ad-sai').onclick=async()=>{await saiAdmin().catch(()=>{});portaArte(false)};
+$('arl').onclick=e=>{if(!adm)return;const b=e.target.closest('[data-f]'),k=b?.closest('article').dataset.k;if(!b)return;const f=b.dataset.f;if(f==='envia'){arK=k;$('arf').value='';$('arf').click()}else if(f==='modo')Arte.modo(k,b.dataset.m);else if(f==='tira')Arte.tira(k);veArte(k)};
+$('arf').onchange=e=>{const f=e.target.files[0];if(f&&arK)recebeArte(arK,f)};
+$('arl').ondragover=e=>{const a=e.target.closest('article');e.preventDefault();document.querySelectorAll('.solta').forEach(x=>x!==a&&x.classList.remove('solta'));a?.classList.add('solta')};$('arl').ondragleave=e=>{if(!$('arl').contains(e.relatedTarget))document.querySelectorAll('.solta').forEach(x=>x.classList.remove('solta'))};
+$('arl').ondrop=e=>{const a=e.target.closest('article'),f=e.dataTransfer.files[0];e.preventDefault();document.querySelectorAll('.solta').forEach(x=>x.classList.remove('solta'));if(adm&&a&&f)recebeArte(a.dataset.k,f)};
+const fechaArte=()=>{vo('arte',false);arteFoco='';snap=true};$('a-volta').onclick=$('a-ok').onclick=fechaArte;
+document.querySelectorAll('.b-arte').forEach(b=>b.onclick=abreArte);
+Arte.aoMudar(pintaArte);if(!ehTV)Arte.carrega();
 $('names').oninput=e=>{const i=+e.target.dataset.i;e.target.tagName==='SELECT'?cfg.ufs[i]=e.target.value:cfg.names[i]=e.target.value;save();const ok=demoLista().length>1;$('start').disabled=!ok;$('start').textContent=ok?'Largar':'Preencha ao menos 2 raias';mostra()};
 $('cams').innerHTML=CAMS.map(([k,n,t])=>`<button id="c-${k}" data-c="${k}" title="Tecla ${t}">${n}<kbd>${t}</kbd></button>`).join('')+'<button id="c-orbital" aria-pressed="false" title="Tecla O">Orbital<kbd>O</kbd></button>'+LANES.map(([a,b],i)=>`<button class="r" data-r="${i}" title="Tecla ${i+1}" aria-label="Mostrar a raia ${i+1}" style="background:${a};color:${b}">${i+1}</button>`).join('');
 const nitidez=()=>{pr=Math.min(devicePixelRatio||1,previa?1:cfg.hi?cfg.hi==='ultra'?1.5:2:1.25)};
@@ -1052,11 +1119,11 @@ function call(h,p,on){$('call').hidden=!h;if(h){const e=$('call').children;e[0].
 
 /* cena parada, com os barcos e nomes de quem já tem raia */
 function mostra(){buildCourse(cfg.D);monta(modo==='org'?orgLista():modo==='cmp'&&E?listaE():modo==='ind'?indLista():demoLista());place()}
-function telaDe(m){repl=null;hist=[];document.body.classList.remove('tv','rep','mexe');limpaTm();modo=m;race.state='setup';vo('menu',m==='menu');vo('org',m==='org');vo('cmp',m==='cmp');vo('ind',m==='ind');if(m==='cmp'||m==='ind')$('erg-'+m).append($('erg'));vo('demo',m==='demo');vo('hud',false);vo('final',false);vo('falsa',false);call();age.array.fill(1);age.needsUpdate=true;speed=1;$('speed').textContent='1×';snap=true;mostra()}
+function telaDe(m){vo('arte',false);arteFoco='';repl=null;hist=[];document.body.classList.remove('tv','rep','mexe');limpaTm();modo=m;race.state='setup';vo('menu',m==='menu');vo('org',m==='org');vo('cmp',m==='cmp');vo('ind',m==='ind');if(m==='cmp'||m==='ind')$('erg-'+m).append($('erg'));vo('demo',m==='demo');vo('hud',false);vo('final',false);vo('falsa',false);call();age.array.fill(1);age.needsUpdate=true;speed=1;$('speed').textContent='1×';snap=true;mostra()}
 /* celular e tablet: sem o instalador do Windows e sem a segunda tela, que o Android não abre; o botão Voltar do aparelho volta de painel em vez de fechar o app */
 const movel=/Android|iPhone|iPad/i.test(navigator.userAgent)||matchMedia('(pointer:coarse) and (not (any-pointer:fine))').matches;document.body.classList.toggle('movel',movel);
 if(movel&&!ehTV){let guarda=false;const poe1=()=>{if(!guarda){guarda=true;history.pushState({raia:1},'')}};addEventListener('click',poe1,true);
-  addEventListener('popstate',()=>{guarda=false;if($('cred').open){$('cred').close();return poe1()}if(!$('menu').hidden)return history.back();
+  addEventListener('popstate',()=>{guarda=false;if($('cred').open){$('cred').close();return poe1()}if(!$('arte').hidden){fechaArte();return poe1()}if(!$('menu').hidden)return history.back();
     const v=[...document.querySelectorAll('.pn')].find(p=>!p.hidden);if(v)v.querySelector('.volta').click();else if(!$('final').hidden){saiSala();telaDe('menu')}poe1()})}
 document.querySelectorAll('.volta').forEach(b=>b.onclick=()=>{saiSala();telaDe('menu')});
 $('m-demo').onclick=()=>telaDe('demo');$('m-cred').onclick=()=>$('cred').showModal();
@@ -1071,7 +1138,7 @@ if(!window.raiaPC&&!ehTV&&!movel)fetch('./baixar/versao.json',{cache:'no-cache'}
 
 /* sequência comum: posiciona, atenção, largada no instante combinado */
 function alinha(lista){
-  document.activeElement?.blur();limpaTm();vo('falsa',false);buildCourse(cfg.D);monta(lista);place();race.state='ready';
+  document.activeElement?.blur();limpaTm();vo('falsa',false);vo('arte',false);arteFoco='';buildCourse(cfg.D);monta(lista);place();race.state='ready';
   V0.drone=naLagoa()?{az:Math.PI*.905,el:.33,r:56,up:10}:{az:Math.PI*.93,el:.52,r:52};orb=structuredClone(V0);
   for(const k of ['menu','org','cmp','ind','demo','final'])vo(k,false);vo('hud',true);pintaSom();vo('speed',modo==='demo');vo('enc',modo==='org');$('stop').textContent=modo==='cmp'?'Sair':'Anular';
   const minha=race.ath.find(a=>a.aid===minhaAid());sel=(minha||race.ath[0])?.lane??0;
@@ -1195,7 +1262,7 @@ function mandaTela(vis){if(!tela2)return;
     fim:$('final').hidden?null:[$('ressub').textContent,$('list').innerHTML],prox:modo==='org'||modo==='demo'||modo==='cmp'&&!!E,rot:rot||'',fal:$('falsa').hidden?null:$('falq').innerHTML.replace(/<p>.*<\/p>/,'')},ju=JSON.stringify(u);
   if(ju!==ultUI){ultUI=ju;fio.postMessage({t:'ui',u})}}
 const avT2=(t='')=>document.querySelectorAll('.tela2av').forEach(e=>e.textContent=t);
-function situTela(on){const era=tela2>0;tela2=on?performance.now():0;if(on===era)return;
+function situTela(on){const era=tela2>0;tela2=on?performance.now():0;if(on===era)return;mandaArte();
   abrindo=0;previa=on;nitidez();size();ultCena=ultUI='';document.querySelectorAll('.b-tela2').forEach(b=>b.textContent=on?'Fechar segunda tela':'Abrir segunda tela');
   avT2(on?'Segunda tela ligada. Para tela cheia, dê dois cliques nela. Aqui a imagem fica mais leve; lá ela usa o nível de gráficos escolhido.':'');if(!$('hud').hidden){pintaTV();hud(true)}}
 async function abreTela(){avT2();
@@ -1232,7 +1299,7 @@ function ligaTV(){modo='tv';document.title='Raia virtual, transmissão';document
 if(fio)fio.onmessage=({data:m})=>{
   if(!ehTV){if(m.t==='vivo')situTela(true);else if(m.t==='tchau')situTela(false);else if(m.t==='tecla')tecla(m.k);return}
   if(m.t==='q'){saiu=0;const d=relogio()-m.T;difT=difT===null||Math.abs(d-difT)>2000?d:Math.min(difT+.05,d);fila.push(m);if(fila.length>240)fila.splice(0,200)}
-  else if(m.t==='cena')cenaNova(m.c);else if(m.t==='ui')uiNova(m.u);else if(m.t==='corte')corteTV();
+  else if(m.t==='cena')cenaNova(m.c);else if(m.t==='ui')uiNova(m.u);else if(m.t==='arte')Arte.usa(m.a);else if(m.t==='corte')corteTV();
   else if(m.t==='fecha')close();else if(m.t==='principalSaiu')saiu=performance.now()};
 if(!ehTV&&fio){setInterval(()=>{if(tela2&&performance.now()-tela2>7000)situTela(false)},1500);addEventListener('pagehide',()=>manda2({t:'principalSaiu'}))}
 
@@ -1240,7 +1307,12 @@ if(!ehTV&&fio){setInterval(()=>{if(tela2&&performance.now()-tela2>7000)situTela(
 const ORG={fase:'lobby',v:0,pool:[],raias:Array(6).fill(null),go:0,ap:{},pronto:{},fins:{},bat:null,falsa:[],nf:{}};let lista=[],exemplo=false,nAid=0;
 const at=aid=>ORG.pool.find(p=>p.aid===aid);
 const orgLista=()=>ORG.raias.flatMap((aid,l)=>{const p=at(aid);return p?[{l,aid,nome:p.nome,uf:p.uf,cc:p.cc,eid:p.eid,sim:p.bot}]:[]});
-const estado=()=>({fase:ORG.fase,v:ORG.v,esp:cfg.esp,cl:cfg.cl,D:cfg.D,sc:cfg.sc,hora:cfg.hora,band:cfg.band,go:ORG.go,bat:ORG.bat?.rotulo||'',fins:ORG.fins,raias:ORG.raias.map((aid,l)=>{const p=at(aid);return p?{l,aid,nome:p.nome,uf:p.uf,cc:p.cc,eid:p.eid,bot:!!p.bot,id:p.id||null}:null}).filter(Boolean),ncs:race.ath.filter(a=>a.nc).map(a=>a.aid),falsa:ORG.falsa});
+const estado=()=>({fase:ORG.fase,v:ORG.v,esp:cfg.esp,cl:cfg.cl,D:cfg.D,sc:cfg.sc,hora:cfg.hora,band:cfg.band,go:ORG.go,bat:ORG.bat?.rotulo||'',fins:ORG.fins,raias:ORG.raias.map((aid,l)=>{const p=at(aid);return p?{l,aid,nome:p.nome,uf:p.uf,cc:p.cc,eid:p.eid,bot:!!p.bot,id:p.id||null}:null}).filter(Boolean),ncs:race.ath.filter(a=>a.nc).map(a=>a.aid),falsa:ORG.falsa,arte:Arte.pacote()?.id||''});
+/* artes na sala: o competidor pede, o organizador manda em pedaços para todos */
+let arMd=0;async function mandaPac(){const p=Arte.pacote(),s=sala;if(!p||!s||Date.now()-arMd<4000)return;arMd=Date.now()+p.ps.length*150;for(let i=0;i<p.ps.length&&sala===s;i++){s.manda('arte',{id:p.id,i,n:p.ps.length,p:p.ps[i]});await new Promise(r=>setTimeout(r,150))}}
+let arS={id:'',n:0,ps:[],em:0},arOk='';
+function pedeArte(id){if(id===arOk)return;if(!id){arOk='';return Arte.usa(null)}if(Date.now()-arS.em<9000)return;arS={id,n:0,ps:[],em:Date.now()};sala?.manda('querArte',{id:eu})}
+function chegaArte(d){if(!d||d.id!==E?.arte||d.id===arOk||typeof d.p!=='string'||d.p.length>60000||!(d.n>0&&d.n<=200)||!(d.i>=0&&d.i<d.n))return;if(arS.id!==d.id||arS.n!==d.n)arS={id:d.id,n:d.n,ps:[],em:0};arS.em=Date.now();arS.ps[Math.floor(d.i)]=d.p;if(arS.ps.filter(x=>x!==undefined).length===d.n){arOk=d.id;try{Arte.usa(JSON.parse(arS.ps.join('')))}catch{}}}
 const transmite=()=>{if(modo==='org'&&sala)sala.manda('estado',estado())};
 function muda(f){ORG.fase=f;ORG.v++;if(f==='lobby'){ORG.falsa=[];ORG.nf={};ORG.pronto={};ORG.fins={};ORG.go=0}transmite()}
 function orgMuda(){ORG.v++;mostra();pintaOrg();transmite()}
@@ -1278,7 +1350,7 @@ $('cp').onclick=async()=>{const u=sala?.remota?location.origin+location.pathname
 function orgAv(t,c='erro'){$('orgav').innerHTML=t?`<div class="avis ${c}">${esc(t)}</div>`:''}
 async function abreOrg(){telaDe('org');desvio=0;ORG.pool=[];ORG.raias.fill(null);ORG.ap={};ORG.bat=null;muda('lobby');pintaOrg();orgAv('');$('ligados').textContent='Abrindo a sala…';const c=novoCodigo();$('cod').textContent=c;carregaBat();
   try{const s=await abreSala(c);if(modo!=='org')return s.sai();sala=s;if(!s.remota)orgAv('Prévia: a sala só funciona entre abas deste navegador. No site publicado, ela liga aparelhos em qualquer lugar.','');
-    s.quando('oi',()=>transmite()).quando('ping',d=>s.manda('pong',{id:d.id,c:d.c,o:Date.now()}))
+    s.quando('querArte',mandaPac).quando('oi',()=>transmite()).quando('ping',d=>s.manda('pong',{id:d.id,c:d.c,o:Date.now()}))
     .quando('vivo',d=>{if(!d?.id)return;const novo=!ORG.ap[d.id];ORG.ap[d.id]={em:Date.now(),remo:d.remo&&{nome:String(d.remo.nome).slice(0,40),ligado:!!d.remo.ligado}};if(novo)transmite();pintaSitu()})
     .quando('entrar',d=>{if(!d?.id||ORG.fase!=='lobby')return transmite();ORG.pool.forEach(p=>{if(p.id===d.id)p.id=null});let p=d.aid&&at(d.aid);if(p&&p.id&&vivo(p))return transmite();
       if(!p){p={aid:'c'+(++nAid),nome:String(d.nome||'Atleta').slice(0,40),uf:UFS.includes(d.uf)?d.uf:'',cc:'br',eid:null};ORG.pool.push(p)}else if(UFS.includes(d.uf)&&!p.uf)p.uf=d.uf;
@@ -1326,11 +1398,11 @@ function abreCmp(cod){E=null;telaDe('cmp');verTudo=false;pintaRemo();pintaCmp();
 $('codi').onkeydown=e=>{if(e.key==='Enter')$('b-ent').click()};
 $('b-ent').onclick=async()=>{const c=$('codi').value.replace(/\D/g,''),b=$('b-ent');if(c.length!==6)return pintaCmp('O código tem 6 números.');b.disabled=true;b.textContent='Entrando…';saiSala();E=null;
   try{const s=await abreSala(c);if(modo!=='cmp')return s.sai();sala=s;let pg=0;
-    s.quando('estado',aplica).quando('tel',recebeTel).quando('fin',recebeFin).quando('pong',d=>{if(d?.id!==eu)return;const n=Date.now(),rt=n-d.c;if(rt<(melhor??1e9)){melhor=rt;desvio=d.o-(d.c+rt/2)}}).quando('queima',d=>{const a=race.ath.find(x=>x.aid===d?.aid);if(a&&a.aid!==minhaAid())avisa(`Largada falsa: raia ${a.lane+1}, ${a.name}`)});
+    s.quando('arte',chegaArte).quando('estado',aplica).quando('tel',recebeTel).quando('fin',recebeFin).quando('pong',d=>{if(d?.id!==eu)return;const n=Date.now(),rt=n-d.c;if(rt<(melhor??1e9)){melhor=rt;desvio=d.o-(d.c+rt/2)}}).quando('queima',d=>{const a=race.ath.find(x=>x.aid===d?.aid);if(a&&a.aid!==minhaAid())avisa(`Largada falsa: raia ${a.lane+1}, ${a.name}`)});
     let melhor=null;const p=()=>{if(sala===s&&pg++<6){s.manda('ping',{id:eu,c:Date.now()});setTimeout(p,400)}};s.manda('oi',{id:eu});p();avisaVivo();
     setTimeout(()=>{if(sala===s&&!E){saiSala();pintaCmp('Nenhuma sala aberta com esse código. Confira com o organizador.')}},7000)}
   catch(e){pintaCmp('Não entrou: '+e.message)}b.disabled=false;b.textContent='Entrar na sala'};
-function saiSala(){if(sala){if(modo==='cmp')sala.manda('sair',{id:eu});const s=sala;setTimeout(()=>s.sai(),200)}sala=null;E=null;desvio=0;progV=-1;vistoFim=-1}
+function saiSala(){if(arOk){arOk='';Arte.usa(null)}arS={id:'',n:0,ps:[],em:0};if(sala){if(modo==='cmp')sala.manda('sair',{id:eu});const s=sala;setTimeout(()=>s.sai(),200)}sala=null;E=null;desvio=0;progV=-1;vistoFim=-1}
 function pintaCmp(av){vo('entra',!E);vo('escolhe',!!E||!!av);const x=$('escolhe');if(!E){x.innerHTML=av?`<div class="avis erro">${esc(av)}</div>`:'';return}
   const m=minha(),liv=E.raias.filter(r=>!r.id&&!r.bot);const cab=`<div class="avis bom">Sala ${esc(sala?.cod)}${E.bat?', '+esc(E.bat):''}, ${nomeProva()}, ${+E.D} m</div>`;
   if(m){x.innerHTML=cab+`<div class="lane">${chip(+m.l)}<strong>${flag(m)} ${esc(m.nome)}</strong><span></span></div><p>${remo?'Tudo certo. A tela muda sozinha quando o organizador preparar a largada.':'Falta conectar o ergômetro, no alto desta tela.'}</p><button id="outro">Não sou eu, trocar</button>`;$('outro').onclick=()=>{sala.manda('sair',{id:eu});avisaVivo()};return}
@@ -1338,7 +1410,7 @@ function pintaCmp(av){vo('entra',!E);vo('escolhe',!!E||!!av);const x=$('escolhe'
   x.innerHTML=cab+'<div id="liv" class="nomes"></div><form id="novo"><div class="lin3"><input id="mn" maxlength="40" placeholder="Outro nome" aria-label="Seu nome" autocomplete="name">'+selUF(EU.uf,'id="mu" aria-label="Seu estado"')+'</div><button class="go" style="margin-top:8px">Entrar com este nome</button></form><p style="margin-top:8px">Para só assistir, espere aqui: a prova abre sozinha.</p>';$('mn').value=EU.nome;pintaLiv(liv);
   $('novo').onsubmit=e=>{e.preventDefault();const n=$('mn').value.trim();if(!n)return $('mn').focus();EU.nome=n;EU.uf=$('mu').value;gEU();sala.manda('entrar',{id:eu,nome:n,uf:EU.uf})}}
 function pintaLiv(l){const e=$('liv'),h=(l.length?'<h2>Quem é você?</h2>':'')+l.map(r=>`<button type="button" data-a="${esc(r.aid)}"><span class="n">Raia ${+r.l+1}</span>${flag(r)}${esc(r.nome)}</button>`).join('');if(e.dataset.h===h)return;e.dataset.h=h;e.innerHTML=h;e.onclick=k=>{const b=k.target.closest('[data-a]');if(b){sala.manda('entrar',{id:eu,aid:b.dataset.a,uf:$('mu').value})}}}
-function aplica(n){if(modo!=='cmp'||!n||!Array.isArray(n.raias))return;const antes=E,era=E?.fase;
+function aplica(n){if(modo!=='cmp'||!n||!Array.isArray(n.raias))return;setTimeout(()=>sala&&E&&pedeArte(String(E.arte||'')),0);const antes=E,era=E?.fase;
   n.raias=n.raias.filter(r=>r&&r.l>=0&&r.l<6).map(r=>({...r,l:Math.floor(r.l)}));E=n;const esp=DIST[n.esp]?n.esp:'remo',mudou=esp!==cfg.esp||n.cl&&n.cl!==cfg.cl;cfg.esp=esp;if(['K1','C1'].includes(n.cl))cfg.cl=n.cl;if(DIST[esp].includes(n.D))cfg.D=n.D;if(mudou)drawSetup();if(['lagoa','lagoa2','raia'].includes(n.sc))cfg.sc=n.sc;if(['dia','tarde'].includes(n.hora))cfg.hora=n.hora;if(['uf','cc','nao'].includes(n.band))cfg.band=n.band;
   const m=minha();
   if(n.fase==='lobby'){if(era&&era!=='lobby'&&era!=='fim'||!antes){meuFin=null;telaDe('cmp')}if($('final').hidden){if(!antes||antes.v!==n.v){mostra();pintaCmp()}}return}
@@ -1452,7 +1524,7 @@ function quadro(now,ve){
   // reduz a resolução em aparelhos lentos
   if(document.visibilityState==='visible'&&raw<.5){slow+=raw;if(++fr===60){if(slow/60>1/30){if(hq()&&auto2){cfg.hi=cfg.hi==='ultra'?true:false;document.querySelectorAll('[data-seg=hi] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(cfg.hi)));size()}else if(pr>.8){pr=Math.max(.8,pr*.82);size()}}fr=slow=0}}
 }
-const boot=d=>{poe(d);drawSetup();size();if(ehTV)return ligaTV();const U=new URLSearchParams(location.search),c=(U.get('sala')||'').replace(/\D/g,'');if(U.get('e')==='canoa'&&cfg.esp!=='canoa'){cfg.esp='canoa';cfg.D=cfg.Ds.canoa;drawSetup()}c?abreCmp(c):telaDe('menu');window.ready3d=true;$('load').remove();requestAnimationFrame(frame)};
+const boot=d=>{poe(d);drawSetup();size();pintaArte();if(ehTV)return ligaTV();const U=new URLSearchParams(location.search),c=(U.get('sala')||'').replace(/\D/g,'');if(U.get('e')==='canoa'&&cfg.esp!=='canoa'){cfg.esp='canoa';cfg.D=cfg.Ds.canoa;drawSetup()}c?abreCmp(c):telaDe('menu');window.ready3d=true;$('load').remove();requestAnimationFrame(frame)};
 window.claude?.hot?.snapshot?.(()=>cfg);
 (document.fonts?.load?Promise.race([document.fonts.load('700 40px "Barlow Condensed"').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(()=>window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data));
 </script>
