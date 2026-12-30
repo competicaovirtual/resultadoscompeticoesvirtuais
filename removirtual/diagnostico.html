@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Diagnóstico da Raia virtual</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>body{margin:0;background:#0c2230;color:#fff;font:17px/1.45 system-ui,sans-serif;padding:24px 16px}main{max-width:620px;margin:auto}h1{font-size:34px;line-height:1.1;margin:0 0 6px}ul{list-style:none;padding:0}li{padding:14px;margin-bottom:8px;border-radius:8px;background:#ffffff1f}li b{display:block;font-size:19px}li.ok{background:#0f6b41}li.ruim{background:#a92c14}a{display:block;text-align:center;background:#e8391d;color:#fff;font-weight:700;padding:14px;border-radius:8px;text-decoration:none}</style></head>
+<body><main><h1>Diagnóstico do aparelho</h1><p>Abra esta página em cada celular ou computador antes da prova.</p><ul id="l"></ul><a href="./">Abrir a Raia virtual</a></main>
+<script type="module">
+const l=document.getElementById('l');
+async function testa(nome,f){const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=nome;s.textContent='Testando…';li.append(b,s);l.append(li);try{s.textContent=await f();li.className='ok'}catch(e){s.textContent=e.message;li.className='ruim'}}
+testa('Gráficos 3D',async()=>{const g=document.createElement('canvas').getContext('webgl2');if(!g)throw new Error('Este navegador não abre 3D. Use o Chrome atualizado.');return 'Funcionam neste aparelho.'});
+testa('Bluetooth',async()=>{const b=navigator.bluetooth;if(!b?.requestDevice)throw new Error('Não disponível. Para conectar um remo, use o Chrome no Android, Windows ou Mac.');if(b.getAvailability&&!await b.getAvailability())throw new Error('O navegador aceita, mas o Bluetooth do aparelho está desligado ou não existe.');return 'Pronto para conectar um remo.'});
+const a=await import('./rede.js?a'),c=await import('./rede.js?b');
+testa('Atletas e baterias do virtualsports',async()=>{if(!await a.online())throw new Error('O virtualsports não respondeu. Confira a internet.');const r=await a.baterias();return `${r.lista.length} baterias de remo e ${r.lista.reduce((n,b)=>n+b.atletas.length,0)} inscrições lidas.`});
+testa('Sala entre aparelhos',async()=>{const cod='teste-'+Math.random().toString(36).slice(2,9),x=await a.abreSala(cod),y=await c.abreSala(cod);if(!x.remota)throw new Error('Sem acesso ao servidor das salas.');
+  y.quando('ida',d=>y.manda('volta',d));const ts=[];for(let i=0;i<5;i++)ts.push(await new Promise((ok,no)=>{const t=performance.now(),z=setTimeout(()=>no(new Error('A sala abriu, mas as mensagens não chegaram.')),8000);x.quando('volta',d=>{if(d.i===i){clearTimeout(z);ok(performance.now()-t)}});x.manda('ida',{i})}));x.sai();y.sai();ts.sort((p,q)=>p-q);return `Mensagens indo e voltando em ${Math.round(ts[2])} ms.`});
+</script></body></html>
