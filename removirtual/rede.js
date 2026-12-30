@@ -1,0 +1,63 @@
+// virtualsports: atletas, baterias e raias.  Salas: lobby em tempo real por código.
+const URL_ = 'https://otecuxljcahtfivmthsb.supabase.co';
+// Chave pública (anon), a mesma já usada pelo site. O banco é protegido por regras de acesso.
+const CHAVE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im90ZWN1eGxqY2FodGZpdm10aHNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk0OTYxMzgsImV4cCI6MjEwNTA3MjEzOH0.NUX1C8M4Z2f38eB6EqDdgTxA-GdrWKksvKk15bcWIZg';
+const q = new URLSearchParams(location.search);
+let sbP = null;
+const sb = () => sbP ||= import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm').then(m => m.createClient(URL_, CHAVE));
+const ler = async cam => { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { const r = await fetch(`${URL_}/rest/v1/${cam}`, { headers: { apikey: CHAVE, Authorization: 'Bearer ' + CHAVE }, signal: c.signal }); if (!r.ok) throw new Error('virtualsports respondeu ' + r.status); return await r.json(); } finally { clearTimeout(t); } };
+
+let onP = null;
+/* a prévia no Claude bloqueia acesso a outros servidores; no site, funciona */
+export const online = () => onP ||= q.has('local') ? Promise.resolve(false) : ler('config?select=chave&limit=1').then(() => true, () => false);
+
+const titulo = s => String(s || '').trim().toLowerCase().replace(/(^|[\s\-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+export const nomeSite = e => `${titulo(e.first_name)} ${String(e.last_name || '').trim().toUpperCase()}`.trim();
+const GEN = { BOYS: 'Masculino', GIRLS: 'Feminino' };
+const ORDEM = [3, 4, 2, 5, 1, 6];
+/* distribui raias: respeita as do site e completa as que faltam do centro para fora, pelo melhor tempo */
+export function posiciona(lista) {
+  const r = Array(6).fill(null), sem = [];
+  for (const a of lista) a.raia >= 1 && a.raia <= 6 && !r[a.raia - 1] ? r[a.raia - 1] = a : sem.push(a);
+  sem.sort((a, b) => (a.tempo || 9e9) - (b.tempo || 9e9));
+  for (const a of sem) { const l = ORDEM.find(n => !r[n - 1]); if (l) r[l - 1] = a; }
+  return r;
+}
+export function agrupa(linhas, eventos = []) {
+  const g = new Map();
+  for (const e of linhas) { if (!e.heat) continue; const k = [e.heat, e.gender, e.category].join('|'); if (!g.has(k)) g.set(k, { id: k, heat: e.heat, genero: e.gender, cat: e.category, atletas: [] });
+    if (e.status !== 'DNS' && e.status !== 'DSQ') g.get(k).atletas.push({ eid: e.id, nome: nomeSite(e), cc: (e.country || '').toLowerCase(), raia: e.lane, tempo: e.time_ms }); }
+  const l = [...g.values()].filter(b => b.atletas.length);
+  for (const b of l) { const ev = eventos.find(v => v.sport === 'ROWING' && v.heat === b.heat && (!v.gender || v.gender === b.genero)); b.inicio = ev?.start ? new Date(ev.start) : null;
+    b.rotulo = `${titulo(b.heat)}, ${GEN[b.genero] || ''} ${b.cat || ''}`.trim(); b.feita = b.atletas.every(a => a.tempo); }
+  const nh = b => /FINAL/i.test(b.heat) ? 999 : +(b.heat.match(/\d+/)?.[0] || 500);
+  return l.sort((a, b) => (a.inicio && b.inicio ? a.inicio - b.inicio : 0) || nh(a) - nh(b) || a.heat.localeCompare(b.heat) || String(a.genero).localeCompare(String(b.genero)));
+}
+const EXEMPLO = [['HEAT 1', 'GIRLS', ['Marina SALES|RJ', 'Lia FONTES|RS', 'Nina DUARTE|SP', 'Rosa AMARAL|BA', 'Ana TELLES|DF']], ['HEAT 2', 'BOYS', ['Caio PRADO|SP', 'Ivo BARRETO|PA', 'Téo VIDAL|SC', 'Davi MOURA|PE', 'Enzo LEAL|MG']], ['FINAL', 'GIRLS', ['Lia FONTES|RS', 'Marina SALES|RJ', 'Rosa AMARAL|BA', 'Nina DUARTE|SP']]];
+export async function baterias() {
+  if (!await online()) return { exemplo: true, lista: EXEMPLO.map(([h, g, n]) => ({ id: h + g, heat: h, genero: g, cat: 'U18', rotulo: `${titulo(h)}, ${GEN[g]} U18`, inicio: null, feita: false, atletas: n.map((s, i) => ({ eid: null, nome: s.split('|')[0], uf: s.split('|')[1], cc: 'br', raia: i + 1, tempo: null })) })) };
+  const [l, c] = await Promise.all([ler('gym_entries?select=id,first_name,last_name,country,gender,category,heat,time_ms,status,lane&sport=eq.ROWING&order=id&limit=1000'), ler('config?select=valor&chave=eq.gym_schedule').catch(() => [])]);
+  return { exemplo: false, lista: agrupa(l, c?.[0]?.valor?.events || []) };
+}
+/* grava tempos: só funciona para quem entrou como administrador no site, no mesmo navegador */
+export async function gravaTempos(rs) {
+  const s = await sb(), { data: adm } = await s.rpc('is_admin'); if (!adm) throw new Error('Entre como administrador em virtualsportsresults.com/admin neste navegador e tente de novo.');
+  let n = 0; for (const r of rs) { const { data, error } = await s.from('gym_entries').update({ time_ms: Math.round(r.tempo * 1000), status: 'OK', updated_at: new Date().toISOString() }).eq('id', r.eid).select('id'); if (error) throw new Error(error.message); n += data.length; }
+  return n;
+}
+
+export const novoCodigo = () => String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+export const novoId = () => { let i; try { i = sessionStorage.getItem('raia-id'); } catch { } if (!i) { i = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('raia-id', i); } catch { } } return i; };
+/* sala.manda(tipo, dado) chega a todos os outros aparelhos com o mesmo código */
+export async function abreSala(cod) {
+  const ou = {}, S = { cod, quando(t, f) { (ou[t] ||= []).push(f); return S; } }, chega = (t, d) => ou[t]?.forEach(f => f(d));
+  if (await online()) {
+    const s = await sb(), ch = s.channel('raia-virtual-' + cod, { config: { broadcast: { self: false, ack: false } } });
+    ch.on('broadcast', { event: 'm' }, ({ payload: p }) => p && chega(p.t, p.d));
+    await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('Sem resposta do servidor da sala. Verifique a internet.')), 12000); ch.subscribe(e => { if (e === 'SUBSCRIBED') { clearTimeout(t); ok(); } else if (e === 'CHANNEL_ERROR') { clearTimeout(t); no(new Error('O servidor recusou a sala.')); } }); });
+    S.manda = (t, d) => ch.send({ type: 'broadcast', event: 'm', payload: { t, d } }); S.sai = () => s.removeChannel(ch); S.remota = true;
+  } else {
+    const b = new BroadcastChannel('raia-virtual-' + cod); b.onmessage = e => chega(e.data.t, e.data.d); S.manda = (t, d) => b.postMessage({ t, d }); S.sai = () => b.close(); S.remota = false;
+  }
+  return S;
+}
