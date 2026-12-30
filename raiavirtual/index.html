@@ -185,6 +185,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
       <label class="f" for="serie">Número de série do painel PM5<input id="serie" inputmode="numeric" maxlength="12" placeholder="Ex.: 430123456" autocomplete="off"></label>
       <button class="go" id="b-serie">Conectar este painel</button>
       <p style="margin-top:8px">O número está na etiqueta atrás do painel. No PM5, abra Connect para ligar o Bluetooth.</p>
+      <button id="b-rp3" style="width:100%;margin-bottom:8px">Conectar RP3</button>
     </div>
     <div class="so-canoa">
       <button class="go" id="b-kp">Conectar KayakPro</button>
@@ -1042,14 +1043,14 @@ function results(){
   const D=race.D,NP=nParc(D),cn=cfg.esp==='canoa',rk=ranked(),w=rk[0].fin;let pos=0,prev=-1;
   linhas=rk.map((a,i)=>{if(a.fin===null)return{a,nc:true};const c=cent(a.fin);if(c!==prev)pos=i+1;prev=c;const pc=a.fin/D*500,sp=a.splits.length===nParc(D)?a.splits.map((t,j)=>t-(a.splits[j-1]||0)):[];return{a,pos,dif:((c-cent(w))/100).toFixed(2).replace('.',','),pc,rate:Math.round(a.avgRate||0),kmh:seg1(1800/pc),wt:Math.round(2.8*(500/pc)**3),sp}});
   const reais=linhas.filter(r=>!r.nc&&r.a.fonte==='PM5').length,sims=linhas.filter(r=>r.a.sim||r.a.fonte==='SIM').length;
-  $('ressub').textContent=`${nomeProva()}, ${D} m. `+(sims===linhas.length?'Tempos simulados.':`${reais?'PM5: tempo registrado pelo próprio painel, a partir da primeira remada. ':''}${linhas.some(r=>r.a.fonte==='FTMS')?`${cn?'KayakPro e outros consoles':'Painéis de outras marcas'}: tempo medido pelo app desde a buzina, com margem de alguns décimos. `:''}${sims?`${sims} atleta(s) simulado(s).`:''}`);
+  $('ressub').textContent=`${nomeProva()}, ${D} m. `+(sims===linhas.length?'Tempos simulados.':`${reais?'PM5: tempo registrado pelo próprio painel, a partir da primeira remada. ':''}${linhas.some(r=>r.a.fonte==='FTMS')?`${cn?'KayakPro e outros consoles':'Painéis de outras marcas'}: tempo medido pelo app desde a buzina, com margem de alguns décimos. `:''}${linhas.some(r=>r.a.fonte==='RP3')?'RP3: distância calculada pelo app, em teste. ':''}${sims?`${sims} atleta(s) simulado(s).`:''}`);
   $('list').innerHTML=linhas.map((r,i)=>{const a=r.a;return`<li><span class="pos n">${r.nc?'':r.pos+'º'}</span><span class="chip" style="background:${LANES[a.lane][0]}"></span>${flag(a,innerWidth<760?30:34)||'<em></em>'}<strong>${esc(a.name)}<small>${r.nc?'Não completou':`${fmt(r.pc)} /500, ${r.rate} ${uVoga()}<span class="wt">, ${cn?r.kmh+' km/h':r.wt+' W'}</span>`}</small></strong><span class="t n">${r.nc?'NC':fmc(a.fin)}<small>${r.nc?'':i?'+'+r.dif:'vencedor'}</small></span>${r.sp?.length?`<div class="sp n">${r.sp.map((s,j)=>`<span>${D/NP*(j+1)} m ${fmt(s)}</span>`).join('')}</div>`:''}</li>`}).join('');
   table=['Posição;Raia;Atleta;UF;País;Tempo;Diferença (s);Ritmo /500 m;'+(cn?'Remadas por minuto;km/h':'Voga média;Watts')+';Fonte;'+Array.from({length:NP},(_,j)=>'Parcial '+D/NP*(j+1)+' m').join(';'),...linhas.map(r=>[r.nc?'NC':r.pos,r.a.lane+1,r.a.name.replace(/;/g,','),r.a.uf||'',(r.a.cc||'').toUpperCase(),r.nc?'':fmc(r.a.fin),r.dif||'',r.nc?'':fmt(r.pc),r.rate||'',(cn?r.kmh:r.wt)||'',r.a.fonte,...(r.sp||[]).map(fmt)].join(';'))].join('\n');
   call();vo('final',true);vo('hud',false);$('final').scrollTop=0;$('copy').textContent='Copiar tabela';$('resav').textContent='';trava?.release?.().catch(()=>{});trava=null;
   const env=gravaveis();vo('envia',modo==='org'&&env.length>0);$('envia').textContent='Enviar ao virtualsports';$('envia').dataset.ok='';$('envia').disabled=false;
   $('again').textContent=modo==='org'?(proxima()?'Próxima bateria':'Voltar à sala'):modo==='cmp'?'Voltar à sala':'Nova prova';
 }
-const gravaveis=()=>linhas.filter(r=>!r.nc&&r.a.eid&&!r.a.sim&&r.a.fonte!=='SIM');
+const gravaveis=()=>linhas.filter(r=>!r.nc&&r.a.eid&&!r.a.sim&&r.a.fonte!=='SIM'&&r.a.fonte!=='RP3');   // RP3: fora do virtualsports até ser comparado com um aparelho real
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(table);$('copy').textContent='Copiada'}catch{$('copy').textContent='Cópia bloqueada'}};
 $('envia').onclick=async()=>{const b=$('envia'),g=gravaveis();if(!b.dataset.ok){b.dataset.ok='1';b.textContent=`Confirmar: gravar ${g.length} tempo(s) no site`;$('resav').textContent='Os tempos vão aparecer na página pública e substituem os que já existirem para esses atletas nesta bateria.';return}
   b.disabled=true;try{const n=await gravaTempos(g.map(r=>({eid:r.a.eid,tempo:r.a.fin})));$('resav').textContent=`${n} tempo(s) gravado(s) no virtualsports.`;b.textContent='Enviado'}catch(e){$('resav').textContent='Não gravou: '+e.message;b.disabled=false;b.dataset.ok='';b.textContent='Enviar ao virtualsports'}};
@@ -1210,7 +1211,7 @@ $('m-org').onclick=abreOrg;
 $('prog').onclick=()=>{if(ORG.fase!=='prog'){ORG.pronto={};ORG.fase='prog';ORG.v++;ORG.vProg=ORG.v;transmite();pintaOrg();return}
   ORG.go=Date.now()+CONTA*1000+400;ORG.fins={};ORG.fase='run';ORG.v++;alinha(orgLista());larga(ORG.go);transmite()};
 function recebeTel(l){if(!Array.isArray(l))return;const now=performance.now();for(const x of l){const a=race.ath.find(k=>k.aid===x[0]);if(!a||a.fin!==null)continue;if(a.sim&&modo==='org')continue;const pace=+x[3]||0;a.tel={d:+x[1]||0,t:+x[2]||0,v:pace>40?500/pace:0,pace,rate:+x[4]||0,watts:+x[5]||0,at:now}}}
-function recebeFin(d){const a=race.ath.find(k=>k.aid===d?.aid);if(!a||!(+d.tempo>20))return;const f={tempo:+d.tempo,voga:+d.voga||0,parciais:Array.isArray(d.parciais)?d.parciais.slice(0,4).map(Number):[],fonte:['PM5','FTMS','SIM'].includes(d.fonte)?d.fonte:'',exato:!!d.exato};if(modo==='org')ORG.fins[a.aid]=f;chegou(a,f)}
+function recebeFin(d){const a=race.ath.find(k=>k.aid===d?.aid);if(!a||!(+d.tempo>20))return;const f={tempo:+d.tempo,voga:+d.voga||0,parciais:Array.isArray(d.parciais)?d.parciais.slice(0,4).map(Number):[],fonte:['PM5','FTMS','RP3','SIM'].includes(d.fonte)?d.fonte:'',exato:!!d.exato};if(modo==='org')ORG.fins[a.aid]=f;chegou(a,f)}
 
 /* ===== Competidor ===== */
 let E=null,vistoFim=-1,progV=-1,meuFin=null,queimei=false,querNome='';
@@ -1226,7 +1227,7 @@ function comRemo(r){remo=r;r.quando('estado',()=>{pintaRemo();avisaVivo()}).quan
   .quando('fim',f=>{const aid=minhaAid();if(!aid||race.state!=='run')return;meuFin={aid,...f,fonte:r.tipo};recebeFin(meuFin);sala?.manda('fin',meuFin)});pintaRemo();avisaVivo()}
 async function liga(o,b){const t=b.textContent;b.disabled=true;b.textContent='Conectando…';try{comRemo(await Remo.conectar(o))}catch(e){pintaRemo(e.name==='NotFoundError'?cfg.esp==='canoa'?'Nenhum console escolhido. Veja se o console Bluetooth está ligado e sem outro app conectado.':'Nenhum painel escolhido. Confira o número e se o Bluetooth do painel está ligado.':e.name==='SecurityError'||/permission|policy|disallowed/i.test(e.message)?'O Bluetooth é bloqueado nesta prévia. Ele funciona no site publicado; aqui, use o ergômetro simulado.':e.message)}b.disabled=false;b.textContent=t}
 $('b-serie').onclick=e=>{const n=$('serie').value.replace(/\D/g,'');if(n.length<6)return pintaRemo('Digite o número de série completo, só os números.');EU.serie=n;gEU();liga({serie:n,modo:'serie'},e.target)};
-$('b-kp').onclick=e=>liga({modo:'kayakpro'},e.target);$('b-remos').onclick=e=>liga({modo:'remos'},e.target);$('b-todos').onclick=e=>liga({modo:'todos'},e.target);
+$('b-kp').onclick=e=>liga({modo:'kayakpro'},e.target);$('b-rp3').onclick=e=>liga({modo:'rp3'},e.target);$('b-remos').onclick=e=>liga({modo:'remos'},e.target);$('b-todos').onclick=e=>liga({modo:'todos'},e.target);
 $('b-sim').onclick=()=>comRemo(new RemoSimulado());
 const avisaVivo=()=>{if(modo==='cmp'&&sala)sala.manda('vivo',{id:eu,remo:diz()})};
 $('m-cmp').onclick=()=>abreCmp();
