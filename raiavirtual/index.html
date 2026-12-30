@@ -5,6 +5,10 @@
 <title>Raia virtual</title>
 <meta name="claude:search" content="Simulador 3D de provas indoor de remo e de canoagem velocidade (caiaque K1 e canoa C1, 200, 500 e 1000 m) com até seis barcos na Lagoa Rodrigo de Freitas, no Rio. No menu, a pessoa escolhe o esporte e entra como organizador (cria sala com código, define raias e larga), como competidor (conecta PM5, KayakPro ou outro ergômetro por Bluetooth) ou vê uma demonstração. Regata virtual, corrida de ergômetro.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06304a">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="icon" href="./icones/192.png">
+<link rel="apple-touch-icon" href="./icones/192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{--ink:#0c2230;--paper:#fff;--soft:#e4eef0;--mute:#4b6572;--go:#e8391d;--sa-t:env(safe-area-inset-top,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px)}
@@ -92,6 +96,7 @@ kbd{font:600 14px/1 Barlow,sans-serif;display:inline-block;margin-left:7px;paddi
 @media(max-height:560px){#menu{justify-content:safe center;padding-block:10px}#menu h1{font-size:44px}#menu .seg{margin-bottom:8px}#menu nav{gap:6px}#menu nav button,#m-baixa{padding:6px 16px;font-size:22px}}
 
 /* transmissão */
+body.movel :is(.b-tela2,.tela2av,.so-pc,kbd){display:none!important}
 body.tv #pm{display:none!important}
 #cams,#ctl{transition:opacity .3s}
 body.tv:not(.mexe) #cams:not(:has(:focus-visible)),body.tv:not(.mexe) #ctl:not(:has(:focus-visible)){opacity:0;pointer-events:none}
@@ -167,7 +172,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
   <div class="seg so-canoa" data-seg="cl"></div><div class="seg" data-seg="D"></div><div class="seg" data-seg="sc"></div><div class="seg" data-seg="hora"></div>
   <p>Bandeira ao lado do nome</p><div class="seg" data-seg="band"></div>
   <div class="seg" data-seg="tv"></div><p class="rot">Gráficos</p><div class="seg" data-seg="hi"></div>
-  <p class="rot">Transmissão</p><button class="b-tela2" style="width:100%">Abrir segunda tela</button><p class="tela2av"></p>
+  <p class="rot so-pc">Transmissão</p><button class="b-tela2" style="width:100%">Abrir segunda tela</button><p class="tela2av"></p>
   <div class="pe"><button class="go" id="prog">Programar painéis</button></div>
 </section>
 
@@ -203,7 +208,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
   <div id="names"></div>
   <p>Bandeira ao lado do nome</p><div class="seg" data-seg="band"></div>
   <div class="seg" data-seg="tv"></div><p class="rot">Gráficos</p><div class="seg" data-seg="hi"></div>
-  <p class="rot">Transmissão</p><button class="b-tela2" style="width:100%">Abrir segunda tela</button><p class="tela2av"></p>
+  <p class="rot so-pc">Transmissão</p><button class="b-tela2" style="width:100%">Abrir segunda tela</button><p class="tela2av"></p>
   <div class="pe"><button class="go" id="start">Largar</button></div>
 </section>
 
@@ -972,11 +977,16 @@ function call(h,p,on){$('call').hidden=!h;if(h){const e=$('call').children;e[0].
 /* cena parada, com os barcos e nomes de quem já tem raia */
 function mostra(){buildCourse(cfg.D);monta(modo==='org'?orgLista():modo==='cmp'&&E?listaE():demoLista());place()}
 function telaDe(m){repl=null;hist=[];document.body.classList.remove('tv','rep','mexe');limpaTm();modo=m;race.state='setup';vo('menu',m==='menu');vo('org',m==='org');vo('cmp',m==='cmp');vo('demo',m==='demo');vo('hud',false);vo('final',false);call();age.array.fill(1);age.needsUpdate=true;speed=1;$('speed').textContent='1×';snap=true;mostra()}
+/* celular e tablet: sem o instalador do Windows e sem a segunda tela, que o Android não abre; o botão Voltar do aparelho volta de painel em vez de fechar o app */
+const movel=/Android|iPhone|iPad/i.test(navigator.userAgent)||matchMedia('(pointer:coarse) and (not (any-pointer:fine))').matches;document.body.classList.toggle('movel',movel);
+if(movel&&!ehTV){let guarda=false;const poe1=()=>{if(!guarda){guarda=true;history.pushState({raia:1},'')}};addEventListener('click',poe1,true);
+  addEventListener('popstate',()=>{guarda=false;if($('cred').open){$('cred').close();return poe1()}if(!$('menu').hidden)return history.back();
+    const v=[...document.querySelectorAll('.pn')].find(p=>!p.hidden);if(v)v.querySelector('.volta').click();else if(!$('final').hidden){saiSala();telaDe('menu')}poe1()})}
 document.querySelectorAll('.volta').forEach(b=>b.onclick=()=>{saiSala();telaDe('menu')});
 $('m-demo').onclick=()=>telaDe('demo');$('m-cred').onclick=()=>$('cred').showModal();
 
 /* DOWNLOAD do programa para Windows. A hospedagem aceita até 25 MB por arquivo, então o instalador fica em partes: a página baixa, junta e confere */
-if(!window.raiaPC&&!ehTV)fetch('./baixar/versao.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(V=>{const b=$('m-baixa'),s=b.lastChild,mb=n=>Math.round(n/1e6),txt=`Programa para Windows, versão ${V.versao}, ${mb(V.bytes)} MB`;let ab=null;s.textContent=txt;b.hidden=false;
+if(!window.raiaPC&&!ehTV&&!movel)fetch('./baixar/versao.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(V=>{const b=$('m-baixa'),s=b.lastChild,mb=n=>Math.round(n/1e6),txt=`Programa para Windows, versão ${V.versao}, ${mb(V.bytes)} MB`;let ab=null;s.textContent=txt;b.hidden=false;
   b.onclick=async()=>{if(ab)return ab.abort();ab=new AbortController();baixando=true;let n=0;const ps=[],diz=t=>{s.textContent=t};diz('Começando…');
     try{for(const p of V.partes){const r=await fetch('./baixar/'+p,{signal:ab.signal});if(!r.ok)throw new Error('parte '+r.status);const l=r.body.getReader();for(;;){const{done,value}=await l.read();if(done)break;ps.push(value);n+=value.length;b.style.setProperty('--p',n/V.bytes);diz(`Baixando ${mb(n)} de ${mb(V.bytes)} MB. Clique para cancelar.`)}}
       diz('Conferindo o arquivo…');const f=new Blob(ps,{type:'application/octet-stream'}),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!==V.sha256)throw new Error('arquivo incompleto');
