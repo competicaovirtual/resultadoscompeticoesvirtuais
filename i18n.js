@@ -13,8 +13,6 @@ const I18N_ROWS = [
     ['Language', 'Idioma', 'Idioma', 'Langue'],
     ['Exit TV mode (Esc)', 'Sair do modo TV (Esc)', 'Salir del modo TV (Esc)', 'Quitter le mode TV (Échap)'],
     ['Live Results', 'Resultados ao vivo', 'Resultados en vivo', 'Résultats en direct'],
-    ['Virtual Cycling & Virtual Rowing', 'Ciclismo Virtual e Remo Virtual', 'Ciclismo Virtual y Remo Virtual', 'Cyclisme virtuel et aviron virtuel'],
-    ['· Virtual Cycling & Virtual Rowing', '· Ciclismo Virtual e Remo Virtual', '· Ciclismo Virtual y Remo Virtual', '· Cyclisme virtuel et aviron virtuel'],
     ['Live results, schedules and start lists for virtual cycling and virtual rowing competitions.', 'Resultados ao vivo, programação e listas de largada de competições de ciclismo virtual e remo virtual.', 'Resultados en vivo, programas y listas de salida de competiciones de ciclismo virtual y remo virtual.', 'Résultats en direct, programmes et listes de départ des compétitions de cyclisme virtuel et d’aviron virtuel.'],
     ['See results', 'Ver resultados', 'Ver resultados', 'Voir les résultats'],
     ['days to go', 'dias para começar', 'días para empezar', 'jours avant le départ'],
@@ -33,8 +31,6 @@ const I18N_ROWS = [
     ['No athletes registered yet', 'Nenhum atleta inscrito ainda', 'Aún no hay atletas inscritos', 'Aucun athlète inscrit pour l’instant'],
     ['Cyclists send their height, weight and a weigh-in video before racing, and can check their approval status at any time.', 'Os ciclistas enviam altura, peso e um vídeo da pesagem antes da prova e podem consultar a aprovação a qualquer momento.', 'Los ciclistas envían su altura, peso y un vídeo del pesaje antes de la carrera y pueden consultar la aprobación en cualquier momento.', 'Les cyclistes envoient leur taille, leur poids et une vidéo de pesée avant la course et peuvent vérifier la validation à tout moment.'],
     ['Open weigh-in', 'Abrir pesagem', 'Abrir pesaje', 'Ouvrir la pesée'],
-    ['Official results page of', 'Página oficial de resultados da', 'Página oficial de resultados de', 'Page officielle des résultats de'],
-    ['Competições Virtuais Brasileiras', 'Competições Virtuais Brasileiras', 'Competiciones Virtuales Brasileñas', 'Compétitions Virtuelles Brésiliennes'],
     // ---- Results
     ['Official Results', 'Resultados oficiais', 'Resultados oficiales', 'Résultats officiels'],
     ['Live rankings by sport, gender and category. Times in HH:MM:SS.mmm.', 'Classificação ao vivo por modalidade, gênero e categoria. Tempos em HH:MM:SS.mmm.', 'Clasificación en vivo por modalidad, género y categoría. Tiempos en HH:MM:SS.mmm.', 'Classements en direct par sport, genre et catégorie. Temps en HH:MM:SS.mmm.'],
@@ -315,8 +311,6 @@ function setLang(lang) {
 function translatePage() {
     document.documentElement.lang = LOCALE;
     document.querySelectorAll('[data-lang-select]').forEach(s => { s.value = LANG; });
-    // The CVB site has the same four languages, one folder for each.
-    if (LANG !== 'pt') document.querySelectorAll('[data-cvb-link]').forEach(a => { a.href += LANG + '/'; });
     if (LANG === 'en') return;
     const skip = '#admin-panel, #finalists-modal, #video-modal, [data-event-name], [data-lang-select], script, style';
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
