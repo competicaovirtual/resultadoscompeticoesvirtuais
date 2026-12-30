@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), { execFileSync: x } = require(
   const V = require('./package.json').version, S = path.join(W, 'src'), OUT = path.join(W, 'win');
   fs.rmSync(S, { recursive: true, force: true }); fs.mkdirSync(path.join(S, 'app/lib/fontes'), { recursive: true });
   for (const f of ['main.js', 'preload.js', 'escolhe.html', 'escolhe-preload.js', 'package.json']) fs.copyFileSync(path.join(AQUI, f), path.join(S, f));
-  fs.cpSync(WEB, path.join(S, 'app'), { recursive: true });
+  fs.cpSync(WEB, path.join(S, 'app'), { recursive: true, filter: f => path.basename(f) !== 'baixar' });
   // tudo o que vinha da internet passa a ser local
   const jsm = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').match(/three\/addons\/[\w/]+\.js/g).map(m => m.slice(13)), feito = new Set();
   const copia = r => { if (feito.has(r)) return; feito.add(r); const o = path.join(N, 'three/examples/jsm', r), d = path.join(S, 'app/lib/three/jsm', r); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(o, d); for (const m of fs.readFileSync(o, 'utf8').matchAll(/from\s+'(\.[^']+)'/g)) copia(path.posix.join(path.posix.dirname(r), m[1])); };
@@ -32,5 +32,9 @@ const fs = require('fs'), path = require('path'), { execFileSync: x } = require(
   const vi = RE.Resource.VersionInfo.fromEntries(rs.entries)[0], [a, b, c] = V.split('.').map(Number); vi.setFileVersion(a, b, c, 0, 1033); vi.setProductVersion(a, b, c, 0, 1033); vi.setStringValues({ lang: 1033, codepage: 1200 }, { ProductName: 'Raia Virtual', FileDescription: 'Raia Virtual', CompanyName: 'Virtual Sports Results', LegalCopyright: 'Virtual Sports Results', InternalName: 'Raia Virtual', OriginalFilename: 'Raia Virtual.exe' }); vi.outputToResourceEntries(rs.entries);
   rs.outputResource(PE); fs.writeFileSync(path.join(OUT, 'Raia Virtual.exe'), Buffer.from(PE.generate())); fs.rmSync(path.join(OUT, 'electron.exe'));
   const saida = path.join(W, `Raia-Virtual-Instalador-${V}.exe`); x('makensis', ['-V2', `-DVERSAO=${V}`, `-DORIGEM=${OUT}`, `-DICONE=${ico}`, `-DSAIDA=${saida}`, path.join(AQUI, 'instalador.nsi')], { stdio: 'inherit' });
+  // botão DOWNLOAD do site: o instalador vai em partes de 20 MB (a Cloudflare aceita até 25 MB por arquivo); a versão anterior sai da pasta
+  const DL = path.join(WEB, 'baixar'), dados = fs.readFileSync(saida), partes = []; fs.rmSync(DL, { recursive: true, force: true }); fs.mkdirSync(DL);
+  for (let i = 0; i * 2e7 < dados.length; i++) { const n = `raia-virtual-${V}.${i + 1}.bin`; fs.writeFileSync(path.join(DL, n), dados.subarray(i * 2e7, (i + 1) * 2e7)); partes.push(n); }
+  fs.writeFileSync(path.join(DL, 'versao.json'), JSON.stringify({ versao: V, nome: path.basename(saida), bytes: dados.length, sha256: require('crypto').createHash('sha256').update(dados).digest('hex'), partes }, null, 1) + '\n');
   console.log(saida, (fs.statSync(saida).size / 1e6).toFixed(0) + ' MB');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -42,6 +42,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin-bottom:8px}label.f i
 .avis{background:#fff1c4;color:#4a3700;border-radius:6px;padding:10px 12px;font-size:15px;margin:8px 0}.avis.erro{background:#ffe1da;color:#7d1a08}.avis.bom{background:#d6f1e0;color:#0a4d2b}
 .nomes button{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:6px;text-align:left}
 .fl{display:inline-block;flex:none;width:25px;height:17.5px;border-radius:2px;background:url(./bandeiras.png) 0 0/425px 297.5px;box-shadow:0 0 0 1px #0002}
+#m-baixa{max-width:520px;width:100%;margin-top:8px;text-align:left;padding:11px 18px;font-size:26px;line-height:1.1;background:linear-gradient(#ffffff59,#ffffff59) no-repeat 0 0/calc(var(--p,0)*100%) 100%,#ffd23d;flex:none}#m-baixa span{display:block;font:500 15px/1.35 Barlow,sans-serif}
 #m-cred{align-self:flex-start;margin-top:6px;padding:0;min-height:44px;background:none;color:#fff;font:500 14px Barlow,sans-serif;text-decoration:underline;text-underline-offset:3px}
 #cred{border:0;border-radius:10px;padding:20px;max-width:min(420px,calc(100% - 32px));color:var(--ink)}#cred::backdrop{background:#06202e99}#cred h2{font-size:28px}#cred a{color:inherit}
 @media(min-width:760px){.pn{right:auto;top:0;height:auto;width:440px;border-radius:0;padding-top:24px}.pn h1{font-size:40px}}
@@ -88,7 +89,7 @@ kbd{font:600 14px/1 Barlow,sans-serif;display:inline-block;margin-left:7px;paddi
 @media(max-width:560px){#ctl{flex-direction:column;align-items:flex-end}}
 #call p{margin:8px auto 0;width:max-content;max-width:90%;background:#fff;color:var(--ink);border-radius:6px;padding:6px 14px;font-weight:500}
 @media(max-height:430px){.row{height:28px}}
-@media(max-height:560px){#menu{justify-content:safe center;padding-block:10px}#menu h1{font-size:44px}#menu .seg{margin-bottom:8px}#menu nav{gap:6px}#menu nav button{padding:6px 16px;font-size:22px}}
+@media(max-height:560px){#menu{justify-content:safe center;padding-block:10px}#menu h1{font-size:44px}#menu .seg{margin-bottom:8px}#menu nav{gap:6px}#menu nav button,#m-baixa{padding:6px 16px;font-size:22px}}
 
 /* transmissão */
 body.tv #pm{display:none!important}
@@ -147,6 +148,7 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
     <button id="m-cmp">Competidor<span>Conecta o ergômetro e entra com o código da sala</span></button>
     <button id="m-demo">Ver demonstração<span>Prova simulada, sem ergômetro nem sala</span></button>
   </nav>
+  <button id="m-baixa" hidden>DOWNLOAD<span></span></button>
   <button id="m-cred">Créditos</button>
 </section>
 
@@ -931,7 +933,7 @@ const zoom=(k,f)=>{k.r=clamp(k.r*f,6,170)};
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(view!=='auto'&&orb[view])zoom(orb[view],Math.exp(e.deltaY*.001))},{passive:false});
 
 /* ===== Interface e salas ===== */
-let abrindo=0,ultDes=0,tela2=0,speed=1,tm=[],modo='menu',sala=null,remo=null,go=0,desvio=0,trava=null;
+let baixando=false,abrindo=0,ultDes=0,tela2=0,speed=1,tm=[],modo='menu',sala=null,remo=null,go=0,desvio=0,trava=null;
 const eu=novoId(),agora=()=>Date.now()+desvio;
 const later=(f,s)=>tm.push(setTimeout(f,s));
 const limpaTm=()=>{tm.forEach(clearTimeout);tm=[]};
@@ -962,6 +964,14 @@ function mostra(){buildCourse(cfg.D);monta(modo==='org'?orgLista():modo==='cmp'&
 function telaDe(m){repl=null;hist=[];document.body.classList.remove('tv','rep','mexe');limpaTm();modo=m;race.state='setup';vo('menu',m==='menu');vo('org',m==='org');vo('cmp',m==='cmp');vo('demo',m==='demo');vo('hud',false);vo('final',false);call();age.array.fill(1);age.needsUpdate=true;speed=1;$('speed').textContent='1×';snap=true;mostra()}
 document.querySelectorAll('.volta').forEach(b=>b.onclick=()=>{saiSala();telaDe('menu')});
 $('m-demo').onclick=()=>telaDe('demo');$('m-cred').onclick=()=>$('cred').showModal();
+
+/* DOWNLOAD do programa para Windows. A hospedagem aceita até 25 MB por arquivo, então o instalador fica em partes: a página baixa, junta e confere */
+if(!window.raiaPC&&!ehTV)fetch('./baixar/versao.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(V=>{const b=$('m-baixa'),s=b.lastChild,mb=n=>Math.round(n/1e6),txt=`Programa para Windows, versão ${V.versao}, ${mb(V.bytes)} MB`;let ab=null;s.textContent=txt;b.hidden=false;
+  b.onclick=async()=>{if(ab)return ab.abort();ab=new AbortController();baixando=true;let n=0;const ps=[],diz=t=>{s.textContent=t};diz('Começando…');
+    try{for(const p of V.partes){const r=await fetch('./baixar/'+p,{signal:ab.signal});if(!r.ok)throw new Error('parte '+r.status);const l=r.body.getReader();for(;;){const{done,value}=await l.read();if(done)break;ps.push(value);n+=value.length;b.style.setProperty('--p',n/V.bytes);diz(`Baixando ${mb(n)} de ${mb(V.bytes)} MB. Clique para cancelar.`)}}
+      diz('Conferindo o arquivo…');const f=new Blob(ps,{type:'application/octet-stream'}),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!==V.sha256)throw new Error('arquivo incompleto');
+      const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=V.nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);diz('Pronto. Abra o arquivo na pasta Downloads.')}
+    catch(e){diz(e.name==='AbortError'?txt:'O download falhou. Confira a internet e clique de novo.')}b.style.setProperty('--p',0);ab=null;baixando=false}}).catch(()=>{});
 
 /* sequência comum: posiciona, atenção, largada no instante combinado */
 function alinha(lista){
@@ -1300,7 +1310,7 @@ function quadro(now,ve){
   if(!ehTV||!cenaTV())camera(dt);if(!ehTV){hud();mandaTela(vis)}
   if(!ve)return;
   /* com a segunda tela ligada, a principal desenha a 30 quadros e deixa a placa de vídeo para a transmissão; enquanto a outra abre, desenha bem menos */
-  if(!ehTV&&(abrindo||previa)){if(abrindo&&now-abrindo>25000)abrindo=0;if(now-ultDes<(abrindo?600:30))return;ultDes=now}
+  if(!ehTV&&(abrindo||previa||baixando)){if(abrindo&&now-abrindo>25000)abrindo=0;if(now-ultDes<(abrindo?600:baixando?150:30))return;ultDes=now}
   moveLancha(dt);sobrepoe(dt);if(run){pinga(dt);fly(dt)}foco();desenha();
   // reduz a resolução em aparelhos lentos
   if(document.visibilityState==='visible'&&raw<.5){slow+=raw;if(++fr===60){if(slow/60>1/30){if(hq()&&auto2){cfg.hi=cfg.hi==='ultra'?true:false;document.querySelectorAll('[data-seg=hi] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(cfg.hi)));size()}else if(pr>.8){pr=Math.max(.8,pr*.82);size()}}fr=slow=0}}

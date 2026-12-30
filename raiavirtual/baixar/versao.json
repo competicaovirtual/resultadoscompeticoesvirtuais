@@ -1,0 +1,14 @@
+{
+ "versao": "0.4.0",
+ "nome": "Raia-Virtual-Instalador-0.4.0.exe",
+ "bytes": 106970640,
+ "sha256": "03b456b450e3fc43287f462a976b05dd2d8009f63c0746217f39d024db89d5e9",
+ "partes": [
+  "raia-virtual-0.4.0.1.bin",
+  "raia-virtual-0.4.0.2.bin",
+  "raia-virtual-0.4.0.3.bin",
+  "raia-virtual-0.4.0.4.bin",
+  "raia-virtual-0.4.0.5.bin",
+  "raia-virtual-0.4.0.6.bin"
+ ]
+}
