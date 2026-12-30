@@ -1,0 +1,10 @@
+[
+ {
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.virtualsportsresults.raiavirtual",
+   "sha256_cert_fingerprints": ["5B:2E:07:DB:14:1C:8E:24:81:B9:86:2C:02:9D:70:AE:AA:30:65:CC:B8:F2:68:51:60:0A:B0:4B:D7:71:41:13"]
+  }
+ }
+]
