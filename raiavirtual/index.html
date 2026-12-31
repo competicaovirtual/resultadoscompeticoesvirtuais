@@ -185,6 +185,13 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
  #org .pe{position:static;margin:12px -22px 0;padding:12px 22px;display:grid;grid-template-columns:minmax(280px,1fr) minmax(430px,1fr) minmax(260px,.8fr);gap:18px;align-items:center;border-top:1px solid #7d98a466}#org .pe .go{min-height:72px;font-size:30px}#org{background:#0a0f0d8c}}
 @media(max-width:480px){.dvt{grid-template-columns:1fr 150px}.dvt b{font-size:64px}#dv-q canvas{width:150px;height:150px}}
 @media(max-width:1099px){#org .cab{flex-wrap:wrap}#org .sala{flex:1 1 100%;margin:0}#orel b{font-size:40px}#org .pe .ct{grid-template-columns:1fr 1fr}#org .pe .ct label{grid-column:1/-1}#org .pe .ct input{flex:1}}
+/* minhas competições */
+.pn textarea{width:100%;font:500 16px/1.45 Barlow,sans-serif;color:inherit;background:#ffffff1f;border:0;border-radius:6px;padding:10px;resize:vertical}
+#cpl{display:grid;gap:8px;margin-top:12px}#cpl article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:#ffffff14;border:1px solid #7d98a466;border-radius:10px;padding:12px 14px}#cpl b{font:700 24px/1.15 "Barlow Condensed",sans-serif}#cpl small{display:block;color:var(--mute);font-weight:500}#cpl button{padding:0 16px}
+#cp-nova,#ce-mon,#ce-mais{width:100%}#ce-b{display:grid;gap:10px;margin:10px 0}#ce-b article{background:#ffffff14;border:1px solid #7d98a466;border-radius:10px;padding:10px}#ce-b .top{display:grid;grid-template-columns:minmax(0,1fr) 108px auto;gap:6px;margin-bottom:6px}#ce-b small{display:block;margin-top:4px}
+#ced .pe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+@media(min-width:900px){.pn.largo{width:min(1080px,100vw)}.ceg{display:grid;grid-template-columns:1fr 1fr;gap:28px}}
+@media(max-width:560px){#cpl article{grid-template-columns:1fr 1fr}#cpl article>div{grid-column:1/-1}}
 /* painel do atleta */
 .vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin:10px 0}.vals div{background:#ffffff17;border-radius:8px;padding:8px 10px;font:700 23px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.vals small{display:block;font:600 13px/1.4 Barlow,sans-serif;color:#d8ca3a}
 #aq{position:fixed;inset:0;z-index:5;color:#fff;background:#0a0f0d73;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:14px;padding:calc(16px + var(--sa-t)) max(18px,var(--sa-r)) calc(16px + var(--sa-b)) max(18px,var(--sa-l))}
@@ -229,12 +236,30 @@ body.aqv #hud,body.apr :is(#cams,#ctl button:not(#stop):not(#som)),body.apr #boa
   <p id="poq" hidden>Conferindo a sua conta…</p>
 </section>
 
+<section class="pn largo" id="comps" hidden>
+  <div class="cab"><button class="volta">Voltar</button><h1>Minhas competições</h1></div>
+  <div id="cpav"></div><button class="go" id="cp-nova">CRIAR COMPETIÇÃO</button><div id="cpl"></div>
+</section>
+<section class="pn largo" id="ced" hidden>
+  <div class="cab"><button class="volta" id="ce-volta">Voltar</button><h1>Competição<small id="ce-s" role="status"></small></h1></div>
+  <div class="ceg"><div><h2>1. Dados</h2>
+    <label class="f">Nome da competição<input id="ce-nome" maxlength="70"></label>
+    <div class="par"><label class="f">Data<input type="date" id="ce-data"></label><label class="f">Esporte<select id="ce-esp"><option value="remo">Remo</option><option value="K1">Caiaque K1</option><option value="C1">Canoa C1</option></select></label>
+    <label class="f">Distância<select id="ce-D"></select></label><label class="f">Percurso<select id="ce-sc"></select></label></div>
+    <h2>2. Atletas</h2><p>Uma linha para cada atleta: nome, estado, clube. Você pode colar de uma planilha.</p>
+    <label class="f">Feminino<textarea id="ce-f" rows="6" placeholder="Marina Sales, RJ, Flamengo"></textarea></label>
+    <label class="f">Masculino<textarea id="ce-m" rows="6" placeholder="Caio Prado, SP, Clube Naval"></textarea></label></div>
+  <div><h2>3. Baterias</h2><div class="par"><label class="f">Primeira largada<input type="time" id="ce-h" value="09:00"></label><label class="f">Intervalo, em minutos<input type="number" id="ce-i" min="5" max="120" value="15"></label></div>
+    <button id="ce-mon">Montar baterias</button><p id="ce-av" role="status"></p><div id="ce-b"></div><button id="ce-mais">Adicionar bateria vazia</button></div></div>
+  <div class="pe"><button class="go" id="ce-abre">ABRIR SALA DE CONTROLE</button><button id="ce-apaga">Apagar competição</button></div>
+</section>
+
 <section class="pn" id="org" hidden>
   <div class="cab"><button class="volta">Sair</button><h1>Sala de controle<small class="qual"></small></h1>
   <div class="sala"><div><span>Código</span><div id="cod">----</div></div><button id="cp">QR code e link</button><span id="ligados" style="grid-column:1/3">Abrindo a sala…</span></div></div>
   <div id="orgav"></div>
   <div class="oc">
-  <div class="cx"><div id="peds"></div><h2>Baterias</h2><div class="seg" data-seg="esp" role="group" aria-label="Esporte"></div><div id="bats"></div><p id="batn"></p><button id="batr" style="width:100%">Atualizar lista</button></div>
+  <div class="cx"><div id="peds"></div><h2>Baterias</h2><div id="org-esp" class="seg" data-seg="esp" role="group" aria-label="Esporte"></div><div id="bats"></div><p id="batn"></p><button id="batr" style="width:100%">Atualizar lista</button></div>
   <div class="cx"><h2>Raias</h2><div id="raias"></div>
     <div class="seg"><button id="sort">Sortear raias</button><button id="tirar">Tirar quem falta</button><button id="bots">Simular vagas</button><button id="limpa">Esvaziar</button></div>
     <form class="lin" id="addf" style="grid-template-columns:minmax(0,1fr) 120px auto"><input id="addn" maxlength="40" placeholder="Nome de outro atleta" aria-label="Nome de outro atleta" autocomplete="off"><select id="addg" aria-label="Gênero"><option value="F">Feminino</option><option value="M">Masculino</option></select><button>Incluir</button></form></div>
@@ -367,13 +392,13 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import CEU from './ceu.js?v=2612301600';
 import CORPO from './corpo.js?v=2612301900';
-import * as Arte from './arte.js?v=2612312100';
+import * as Arte from './arte.js?v=2612312200';
 import GENTE from './gente.js?v=2612302130';
 import BAND from './bandeiras.js?v=2612301600';
-import {temBluetooth,Remo,RemoSimulado,remador,ritmo,nParc,WATT} from './remo.js?v=2612312100';
-import {ehAdmin,entraAdmin,saiAdmin,baterias,posiciona,gravaTempos,online,novoCodigo,novoId,abreSala} from './rede.js?v=2612312100';
+import {temBluetooth,Remo,RemoSimulado,remador,ritmo,nParc,WATT} from './remo.js?v=2612312200';
+import {ehAdmin,entraAdmin,saiAdmin,baterias,posiciona,gravaTempos,comps,gravaComp,apagaComp,leAtletas,escreveAtletas,montaBaterias,bateriasDe,online,novoCodigo,novoId,abreSala} from './rede.js?v=2612312200';
 
-import qrcode from './qr.js?v=2612312100';
+import qrcode from './qr.js?v=2612312200';
 /* ===== Prova: regras e simulação, sem nada de 3D ===== */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1220,7 +1245,7 @@ function call(h,p,on){$('call').hidden=!h;if(h){const e=$('call').children;e[0].
 
 /* cena parada, com os barcos e nomes de quem já tem raia */
 function mostra(){buildCourse(cfg.D);monta(modo==='org'?orgLista():modo==='cmp'&&E?listaE():modo==='ind'?indLista():demoLista());place()}
-function telaDe(m){vo('arte',false);arteFoco='';repl=null;hist=[];document.body.classList.remove('tv','rep','mexe');limpaTm();modo=m;race.state='setup';const cod=m==='cmp'&&!E;vo('aq',false);document.body.classList.remove('aqv','apr');go=0;vo('menu',m==='menu'||cod);menuEm(cod?2:0);vo('porta',false);vo('org',m==='org');vo('cmp',m==='cmp'&&!!E&&!conf);{const x=m==='org'||m==='demo'?$(m).querySelector('.extra'):$('mn1');x.append($('extra'));vo('extra',true)}vo('ind',m==='ind');if(m==='cmp'||m==='ind')$('erg-'+m).append($('erg'));vo('demo',m==='demo');vo('hud',false);vo('final',false);vo('falsa',false);call();age.array.fill(1);age.needsUpdate=true;speed=1;$('speed').textContent='1×';snap=true;mostra()}
+function telaDe(m){vo('arte',false);arteFoco='';repl=null;hist=[];document.body.classList.remove('tv','rep','mexe');limpaTm();modo=m;race.state='setup';const cod=m==='cmp'&&!E;vo('aq',false);document.body.classList.remove('aqv','apr');go=0;vo('menu',m==='menu'||cod);menuEm(cod?2:0);vo('porta',false);vo('comps',false);vo('ced',false);vo('org',m==='org');vo('cmp',m==='cmp'&&!!E&&!conf);{const x=m==='org'||m==='demo'?$(m).querySelector('.extra'):$('mn1');x.append($('extra'));vo('extra',true)}vo('ind',m==='ind');if(m==='cmp'||m==='ind')$('erg-'+m).append($('erg'));vo('demo',m==='demo');vo('hud',false);vo('final',false);vo('falsa',false);call();age.array.fill(1);age.needsUpdate=true;speed=1;$('speed').textContent='1×';snap=true;mostra()}
 /* celular e tablet: sem o instalador do Windows e sem a segunda tela, que o Android não abre; o botão Voltar do aparelho volta de painel em vez de fechar o app */
 const movel=/Android|iPhone|iPad/i.test(navigator.userAgent)||matchMedia('(pointer:coarse) and (not (any-pointer:fine))').matches;document.body.classList.toggle('movel',movel);
 if(movel&&!ehTV){let guarda=false;const poe1=()=>{if(!guarda){guarda=true;history.pushState({raia:1},'')}};addEventListener('click',poe1,true);
@@ -1228,7 +1253,7 @@ if(movel&&!ehTV){let guarda=false;const poe1=()=>{if(!guarda){guarda=true;histor
     const v=[...document.querySelectorAll('.pn')].find(p=>!p.hidden);if(v)v.querySelector('.volta').click();else if(!$('mn1').hidden||!$('mn2').hidden)document.querySelector('.mn:not([hidden]) .volta').click();else if(!$('final').hidden){saiSala();telaDe('menu')}poe1()})}
 /* abertura: 0 = três botões, 1 = competidor, 2 = código da competição */
 function menuEm(n){for(let i=0;i<3;i++)vo('mn'+i,i===n)}
-document.querySelectorAll('.volta').forEach(b=>b.onclick=()=>{const c=!$('mn2').hidden&&!$('menu').hidden,i=modo==='ind';if(sala&&modo==='org')muda('lobby');saiSala();conf=false;telaDe('menu');if(c||i)menuEm(1)});
+document.querySelectorAll('.volta').forEach(b=>b.onclick=()=>{const c=!$('mn2').hidden&&!$('menu').hidden,i=modo==='ind',o=modo==='org';if(sala&&o)muda('lobby');saiSala();conf=false;telaDe('menu');if(o)return abreComps();if(c||i)menuEm(1)});
 $('m-comp').onclick=()=>menuEm(1);$('m-demo').onclick=()=>telaDe('demo');$('m-cred').onclick=()=>$('cred').showModal();
 
 /* DOWNLOAD do programa para Windows. A hospedagem aceita até 25 MB por arquivo, então o instalador fica em partes: a página baixa, junta e confere */
@@ -1305,6 +1330,7 @@ function results(){
   table=['Posição;Raia;Atleta;UF;País;Tempo;Diferença (s);Ritmo /500 m;'+(cn?'Remadas por minuto;km/h':'Voga média;Watts')+';Fonte;'+(modo==='ind'?'Gênero;':'')+Array.from({length:NP},(_,j)=>'Parcial '+D/NP*(j+1)+' m').join(';'),...linhas.map(r=>[r.nc?'NC':r.pos,r.a.lane+1,r.a.name.replace(/;/g,','),r.a.uf||'',(r.a.cc||'').toUpperCase(),r.nc?'':fmc(r.a.fin),r.dif||'',r.nc?'':fmt(r.pc),r.rate||'',(cn?r.kmh:r.wt)||'',r.a.fonte,...(modo==='ind'?[GENERO[IND.gen]]:[]),...(r.sp||[]).map(fmt)].join(';'))].join('\n');
   call();vo('rever',hist.length>5&&linhas.some(r=>!r.nc));vo('final',true);vo('hud',false);$('final').scrollTop=0;$('copy').textContent='Copiar tabela';$('resav').textContent='';trava?.release?.().catch(()=>{});trava=null;
   const env=gravaveis();vo('envia',modo==='org'&&env.length>0);$('envia').textContent='Enviar ao virtualsports';$('envia').dataset.ok='';$('envia').disabled=false;
+  if(modo==='org'&&COMP&&ORG.bat)guardaRes();
   $('again').textContent=modo==='org'?(proxima()?'Próxima bateria':'Voltar à sala'):modo==='cmp'?'Voltar à sala':'Nova prova';
 }
 /* o organizador corrige um resultado; a mudança vai para todos os aparelhos */
@@ -1491,13 +1517,43 @@ $('limpa').onclick=()=>{ORG.raias.fill(null);ORG.pool=ORG.pool.filter(p=>!p.bot|
 $('bots').onclick=()=>{const liga=ORG.raias.some(a=>!a||(!at(a).id&&!at(a).bot));ORG.raias.forEach((a,l)=>{if(!liga){if(a&&at(a).bot){if(at(a).lista)at(a).bot=false;else{ORG.pool=ORG.pool.filter(p=>p.aid!==a);ORG.raias[l]=null}}return}
   if(!a){const p={aid:'s'+(++nAid),nome:cfg.names[l]||'Simulado '+(l+1),uf:cfg.ufs[l]||'',cc:'br',gen:l&1?'M':'F',eid:null,bot:true};ORG.pool.push(p);ORG.raias[l]=p.aid}else if(!at(a).id)at(a).bot=true});orgMuda()};
 $('addf').onsubmit=e=>{e.preventDefault();const n=$('addn').value.trim();if(!n)return;const p={aid:'m'+(++nAid),nome:n,uf:'',cc:'br',gen:$('addg').value,eid:null,lista:true};ORG.pool.push(p);const l=ORG.raias.indexOf(null);if(l>=0)ORG.raias[l]=p.aid;$('addn').value='';orgMuda()};
-function usaBateria(b){ORG.bat=b;ORG.pool=b.atletas.map((a,i)=>({aid:aidDe(b,a,i),id:ORG.espera[aidDe(b,a,i)]||null,gen:genDe(b),nome:a.nome,uf:a.uf||UFMEM[a.eid]||'',clube:CLUBE[a.nome]||'',cc:a.cc,eid:a.eid,raia:a.raia,tempo:a.tempo,lista:true}));ORG.raias=posiciona(ORG.pool).map(p=>p?.aid||null);
-  $('batn').textContent=`${b.atletas.length} atletas${b.inicio?', '+b.inicio.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}. ${exemplo?'Lista de exemplo.':b.atletas.some(a=>a.raia)?'Raias definidas no virtualsports.':'Raias geradas pelo melhor tempo, do centro para fora.'}`;for(const p of ORG.pool)delete ORG.espera[p.aid];ORG.seg=false;ORG.motivo='';ORG.hora=b.inicio&&+b.inicio>Date.now()+PARE?+b.inicio:0;muda('lobby');orgMuda();mandaFila()}
+function usaBateria(b){ORG.bat=b;ORG.pool=b.atletas.map((a,i)=>({aid:aidDe(b,a,i),id:ORG.espera[aidDe(b,a,i)]||null,gen:genDe(b),nome:a.nome,uf:a.uf||UFMEM[a.eid]||'',clube:a.clube||CLUBE[a.nome]||'',cc:a.cc,eid:a.eid,raia:a.raia,tempo:a.tempo,lista:true}));ORG.raias=posiciona(ORG.pool).map(p=>p?.aid||null);
+  $('batn').textContent=`${b.atletas.length} atletas${b.inicio?', '+b.inicio.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}. ${exemplo?'Lista de exemplo.':COMP?'Raias geradas pela ordem da lista, do centro para fora.':b.atletas.some(a=>a.raia)?'Raias definidas no virtualsports.':'Raias geradas pelo melhor tempo, do centro para fora.'}`;for(const p of ORG.pool)delete ORG.espera[p.aid];ORG.seg=false;ORG.motivo='';ORG.hora=b.inicio&&+b.inicio>Date.now()+PARE?+b.inicio:0;muda('lobby');orgMuda();mandaFila()}
+/* ===== Minhas competições: criar, colar os atletas, montar as baterias ===== */
+let COMP=null,CE=null,CPS=[],ceT=0;
+const dataBR=d=>d?d.split('-').reverse().join('/'):'Sem data',lePais=()=>PAISES;
+async function abreComps(){telaDe('menu');vo('menu',false);vo('comps',true);COMP=null;$('cpl').innerHTML='<p>Carregando…</p>';let r;try{r=await comps()}catch{r={lista:[]}}CPS=r.lista;
+  $('cpav').innerHTML=r.noSite?'':'<div class="avis">Por enquanto, as competições criadas ficam guardadas só neste navegador.</div>';
+  $('cpl').innerHTML=CPS.map(c=>`<article><div><b>${esc(c.nome||'Sem nome')}</b><small>${dataBR(c.data)}, ${c.esp==='remo'?'Remo':c.cl==='C1'?'Canoa C1':'Caiaque K1'}, ${+c.D} m, ${c.baterias.length} ${c.baterias.length===1?'bateria':'baterias'}</small></div><button data-ab="${esc(c.id)}" class="go">Abrir sala</button><button data-ce="${esc(c.id)}">Editar</button></article>`).join('')+`<article><div><b>Lista do virtualsportsresults</b><small>Baterias e horários já cadastrados no site</small></div><button data-ab="" class="go">Abrir sala</button></article>`}
+$('cpl').onclick=e=>{const d=e.target.dataset,c=CPS.find(x=>x.id===(d.ab||d.ce));if(d.ab==='')abreOrg();else if(d.ab&&c)salaDe(c);else if(d.ce&&c)editaComp(c)};
+$('cp-nova').onclick=()=>editaComp({id:crypto.randomUUID?.()||novoId()+Date.now().toString(36),nome:'',data:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),esp:'remo',cl:'K1',D:500,sc:cfg.sc,fem:[],masc:[],baterias:[]});
+function salaDe(c){cfg.esp=c.esp;cfg.cl=c.cl;cfg.D=cfg.Ds[c.esp]=c.D;if(PERC[c.sc])cfg.sc=c.sc;save();drawSetup();abreOrg(c)}
+function editaComp(c){CE=c;vo('comps',false);vo('ced',true);$('ced').scrollTop=0;$('ce-s').textContent='';$('ce-av').textContent='';$('ce-apaga').textContent='Apagar competição';$('ce-mon').dataset.ok='';
+  $('ce-nome').value=c.nome;$('ce-data').value=c.data;$('ce-esp').value=c.esp==='remo'?'remo':c.cl;ceD();$('ce-sc').innerHTML=Object.entries(PERC).map(([k,p])=>`<option value="${k}"${k===c.sc?' selected':''}>${esc(p.nome)}</option>`).join('');
+  $('ce-f').value=escreveAtletas(c.fem,PAISES);$('ce-m').value=escreveAtletas(c.masc,PAISES);pintaCe()}
+function ceD(){const l=DIST[CE.esp];if(!l.includes(CE.D))CE.D=l.includes(500)?500:l[0];$('ce-D').innerHTML=l.map(d=>`<option value="${d}"${d===CE.D?' selected':''}>${d} m</option>`).join('')}
+function pintaCe(){$('ce-mon').textContent='Montar baterias';$('ce-mon').dataset.ok='';$('ce-b').innerHTML=CE.baterias.map(b=>`<article data-b="${esc(b.id)}"><div class="top"><input data-c="nome" maxlength="50" value="${esc(b.nome)}" aria-label="Nome da bateria"><input data-c="hora" type="time" value="${esc(b.hora)}" aria-label="Horário da largada"><button data-x>Tirar</button></div><textarea data-c="at" rows="${Math.max(3,Math.min(7,b.atletas.length+1))}" aria-label="Atletas da bateria" placeholder="Nome, estado, clube">${esc(escreveAtletas(b.atletas,PAISES))}</textarea><small>${b.atletas.length} de 6 atletas, ${b.gen==='F'?'feminino':'masculino'}. ${b.atletas.some(a=>a.tempo)?esc('Tempos: '+[...b.atletas].filter(a=>a.tempo).sort((x,y)=>x.tempo-y.tempo).map(a=>`${a.nome} ${fmc(a.tempo/1000)}${a.sim?' (simulado)':''}`).join('; ')):''}</small></article>`).join('')}
+function salvaCe(){clearTimeout(ceT);$('ce-s').textContent='Salvando…';const c=CE;return new Promise(ok=>{ceT=setTimeout(async()=>{try{await gravaComp(c);if(CE===c)$('ce-s').textContent='Salvo'}catch(e){$('ce-s').textContent='Não salvou: '+e.message}ok()},300)})}
+$('ced').addEventListener('change',e=>{const t=e.target,v=t.value;
+  if(t.id==='ce-nome')CE.nome=v.trim();else if(t.id==='ce-data')CE.data=v;else if(t.id==='ce-esp'){CE.esp=v==='remo'?'remo':'canoa';if(v!=='remo')CE.cl=v;ceD()}else if(t.id==='ce-D')CE.D=+v;else if(t.id==='ce-sc')CE.sc=v;
+  else if(t.id==='ce-f')CE.fem=leAtletas(v,'F',UFS,PAISES);else if(t.id==='ce-m')CE.masc=leAtletas(v,'M',UFS,PAISES);
+  else if(t.dataset.c){const b=CE.baterias.find(x=>x.id===t.closest('article').dataset.b);if(t.dataset.c==='at'){const l=leAtletas(v,b.gen,UFS,PAISES);b.atletas=l.slice(0,6).map(a=>{const o=b.atletas.find(x=>x.nome===a.nome);return o?{...a,tempo:o.tempo,sim:o.sim,nc:o.nc}:a});$('ce-av').textContent=l.length>6?'Cada bateria tem no máximo 6 atletas; os que passaram ficaram de fora.':'';setTimeout(pintaCe)}else b[t.dataset.c]=v}
+  else return;salvaCe()});
+$('ce-mon').onclick=()=>{const n=CE.fem.length+CE.masc.length,b=$('ce-mon');if(!n)return void($('ce-av').textContent='Coloque os atletas primeiro.');if(CE.baterias.length&&!b.dataset.ok){b.dataset.ok='1';b.textContent='Confirmar: refazer todas';$('ce-av').textContent='As baterias e os tempos de agora serão apagados.';return}
+  CE.baterias=montaBaterias(CE.fem,CE.masc,$('ce-h').value,Math.max(5,+$('ce-i').value||15));$('ce-av').textContent=`${n} atletas em ${CE.baterias.length} ${CE.baterias.length===1?'bateria':'baterias'}.`;pintaCe();salvaCe()};
+$('ce-mais').onclick=()=>{const g=CE.baterias.at(-1)?.gen||(CE.fem.length?'F':'M');CE.baterias.push({id:Math.random().toString(36).slice(2,8),nome:'Nova bateria',gen:g,hora:'',atletas:[]});pintaCe();salvaCe()};
+$('ce-b').onclick=e=>{if(e.target.dataset.x===undefined)return;const b=e.target;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Confirmar';return}CE.baterias=CE.baterias.filter(x=>x.id!==b.closest('article').dataset.b);pintaCe();salvaCe()};
+$('ce-volta').onclick=async()=>{await salvaSe();abreComps()};const salvaSe=()=>CE.nome||CE.fem.length||CE.masc.length||CE.baterias.length?salvaCe():null;
+$('ce-abre').onclick=async()=>{if(!CE.nome){$('ce-nome').focus();$('ce-s').textContent='Falta o nome da competição';return}await salvaCe();salaDe(CE)};
+$('ce-apaga').onclick=async e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Confirmar: apagar para sempre';return}b.dataset.ok='';clearTimeout(ceT);try{await apagaComp(CE.id);abreComps()}catch(x){$('ce-s').textContent='Não apagou: '+x.message}};
+/* o resultado entra sozinho na competição */
+function guardaRes(){const b=COMP.baterias.find(x=>`${COMP.id}_${x.id}_`===ORG.bat.id);if(!b)return;const lb=lista.find(x=>x.id===ORG.bat.id);b.atletas.forEach((a,i)=>{const w=race.ath.find(x=>x.aid===aidDe(ORG.bat,a,i));if(!w||w.sim)return;a.tempo=w.fin!==null&&!w.nc&&!w.dsq?mil(w.fin):null;a.nc=!a.tempo;a.sim=w.fonte==='SIM';if(lb)lb.atletas[i].tempo=a.tempo});if(lb)lb.feita=b.atletas.every(a=>a.tempo||a.nc);
+  gravaComp(COMP).then(()=>$('resav').textContent='Tempos guardados na competição.',e=>$('resav').textContent='Os tempos não foram guardados: '+e.message)}
 let UFMEM={},CLUBE={};try{CLUBE=JSON.parse(localStorage.getItem('raia-clubes')||'{}')}catch{}
 const proxima=()=>{const i=lista.findIndex(b=>b.id===ORG.bat?.id);return i>=0?lista[i+1]||null:null};
-async function carregaBat(){$('batn').textContent='Carregando do virtualsports…';
-  try{const r=await baterias(cfg.esp);lista=r.lista;exemplo=r.exemplo;$('batn').textContent='';
-    if(!exemplo&&!lista.length)$('batn').textContent=`O virtualsports ainda não tem baterias de ${cfg.esp==='canoa'?'canoagem':'remo'}. Use a prova avulsa: inclua os nomes ou aceite os pedidos de quem entrar com o código.`;
+async function carregaBat(){$('batn').textContent='Carregando as baterias…';vo('org-esp',!COMP);
+  try{const r=COMP?{exemplo:false,lista:bateriasDe(COMP)}:await baterias(cfg.esp);lista=r.lista;exemplo=r.exemplo;$('batn').textContent='';
+    if(!exemplo&&!lista.length)$('batn').textContent=COMP?'Esta competição ainda não tem baterias. Use a prova avulsa ou volte e monte as baterias.':`O virtualsports ainda não tem baterias de ${cfg.esp==='canoa'?'canoagem':'remo'}. Use a prova avulsa: inclua os nomes ou aceite os pedidos de quem entrar com o código.`;
     if(!ORG.bat){const h=Date.now(),p=lista.find(b=>b.inicio&&b.inicio>h-36e5&&!b.feita)||lista.find(b=>!b.feita);if(p)usaBateria(p);else if(!exemplo&&lista.length)$('batn').textContent='Todas as baterias já têm tempos. Escolha uma na lista ou monte uma prova avulsa.'}
     if(exemplo)$('batn').textContent='Baterias de exemplo: esta tela está sem acesso ao virtualsports.'}
   catch(e){lista=[];$('batn').textContent='Não foi possível ler o virtualsports: '+e.message}
@@ -1506,7 +1562,7 @@ $('batr').onclick=carregaBat;
 $('bats').onclick=e=>{const q=e.target.closest('[data-qr]');if(q)return divulga(q.dataset.qr);const k=e.target.closest('[data-b]');if(!k)return;const b=lista.find(x=>x.id===k.dataset.b);if(b){if(b.id!==ORG.bat?.id)usaBateria(b)}else{ORG.bat=null;ORG.pool=ORG.pool.filter(p=>p.id);ORG.raias=ORG.raias.map(a=>at(a)?a:null);$('batn').textContent='';ORG.hora=0;ORG.seg=false;muda('lobby');orgMuda();mandaFila()}};
 $('peds').onclick=e=>{const{ac:a,rec:n}=e.target.dataset,p=ORG.ped.find(x=>x.id===(a||n));if(!p)return;ORG.ped=ORG.ped.filter(x=>x!==p);if(n)ORG.neg=[...ORG.neg.slice(-20),p.id];else{const l=ORG.raias.findIndex(a=>!a||at(a)?.bot&&!at(a).lista);if(l<0){ORG.ped.push(p);return orgAv('As seis raias estão ocupadas. Tire alguém antes de aceitar.')}orgAv('');const q={aid:'c'+(++nAid),nome:p.nome,uf:p.uf,cc:p.cc,gen:p.gen,clube:p.clube,eid:null,id:p.id,lista:true};ORG.pool.push(q);ORG.raias[l]=q.aid}orgMuda()};
 /* divulgação: código, link e QR code da competição ou de uma bateria */
-let dvB=null;const dvNome=()=>dvB?dvB.rotulo:'Competição';
+let dvB=null;const dvNome=()=>dvB?dvB.rotulo:COMP?.nome||'Competição';
 function qrTela(txt,q=8){const x=qrcode(0,'M');x.addData(txt);x.make();const n=x.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*q;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#0a0f0d';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(x.isDark(i,j))g.fillRect((j+4)*q,(i+4)*q,q,q);return c}
 function divulga(id){dvB=lista.find(b=>b.id===id)||null;const c=dvB?codBat(dvB.id):sala?.cod;if(!c)return;$('dv').dataset.c=c;$('dv-n').textContent=dvNome();$('dv-c').textContent=c;$('dv-l').textContent=linkDe(c).replace(/^https?:\/\//,'');$('dv-q').replaceChildren(qrTela(linkDe(c)));$('dv-cp').textContent='Copiar o link';if(!$('dv').open)$('dv').showModal()}
 $('cp').onclick=()=>divulga('');
@@ -1518,11 +1574,11 @@ $('dv-ct').onclick=async()=>{const k=$('dv').dataset.c,W=1240,H=1754,c=document.
   const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=`raia-virtual-${k}.png`;a.click()};
 function orgAv(t,c='erro'){$('orgav').innerHTML=t?`<div class="avis ${c}">${esc(t)}</div>`:''}
 /* a sala de controle é só para administrador do virtualsportsresults; sem internet ou em teste local, abre direto */
-$('m-org').onclick=async()=>{telaDe('menu');vo('menu',false);vo('porta',true);vo('pof',false);vo('poq',true);$('poav').innerHTML='';let ok=false;try{ok=!await online()||await ehAdmin()}catch{}if($('porta').hidden)return;if(ok)return abreOrg();vo('poq',false);vo('pof',true);$('po-e').focus()};
-$('pof').onsubmit=async e=>{e.preventDefault();const b=$('po-b');b.disabled=true;b.textContent='Entrando…';try{await entraAdmin($('po-e').value.trim(),$('po-s').value);if(!$('porta').hidden)abreOrg()}catch(x){$('poav').innerHTML=`<div class="avis erro">${esc(x.message)}</div>`}$('po-s').value='';b.disabled=false;b.textContent='Entrar'};
+$('m-org').onclick=async()=>{telaDe('menu');vo('menu',false);vo('porta',true);vo('pof',false);vo('poq',true);$('poav').innerHTML='';let ok=false;try{ok=!await online()||await ehAdmin()}catch{}if($('porta').hidden)return;if(ok)return abreComps();vo('poq',false);vo('pof',true);$('po-e').focus()};
+$('pof').onsubmit=async e=>{e.preventDefault();const b=$('po-b');b.disabled=true;b.textContent='Entrando…';try{await entraAdmin($('po-e').value.trim(),$('po-s').value);if(!$('porta').hidden)abreComps()}catch(x){$('poav').innerHTML=`<div class="avis erro">${esc(x.message)}</div>`}$('po-s').value='';b.disabled=false;b.textContent='Entrar'};
 /* o código da competição se repete de um dia para o outro; se outra sala estiver usando, troca */
 async function salaLivre(){for(let k=0;k<5;k++){if(!CODS.geral||k){CODS.geral=novoCodigo();gCods()}const s=await abreSala(CODS.geral);let oc=false,pr=true;s.quando('estado',()=>{if(pr)oc=true}).quando('vai',()=>{if(pr)oc=true});s.manda('oi',{id:eu});await new Promise(r=>setTimeout(r,900));pr=false;if(!oc)return s;s.sai()}throw new Error('Não achei um código livre.')}
-async function abreOrg(){telaDe('org');desvio=0;Object.assign(ORG,{pool:[],ap:{},bat:null,hora:0,seg:false,motivo:'',ped:[],neg:[],espera:{}});ORG.raias.fill(null);muda('lobby');pintaOrg();orgAv('');$('ligados').textContent='Abrindo a sala…';$('cod').textContent='----';carregaBat();
+async function abreOrg(c=null){COMP=c;telaDe('org');$('org').querySelector('h1').firstChild.textContent=c?.nome||'Sala de controle';desvio=0;Object.assign(ORG,{pool:[],ap:{},bat:null,hora:0,seg:false,motivo:'',ped:[],neg:[],espera:{}});ORG.raias.fill(null);muda('lobby');pintaOrg();orgAv('');$('ligados').textContent='Abrindo a sala…';$('cod').textContent='----';carregaBat();
   try{const s=await salaLivre();if(modo!=='org')return s.sai();sala=s;$('cod').textContent=s.cod;if(!s.remota)orgAv('Teste local: a sala só funciona entre abas deste navegador.','');abrePortas();
     s.quando('querArte',mandaPac).quando('oi',()=>{transmite();mandaFila()}).quando('ping',d=>s.manda('pong',{id:d.id,c:d.c,o:Date.now()}))
     .quando('vivo',d=>{if(!d?.id)return;const novo=!ORG.ap[d.id];ORG.ap[d.id]={em:Date.now(),pr:!!d.pr,remo:d.remo&&{nome:String(d.remo.nome).slice(0,40),ligado:!!d.remo.ligado,serie:String(d.remo.serie||'').slice(0,24)}};if(d.pg)chegaPg(d.id,d.pg);if(novo)transmite();pintaSitu()})
@@ -1740,7 +1796,7 @@ function quadro(now,ve){
   // reduz a resolução em aparelhos lentos
   if(document.visibilityState==='visible'&&raw<.5){slow+=raw;if(++fr===60){if(slow/60>1/30){if(hq()&&auto2){cfg.hi=cfg.hi==='ultra'?true:false;document.querySelectorAll('[data-seg=hi] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(cfg.hi)));size()}else if(pr>.8){pr=Math.max(.8,pr*.82);size()}}fr=slow=0}}
 }
-const boot=d=>{poe(d);drawSetup();size();pintaArte();if(ehTV)return ligaTV();const U=new URLSearchParams(location.search),c=(U.get('sala')||'').replace(/\D/g,'');if(U.get('e')==='canoa'&&cfg.esp!=='canoa'){cfg.esp='canoa';cfg.D=cfg.Ds.canoa;drawSetup()}/^\d{4}$/.test(c)?setTimeout(()=>abreCmp(c),0):0;telaDe('menu');window.ready3d=true;$('load').remove();requestAnimationFrame(frame)};
+const boot=d=>{poe(d);drawSetup();size();pintaArte();if(ehTV)return ligaTV();const U=new URLSearchParams(location.search),c=(U.get('sala')||'').replace(/\D/g,'');if(U.get('e')==='canoa'&&cfg.esp!=='canoa'){cfg.esp='canoa';cfg.D=cfg.Ds.canoa;drawSetup()}/^\d{4}$/.test(c)?setTimeout(()=>abreCmp(c),0):0;telaDe('menu');window.ready3d=true;if(U.has('org'))$('m-org').click();$('load').remove();requestAnimationFrame(frame)};
 window.claude?.hot?.snapshot?.(()=>cfg);
 (document.fonts?.load?Promise.race([document.fonts.load('700 40px "Barlow Condensed"').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(()=>terreno(cfg.sc)).then(()=>window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data));
 </script>

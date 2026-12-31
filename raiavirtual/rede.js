@@ -57,6 +57,34 @@ export async function gravaTempos(rs) {
   return n;
 }
 
+/* competições criadas pelo organizador: no banco do site quando a tabela existir; senão, neste navegador */
+const GUARDA = 'raia-comps', locais = () => { try { return JSON.parse(localStorage.getItem(GUARDA)) || []; } catch { return []; } };
+let noSite = false;
+export async function comps() {
+  let site = null; if (await online()) try { const { data, error } = await (await sb()).from('rv_competicoes').select('id,dados').order('updated_at', { ascending: false }).limit(200); if (!error) site = data.map(r => ({ ...r.dados, id: r.id })); } catch { }
+  noSite = !!site; const l = locais(); return { noSite, lista: site ? [...site, ...l.filter(c => !site.some(x => x.id === c.id))] : l };
+}
+export async function gravaComp(c) {
+  if (noSite) { const { error } = await (await sb()).from('rv_competicoes').upsert({ id: c.id, dados: c, updated_at: new Date().toISOString() }); if (error) throw new Error(error.message); localStorage.setItem(GUARDA, JSON.stringify(locais().filter(x => x.id !== c.id))); }
+  else localStorage.setItem(GUARDA, JSON.stringify([c, ...locais().filter(x => x.id !== c.id)]));
+}
+export async function apagaComp(id) { if (noSite) { const { error } = await (await sb()).from('rv_competicoes').delete().eq('id', id); if (error) throw new Error(error.message); } localStorage.setItem(GUARDA, JSON.stringify(locais().filter(x => x.id !== id))); }
+/* uma linha por atleta: nome, estado (ou país), clube, em qualquer separador */
+export function leAtletas(txt, gen, ufs, paises = []) {
+  const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  return String(txt).split(/\n/).map(l => { const p = l.split(/[,;\t]/).map(x => x.trim()).filter(Boolean); if (!p.length) return null; const a = { nome: p[0].replace(/^\d+[.)º-]?\s+/, '').slice(0, 46), uf: '', cc: 'br', clube: '', gen };
+    for (const x of p.slice(1)) { const u = x.toUpperCase(), k = paises.find(q => plano(q[1]) === plano(x)); if (!a.uf && ufs.includes(u)) a.uf = u; else if (k) a.cc = k[0]; else if (!a.clube) a.clube = x.slice(0, 40); } if (a.cc !== 'br') a.uf = ''; return a.nome ? a : null; }).filter(Boolean);
+}
+export const escreveAtletas = (l, paises = []) => l.map(a => [a.nome, a.uf || (a.cc !== 'br' ? paises.find(q => q[0] === a.cc)?.[1] : ''), a.clube].filter(Boolean).join(', ')).join('\n');
+const soma = (h, m) => { const t = (+h.slice(0, 2) * 60 + +h.slice(3, 5) + m) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+/* divide em baterias de até 6, com tamanhos parecidos */
+export function montaBaterias(fem, masc, hora, passo) {
+  const r = []; for (const [g, l, n] of [['F', fem, 'Feminino'], ['M', masc, 'Masculino']]) { const q = Math.ceil(l.length / 6); let i = 0; for (let k = 0; k < q; k++) { const t = Math.ceil((l.length - i) / (q - k)); r.push({ id: Math.random().toString(36).slice(2, 8), nome: q > 1 ? `Bateria ${k + 1}, ${n}` : `Final, ${n}`, gen: g, hora: hora ? soma(hora, r.length * passo) : '', atletas: l.slice(i, i += t).map(a => ({ ...a })) }); } }
+  return r;
+}
+/* no formato que a sala de controle já usa */
+export const bateriasDe = c => c.baterias.map(b => ({ id: `${c.id}_${b.id}_`, heat: b.nome, genero: b.gen === 'F' ? 'GIRLS' : 'BOYS', cat: '', rotulo: b.nome, inicio: c.data && b.hora ? new Date(`${c.data}T${b.hora}:00`) : null, feita: b.atletas.length > 0 && b.atletas.every(a => a.tempo || a.nc), atletas: b.atletas.map(a => ({ eid: null, nome: a.nome, uf: a.uf, cc: a.cc, clube: a.clube, raia: null, tempo: a.tempo || null })) }));
+
 export const novoCodigo = () => String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
 export const novoId = () => { let i; try { i = sessionStorage.getItem('raia-id'); } catch { } if (!i) { i = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('raia-id', i); } catch { } } return i; };
 /* sala.manda(tipo, dado) chega a todos os outros aparelhos com o mesmo código */
