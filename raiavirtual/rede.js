@@ -69,6 +69,13 @@ export async function gravaComp(c) {
   else localStorage.setItem(GUARDA, JSON.stringify([c, ...locais().filter(x => x.id !== c.id)]));
 }
 export async function apagaComp(id) { if (noSite) { const { error } = await (await sb()).from('rv_competicoes').delete().eq('id', id); if (error) throw new Error(error.message); } localStorage.setItem(GUARDA, JSON.stringify(locais().filter(x => x.id !== id))); }
+/* artes de cada competição, em tabela própria: são pesadas e só são lidas quando a competição abre */
+const tabArte = async () => { if (!noSite) throw new Error('sem banco'); return (await sb()).from('rv_artes'); };
+export const bancoArte = {
+  async le(id) { const { data, error } = await (await tabArte()).select('dados').eq('id', id).maybeSingle(); if (error) throw new Error(error.message); return data?.dados || null; },
+  async grava(id, dados) { const { error } = await (await tabArte()).upsert({ id, dados, updated_at: new Date().toISOString() }); if (error) throw new Error(error.message); },
+  async apaga(id) { const { error } = await (await tabArte()).delete().eq('id', id); if (error) throw new Error(error.message); }
+};
 /* uma linha por atleta: nome, estado (ou país), clube, em qualquer separador */
 export function leAtletas(txt, gen, ufs, paises = []) {
   const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
