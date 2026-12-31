@@ -1,14 +1,14 @@
 {
- "versao": "0.6.0",
- "nome": "Raia-Virtual-Instalador-0.6.0.exe",
- "bytes": 111650933,
- "sha256": "23085f93b8241b66cca4265f12a3cca80d5dc27ed300910b5230b3da3fe763fe",
+ "versao": "0.6.1",
+ "nome": "Raia-Virtual-Instalador-0.6.1.exe",
+ "bytes": 111611872,
+ "sha256": "b1bd6a41693db15b0b5746620b62011a9a1fde4be180ce556e0132ad54867206",
  "partes": [
-  "raia-virtual-0.6.0.1.bin",
-  "raia-virtual-0.6.0.2.bin",
-  "raia-virtual-0.6.0.3.bin",
-  "raia-virtual-0.6.0.4.bin",
-  "raia-virtual-0.6.0.5.bin",
-  "raia-virtual-0.6.0.6.bin"
+  "raia-virtual-0.6.1.1.bin",
+  "raia-virtual-0.6.1.2.bin",
+  "raia-virtual-0.6.1.3.bin",
+  "raia-virtual-0.6.1.4.bin",
+  "raia-virtual-0.6.1.5.bin",
+  "raia-virtual-0.6.1.6.bin"
  ]
 }
