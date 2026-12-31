@@ -1,16 +1,17 @@
 // Artes do evento: imagens PNG e JPG enviadas para as placas, faixas, bandeiras, o barco de arbitragem e a transmissão.
 // Cada item tem o seu tamanho; a imagem é recortada das bordas vazias e encaixada sem esticar.
+// Itens com `fila` são faixas: vários patrocinadores lado a lado, em sequência que se repete. `vezes`: quantos trechos cabem na textura da cena.
 // Itens com `pos` são grupos de bandeiras: cada posição aceita um país, um estado ou uma imagem.
 import BAND from './bandeiras.js?v=2612301600';
 export const ITENS = [
   { k: 'placas', n: 'Placas laterais: patrocinadores', onde: 'Grupos de três, dos dois lados do percurso', w: 1024, h: 170, pos: 12, col: 3, lista: true, bg: '#0b3d2b', fg: '#ffffff', txt: 'RAIA VIRTUAL' },
-  { k: 'portico', n: 'Pórtico de chegada', onde: 'Faixa sobre a linha de chegada', w: 4096, h: 184, bg: '#009e69', fg: '#ffffff', txt: 'CHEGADA' },
+  { k: 'portico', n: 'Pórtico de chegada', onde: 'Faixa sobre a linha de chegada', w: 4096, h: 184, pos: 8, lista: true, fila: true, bg: '#009e69', fg: '#ffffff', txt: 'CHEGADA' },
   { k: 'deck', n: 'Bandeiras do deck de largada', onde: 'Uma atrás de cada raia', w: 512, h: 358, pos: 6, col: 3, bg: '#ffffff', fg: '#0b3d2b', txt: '' },
-  { k: 'deckfaixa', n: 'Faixa do deck de largada', onde: 'Em toda a frente do deck', w: 4096, h: 64, bg: '#0b3d2b', fg: '#ffffff', txt: 'RAIA VIRTUAL' },
+  { k: 'deckfaixa', n: 'Faixa do deck de largada', onde: 'Em toda a frente do deck', w: 4096, h: 64, pos: 8, lista: true, fila: true, bg: '#0b3d2b', fg: '#ffffff', txt: 'RAIA VIRTUAL' },
   { k: 'mastros', n: 'Bandeiras ao lado do deck de largada', onde: 'Quatro de cada lado, na largada', w: 512, h: 358, pos: 8, col: 4, bg: '#ffffff', fg: '#0b3d2b', txt: '' },
   { k: 'bandeiras', n: 'Bandeiras da chegada', onde: 'Quatro de cada lado, depois da linha', w: 512, h: 358, pos: 8, col: 4, bg: '#ffffff', fg: '#0b3d2b', txt: '' },
   { k: 'distancia', n: 'Placas de distância', onde: 'A metragem continua aparecendo ao lado da arte', w: 1024, h: 308, bg: '#ffffff', fg: '#0c2230', txt: '' },
-  { k: 'faixa', n: 'Faixa da arquibancada', onde: 'Em toda a frente do público', w: 1536, h: 154, bg: '#0b3d2b', fg: '#ffffff', txt: 'RAIA VIRTUAL' },
+  { k: 'faixa', n: 'Faixa da arquibancada', onde: 'Em toda a frente do público', w: 1536, h: 154, pos: 8, lista: true, fila: true, vezes: 4, bg: '#0b3d2b', fg: '#ffffff', txt: 'RAIA VIRTUAL' },
   { k: 'barco', n: 'Barco de acompanhamento', onde: 'Nos dois lados do barco do árbitro', w: 1024, h: 120, bg: '#f4f5f3', fg: '#0c2230', txt: 'ÁRBITRO' },
   { k: 'logo', n: 'Logo do evento', onde: 'Na transmissão, na tela de espera e no resultado', w: 600, h: 300, bg: '', fg: '#0c2230', txt: '' }
 ];
@@ -59,23 +60,35 @@ function pronta(b) { if (!PRONTAS.has(b)) { const im = new Image(); PRONTAS.set(
 let daRaia = () => null; export const raias = f => daRaia = f;      // bandeira do atleta de cada raia
 /* o que está em uma posição: a escolha dela, a de todas ou o padrão */
 export const naPos = (k, p) => (p == null ? null : artes[k]?.pos?.[p]) || artes[k]?.todas || (k === 'deck' ? { b: 'auto' } : null);
-/* patrocinadores das placas, em ordem, sem buracos */
-export const patros = () => Object.entries(artes.placas?.pos || {}).sort((a, b) => a[0] - b[0]).map(e => e[1]).filter(a => a?.im);
+/* patrocinadores de um item, em ordem, sem buracos */
+export const patros = (k = 'placas') => Object.entries(artes[k]?.pos || {}).sort((a, b) => a[0] - b[0]).map(e => e[1]).filter(a => a?.im);
 /* itens retirados da raia */
 let fora = new Set(), minhaFora = fora; export const visto = (k, p) => !fora.has(k) && !(p != null && !item(k).lista && naPos(k, p)?.b === 'nada');
 export function alterna(k) { const n = new Set(minhaFora); n.has(k) ? n.delete(k) : n.add(k); minhaFora = fora = n; artes = minhas; guarda(); avisa(k); }
 const lerFora = v => new Set((Array.isArray(v?._fora) ? v._fora : []).filter(k => item(k)));
 export function pintaBand(g, k, p, x, y, w, h) {
-  const i = item(k); if (i.lista) { const a = patros()[p]; g.fillStyle = a?.cor || contraste(i.bg, a); g.fillRect(x, y, w, h); if (a) return encaixa(g, a, x, y, w, h); escreve(g, i.txt, x, y, w, h, i.fg); g.fillStyle = '#c3b422'; g.fillRect(x, y + h * .93, w, h * .07); return; }
+  const i = comFundo(k); if (i.lista) { const a = patros(k)[p]; g.fillStyle = i.fu || a?.cor || contraste(i.bg, a); g.fillRect(x, y, w, h); if (a) return encaixa(g, a, x, y, w, h); escreve(g, i.txt, x, y, w, h, i.fg); g.fillStyle = '#c3b422'; g.fillRect(x, y + h * .93, w, h * .07); return; }
   const a = naPos(k, p); g.fillStyle = CORES[p % 6]; g.fillRect(x, y, w, h); if (!a) return;
   if (a.b === 'nada') { g.clearRect(x, y, w, h); return; } if (a.b) { const b = a.b === 'auto' ? daRaia(p) : a.b, im = b && pronta(b); if (im) g.drawImage(im, x, y, w, h); return; }
   g.fillStyle = a.cor || contraste(i.bg, a); g.fillRect(x, y, w, h); encaixa(g, a, x, y, w, h);
 }
+/* cor de fundo escolhida para uma faixa; o texto padrão fica claro ou escuro conforme ela */
+const HEX = /^#[0-9a-f]{6}$/, escura = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11 < 150; };
+const comFundo = k => { const i = item(k), f = artes[k]?.fundo; return f ? { ...i, bg: f, fu: f, fg: escura(f) ? '#ffffff' : '#0a0f0d' } : i; };
+export const fundoDe = k => artes[k]?.fundo || item(k).bg;
+export function fundo(k, c) { const r = { ...minhas }; if (c && HEX.test(c)) r[k] = { pos: {}, ...r[k], fundo: c }; else if (r[k]) { const { fundo: _, ...v } = r[k]; if (Object.keys(v.pos).length) r[k] = v; else delete r[k]; } minhas = artes = r; guarda(); avisa(k); }
+/* patrocinadores lado a lado: cada um ocupa o espaço da sua marca, e a sequência se repete até encher a faixa */
+function emFila(g, i, l, x, y, w, h) {
+  const L = l.map(a => a.r[2] / a.r[3] * h * .8 + h * .5), t = L.reduce((s, v) => s + v, 0), n = Math.max(1, Math.floor(w / t)), e = w / (n * t); let p = x;
+  for (let v = 0; v < n; v++) l.forEach((a, j) => { const f = p + L[j] * e, x0 = Math.round(p), W = Math.round(f) - x0; g.fillStyle = i.fu || a.cor || contraste(i.bg, a); g.fillRect(x0, y, W, h); encaixa(g, { ...a, modo: 'inteira' }, x0, y, W, h); p = f; });
+}
 /* desenha um item no tamanho pedido, com a arte enviada ou com o visual padrão */
 export function pinta(g, k, w, h, texto) {
-  const i = item(k), a = artes[k]; g.clearRect(0, 0, w, h);
-  if (i.pos) { const lw = w / i.col, lh = h / Math.ceil(i.pos / i.col); for (let p = 0; p < i.pos; p++) pintaBand(g, k, p, p % i.col * lw, Math.floor(p / i.col) * lh, lw, lh); return; }
-  const bg = a?.cor || contraste(i.bg, a); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
+  const i = comFundo(k), l = i.fila ? patros(k) : null, a = l ? l[0] : artes[k], q = i.vezes ? Math.round(w / h / (i.w / i.h)) : 1; g.clearRect(0, 0, w, h);
+  if (l?.length > 1) { if (k !== 'portico') return emFila(g, i, l, 0, 0, w, h); const m = h * 5, d = (w - m) / 2; emFila(g, i, l, 0, 0, d, h); emFila(g, i, l, d + m, 0, d, h); g.fillStyle = i.bg; g.fillRect(d, 0, m, h); return escreve(g, i.txt, d, 0, m, h, i.fg); }
+  if (q > 1) { const c = document.createElement('canvas'); c.width = Math.round(w / q); c.height = h; pinta(c.getContext('2d'), k, c.width, h); for (let n = 0; n < q; n++) g.drawImage(c, n * w / q, 0); return; }
+  if (i.pos && !i.fila) { const lw = w / i.col, lh = h / Math.ceil(i.pos / i.col); for (let p = 0; p < i.pos; p++) pintaBand(g, k, p, p % i.col * lw, Math.floor(p / i.col) * lh, lw, lh); return; }
+  const bg = i.fu || a?.cor || contraste(i.bg, a); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
   if (k === 'distancia') { if (!a) return escreve(g, texto || '500 m', 0, 0, w, h, i.fg); const l = w * .60; encaixa(g, a, 0, 0, l, h); g.fillStyle = i.bg; g.fillRect(l, 0, w - l, h); return escreve(g, texto || '500 m', l, 0, w - l, h, i.fg, .62); }
   if (!a) { if (i.txt) escreve(g, i.txt, 0, 0, w, h, i.fg); if (i.bg === '#0b3d2b') { g.fillStyle = '#c3b422'; g.fillRect(0, h * .93, w, h * .07); } return; }
   if (k === 'portico' && a.modo === 'inteira') { const m = h * 5; g.fillStyle = i.bg; g.fillRect((w - m) / 2, 0, m, h); escreve(g, i.txt, (w - m) / 2, 0, m, h, i.fg); for (const x of [0, (w + m) / 2]) encaixa(g, { ...a, modo: 'repete' }, x, 0, (w - m) / 2, h); return; }
@@ -95,7 +108,7 @@ const guarda = () => { const k = dono || 'v1', v = { ...limpa(minhas, minhaFora)
 async function manda() { clearTimeout(tS); const p = pend; pend = null; if (!p || !site) return; try { await site.grava(p.k.slice(2), p.v); noSite = true; } catch { noSite = false; } guardou(); }
 let guardou = () => { }; export const aoGuardar = f => guardou = f;
 const umLimpo = v => v.b ? { b: v.b } : { src: v.src, modo: v.modo, ...(v.arq ? { arq: v.arq } : {}) };
-const cada = (v, f) => v.src || v.b ? f(v) : { ...(v.todas ? { todas: f(v.todas) } : {}), pos: Object.fromEntries(Object.entries(v.pos || {}).map(([p, x]) => [p, f(x)])) };
+const cada = (v, f) => v.src || v.b ? f(v) : { ...(v.todas ? { todas: f(v.todas) } : {}), ...(v.fundo ? { fundo: v.fundo } : {}), pos: Object.fromEntries(Object.entries(v.pos || {}).map(([p, x]) => [p, f(x)])) };
 export const limpa = (a, f = fora) => ({ ...Object.fromEntries(Object.entries(a).map(([k, v]) => [k, cada(v, umLimpo)])), _fora: [...f], _v: 2 });
 let avisa = () => { }; export const aoMudar = f => avisa = f;
 async function um(k, x) {
@@ -106,10 +119,12 @@ async function um(k, x) {
 async function monta(v) {
   if (v && !v._v) { v = { ...v }; if (v.bandeiras && !v.mastros) v.mastros = v.bandeiras; if (v.placas?.src) v.placas = { pos: { 0: v.placas } }; }      // versões até a 0.5
   const r = {}; for (const i of ITENS) {
-    const x = v?.[i.k]; if (!x) continue; if (!i.pos) { const a = await um(i.k, x); if (a) r[i.k] = a; continue; }
-    const g = { pos: {} }, t = await um(i.k, x.src ? x : x.todas); if (t) g.todas = t;      // antes havia uma imagem só para todas
+    let x = v?.[i.k]; if (!x) continue; if (!i.pos) { const a = await um(i.k, x); if (a) r[i.k] = a; continue; }
+    if (i.lista && x.src) x = { pos: { 0: x } };      // até a 0.6, uma imagem só por faixa
+    const g = { pos: {} }, t = i.lista ? null : await um(i.k, x.src ? x : x.todas); if (t) g.todas = t;      // antes havia uma imagem só para todas
     for (let p = 0; p < i.pos; p++) { const a = await um(i.k, x.pos?.[p]); if (a) g.pos[p] = a; }
-    if (g.todas || Object.keys(g.pos).length) r[i.k] = g;
+    if (i.fila && HEX.test(x.fundo)) g.fundo = x.fundo;
+    if (g.todas || g.fundo || Object.keys(g.pos).length) r[i.k] = g;
   } return r;
 }
 /* troca o conjunto de artes. Competição sem artes próprias começa com as gerais; vale a cópia mais nova entre o banco e este navegador */
@@ -128,7 +143,7 @@ export async function apaga(id) { const k = 'c:' + id; if (pend?.k === k) pend =
 function grava(k, v, p = null) {
   const r = { ...minhas };
   if (!item(k).pos) { if (v) r[k] = v; else delete r[k]; }
-  else if (item(k).lista) { const l = patros().slice(); if (v) l[Math.min(p ?? l.length, l.length)] = v; else l.splice(p, 1); if (l.length) r[k] = { pos: { ...l } }; else delete r[k]; }
+  else if (item(k).lista) { const l = patros(k).slice(); if (v) l[Math.min(p ?? l.length, l.length)] = v; else l.splice(p, 1); const f = r[k]?.fundo; if (l.length || f) r[k] = { pos: { ...l }, ...(f ? { fundo: f } : {}) }; else delete r[k]; }
   else if (p === null) { if (v) r[k] = { todas: v, pos: {} }; else delete r[k]; }
   else { const pos = { ...r[k]?.pos }; if (v) pos[p] = v; else delete pos[p]; r[k] = { ...r[k], pos }; if (!r[k].todas && !Object.keys(pos).length) delete r[k]; }
   minhas = r; artes = minhas; guarda(); avisa(k);
@@ -153,4 +168,4 @@ let vez = 0; export async function usa(v) { const n = ++vez, a = v ? await monta
 const PED = 48000; let pac = null;
 const marca = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
 export function pacote() { const ks = Object.keys(minhas).sort(); if (!ks.length && !minhaFora.size) return null; const id = marca([...minhaFora].join() + JSON.stringify(ks.map(k => [k, cada(minhas[k], a => a.b || a.modo + a.src.length + a.src.slice(-60))])));
-  if (pac?.id !== id) { const t = JSON.stringify({ _v: 2, _fora: [...minhaFora], ...Object.fromEntries(ks.map(k => { const mx = item(k).pos ? 512 : 1000; return [k, cada(minhas[k], a => a.b ? { b: a.b } : { modo: a.modo, src: a.im.width > mx || a.src.length > 9e4 ? reduz(a.im, a.im.width, a.im.height, mx, .8) : a.src })]; })) }); pac = { id, ps: Array.from({ length: Math.ceil(t.length / PED) }, (_, i) => t.slice(i * PED, (i + 1) * PED)) }; } return pac; }
+  if (pac?.id !== id) { const t = JSON.stringify({ _v: 2, _fora: [...minhaFora], ...Object.fromEntries(ks.map(k => { const mx = item(k).pos && !item(k).fila ? 512 : 1000; return [k, cada(minhas[k], a => a.b ? { b: a.b } : { modo: a.modo, src: a.im.width > mx || a.src.length > 9e4 ? reduz(a.im, a.im.width, a.im.height, mx, .8) : a.src })]; })) }); pac = { id, ps: Array.from({ length: Math.ceil(t.length / PED) }, (_, i) => t.slice(i * PED, (i + 1) * PED)) }; } return pac; }
