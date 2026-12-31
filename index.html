@@ -31,9 +31,9 @@
     <style>
         /* Neutral theme: change these colours to re-skin the whole site for an event. */
         :root {
-            --ink950: #0D131A; --ink900: #121A23; --ink800: #1A242F; --ink600: #33485C;
-            --accent: #6CB8F5; --strong: #2A67B8;
-            --amber: #F2BE4A; --orange: #C96A16; --green: #2F9A58; --cyan: #2783A8; --red: #D2423B;
+            --ink950: #0A0F0D; --ink900: #121A17; --ink800: #18231E; --ink600: #2E4A3E;
+            --accent: #0DB278; --strong: #00845A;
+            --amber: #C3B422; --orange: #C96A16; --green: #009E69; --cyan: #2783A8; --red: #D2423B;
             --gold: #F0C04E; --silver: #D3DAE2; --bronze: #CE8A52;
         }
         body { font-family: 'Archivo', system-ui, sans-serif; background: var(--ink950); }
@@ -41,10 +41,10 @@
         .brand-line { height: 3px; background: var(--accent); }
         .rounded-3xl { border-radius: 1rem; }
         .glass { background: var(--ink900); border: 1px solid rgba(255, 255, 255, .11); }
-        .glass-strong { background: rgba(13, 19, 26, .92); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(12px); }
-        .field { width: 100%; background: rgba(13, 19, 26, .8); border: 1px solid rgba(255, 255, 255, .15); border-radius: .75rem; padding: .6rem .8rem; color: #fff; }
+        .glass-strong { background: rgba(10, 15, 13, .92); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(12px); }
+        .field { width: 100%; background: rgba(10, 15, 13, .8); border: 1px solid rgba(255, 255, 255, .15); border-radius: .75rem; padding: .6rem .8rem; color: #fff; }
         .grid > *, .field > span { min-width: 0; }
-        .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 184, 245, .25); }
+        .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(13, 178, 120, .25); }
         .field.invalid { border-color: var(--red); }
         .label { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .65); margin-bottom: .3rem; }
         .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .65rem 1.2rem; border-radius: .8rem; font-weight: 800; transition: all .15s; white-space: nowrap; }
@@ -72,7 +72,7 @@
         html.obs, html.obs body { background: transparent !important; }
         body.obs-mode > button.tv-only { display: none !important; }
         body.obs-mode .glass { background: rgba(18, 26, 35, .93) !important; }
-        body.obs-mode .glass-strong { background: rgba(13, 19, 26, .95) !important; }
+        body.obs-mode .glass-strong { background: rgba(10, 15, 13, .95) !important; }
         select.field option { background: var(--ink950); }
         /* Sport pictograms (equipment photos on a light tile so the black parts stay visible on the dark background) */
         .picto { display: inline-block; flex-shrink: 0; background-color: #fff; background-repeat: no-repeat; background-position: center; background-size: contain; background-origin: content-box; border-radius: .5rem; padding: .12rem .22rem; box-shadow: 0 1px 2px rgba(0,0,0,.25); vertical-align: middle; }
@@ -2517,7 +2517,7 @@
             doc.autoTable({
                 startY: y + 3, head, body, theme: 'striped', margin: { top: 38, bottom: 18, left: 14, right: 14 },
                 styles: { font: 'helvetica', fontSize: 9, cellPadding: 2.2, valign: 'middle' },
-                headStyles: { fillColor: [18, 26, 35], textColor: [255, 255, 255], fontStyle: 'bold' },
+                headStyles: { fillColor: [18, 26, 23], textColor: [255, 255, 255], fontStyle: 'bold' },
                 alternateRowStyles: { fillColor: [241, 245, 249] },
                 columnStyles: { 0: { halign: 'center', cellWidth: 14, fontStyle: 'bold' }, [head[0].length - (sec.qual ? 3 : 2)]: { halign: 'right', fontStyle: 'bold' }, [head[0].length - (sec.qual ? 2 : 1)]: { halign: 'right', textColor: [110, 110, 120] }, ...(sec.qual ? { [head[0].length - 1]: { halign: 'center', cellWidth: 8, fontStyle: 'bold', textColor: [42, 103, 184] } } : {}) },
                 didDrawCell: d => {
@@ -2551,7 +2551,7 @@
             doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
             doc.text(dateTxt, x0, 26);
             doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
-            doc.setTextColor(...(complete ? [108, 184, 245] : [242, 190, 74]));
+            doc.setTextColor(...(complete ? [13, 178, 120] : [195, 180, 34]));
             doc.text(statusLabel, W - 14, 19.5, { align: 'right' });
             doc.setDrawColor(220, 220, 228); doc.line(14, 285, W - 14, 285);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120);
@@ -2573,7 +2573,7 @@
         const table = (y, head, body, cols) => {
             doc.autoTable({ startY: y, head: [head], body, theme: 'striped', margin: { top: 38, bottom: 18, left: 14, right: 14 },
                 styles: { font: 'helvetica', fontSize: 9, cellPadding: 2, valign: 'middle' },
-                headStyles: { fillColor: [18, 26, 35], textColor: [255, 255, 255], fontStyle: 'bold' },
+                headStyles: { fillColor: [18, 26, 23], textColor: [255, 255, 255], fontStyle: 'bold' },
                 alternateRowStyles: { fillColor: [241, 245, 249] }, columnStyles: cols || {} });
             return doc.lastAutoTable.finalY;
         };
