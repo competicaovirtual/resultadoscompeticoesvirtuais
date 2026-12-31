@@ -13,6 +13,7 @@ export const online = () => onP ||= q.has('local') ? Promise.resolve(false) : le
 
 const titulo = s => String(s || '').trim().toLowerCase().replace(/(^|[\s\-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 export const nomeSite = e => `${titulo(e.first_name)} ${String(e.last_name || '').trim().toUpperCase()}`.trim();
+const emPt = h => titulo(h).replace(/^Heat\b/, 'Bateria').replace(/^Semi-?final/i, 'Semifinal');
 const GEN = { BOYS: 'Masculino', GIRLS: 'Feminino' };
 const ORDEM = [3, 4, 2, 5, 1, 6];
 /* distribui raias: respeita as do site e completa as que faltam do centro para fora, pelo melhor tempo */
@@ -31,13 +32,13 @@ export function agrupa(linhas, eventos = [], esp = 'remo') {
     if (e.status !== 'DNS' && e.status !== 'DSQ') g.get(k).atletas.push({ eid: e.id, nome: nomeSite(e), cc: (e.country || '').toLowerCase(), raia: e.lane, tempo: e.time_ms }); }
   const l = [...g.values()].filter(b => b.atletas.length);
   for (const b of l) { const ev = eventos.find(v => ESP[esp].includes(v.sport) && v.heat === b.heat && (!v.gender || v.gender === b.genero)); b.inicio = ev?.start ? new Date(ev.start) : null;
-    b.rotulo = `${titulo(b.heat)}, ${GEN[b.genero] || ''} ${b.cat || ''}`.trim(); b.feita = b.atletas.every(a => a.tempo); }
+    b.rotulo = `${emPt(b.heat)}, ${GEN[b.genero] || ''} ${b.cat || ''}`.trim(); b.feita = b.atletas.every(a => a.tempo); }
   const nh = b => /FINAL/i.test(b.heat) ? 999 : +(b.heat.match(/\d+/)?.[0] || 500);
   return l.sort((a, b) => (a.inicio && b.inicio ? a.inicio - b.inicio : 0) || nh(a) - nh(b) || a.heat.localeCompare(b.heat) || String(a.genero).localeCompare(String(b.genero)));
 }
 const EXEMPLO = [['HEAT 1', 'GIRLS', ['Marina SALES|RJ', 'Lia FONTES|RS', 'Nina DUARTE|SP', 'Rosa AMARAL|BA', 'Ana TELLES|DF']], ['HEAT 2', 'BOYS', ['Caio PRADO|SP', 'Ivo BARRETO|PA', 'Téo VIDAL|SC', 'Davi MOURA|PE', 'Enzo LEAL|MG']], ['FINAL', 'GIRLS', ['Lia FONTES|RS', 'Marina SALES|RJ', 'Rosa AMARAL|BA', 'Nina DUARTE|SP']]];
 export async function baterias(esp = 'remo') {
-  if (!await online()) return { exemplo: true, lista: EXEMPLO.map(([h, g, n]) => ({ id: h + g, heat: h, genero: g, cat: 'U18', rotulo: `${titulo(h)}, ${GEN[g]} U18`, inicio: null, feita: false, atletas: n.map((s, i) => ({ eid: null, nome: s.split('|')[0], uf: s.split('|')[1], cc: 'br', raia: i + 1, tempo: null })) })) };
+  if (!await online()) return { exemplo: true, lista: EXEMPLO.map(([h, g, n]) => ({ id: h + g, heat: h, genero: g, cat: 'U18', rotulo: `${emPt(h)}, ${GEN[g]} U18`, inicio: null, feita: false, atletas: n.map((s, i) => ({ eid: null, nome: s.split('|')[0], uf: s.split('|')[1], cc: 'br', raia: i + 1, tempo: null })) })) };
   const [l, c] = await Promise.all([ler(`gym_entries?select=id,first_name,last_name,country,gender,category,heat,time_ms,status,lane&sport=in.(${ESP[esp].join(',')})&order=id&limit=1000`), ler('config?select=valor&chave=eq.gym_schedule').catch(() => [])]);
   return { exemplo: false, lista: agrupa(l, c?.[0]?.valor?.events || [], esp) };
 }
@@ -56,7 +57,7 @@ export async function gravaTempos(rs) {
   return n;
 }
 
-export const novoCodigo = () => String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+export const novoCodigo = () => String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
 export const novoId = () => { let i; try { i = sessionStorage.getItem('raia-id'); } catch { } if (!i) { i = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('raia-id', i); } catch { } } return i; };
 /* sala.manda(tipo, dado) chega a todos os outros aparelhos com o mesmo código */
 export async function abreSala(cod) {

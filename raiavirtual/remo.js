@@ -8,8 +8,8 @@ const u16 = (v, o) => v.getUint8(o) | v.getUint8(o + 1) << 8, u24 = (v, o) => u1
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const limite = (p, ms, msg) => Promise.race([p, new Promise((_, e) => setTimeout(() => e(new Error(msg)), ms))]);
 
-/* 200 m tem 2 parciais de 100 m, o mínimo aceito pelo PM5; as demais provas têm 4 */
-export const nParc = D => D <= 200 ? 2 : 4;
+/* 200 e 250 m têm 2 parciais de 100 m, o mínimo aceito pelo PM5; as demais provas têm 4 */
+export const nParc = D => D <= 250 ? 2 : 4;
 export const temBluetooth = () => !!navigator.bluetooth?.requestDevice;
 
 /* CSAFE: início F1, fim F2, verificação por XOR e escape dos bytes F0 a F3 */
@@ -97,7 +97,7 @@ class Base extends EventTarget {
   fecha(tempo, voga, exato) {
     if (this.acabou) return; this.acabou = true; const n = nParc(this.D) - 1; let p = this.parciais.slice(0, n);
     if (p.length < n) p = [];
-    this.avisa('fim', { tempo: Math.round(tempo * 100) / 100, voga, parciais: p.length ? [...p, tempo] : [], exato });
+    this.avisa('fim', { tempo: Math.round(tempo * 1000) / 1000, voga, parciais: p.length ? [...p, tempo] : [], exato });
   }
 }
 
@@ -226,11 +226,11 @@ export function chegada(am, D) {
 }
 
 /* física simples de um atleta, usada nos simulados.  tipo: 'remo' | 'K1' | 'C1' */
-const BASE = { remo: { 500: 106, 1000: 111, 2000: 115 }, K1: { 200: 92, 500: 99, 1000: 105 }, C1: { 200: 103, 500: 111, 1000: 118 } };
+const BASE = { remo: { 200: 100, 250: 101, 500: 106, 1000: 111, 1500: 113, 2000: 115 }, K1: { 200: 92, 250: 93, 500: 99, 1000: 105, 1500: 108, 2000: 110 }, C1: { 200: 103, 250: 104, 500: 111, 1000: 118, 1500: 121, 2000: 123 } };
 const CAD = { remo: [31, 9, 4], K1: [104, 34, 14], C1: [56, 16, 8] };
 export const WATT = { remo: 2.8, K1: 2, C1: 2.9 };
 export function remador(D, k = Math.random(), tipo = 'remo') {
-  return { tipo, base: (BASE[tipo][D] || 110) + k * 7, kick: Math.random() * .07, go: .96 + Math.random() * .09, w: Math.random() * 6, react: .12 + Math.random() * .25, curto: D <= 200 ? 1 : 0 };
+  return { tipo, base: (BASE[tipo][D] || 110) + k * 7, kick: Math.random() * .07, go: .96 + Math.random() * .09, w: Math.random() * 6, react: .12 + Math.random() * .25, curto: D <= 250 ? 1 : 0 };
 }
 export function ritmo(p, ta, f) {
   const [c, i, z] = CAD[p.tipo]; let k = Math.min(1, p.tipo === 'remo' ? .3 + ta / 7 : .25 + ta / 5.5); const s = Math.min(1, Math.max(0, (f - .75) / .2));
@@ -239,7 +239,9 @@ export function ritmo(p, ta, f) {
 }
 export class RemoSimulado extends Base {
   constructor() { super(); this.nome = 'Ergômetro simulado'; this.tipo = 'SIM'; this.serie = ''; this.ligado = true; }
-  async programar(D) { clearInterval(this.i); this.zera(D); await espera(500 + Math.random() * 600); return { ok: true, conferido: true }; }
+  /* aquecimento de mentira, para testar a sala de espera */
+  aquece(on) { if (on === !!this.aq) return; clearInterval(this.i); this.aq = on; const x = this.dados; if (!on) { x.rate = x.watts = x.pace = 0; return this.avisa('dados', x); } let t = 0; this.i = setInterval(() => { t += .25; x.d += .85; x.rate = 22 + Math.round(Math.sin(t)); x.pace = 147; x.watts = 140 + Math.round(6 * Math.sin(t * 2)); this.avisa('dados', x); }, 250); }
+  async programar(D) { clearInterval(this.i); this.aq = false; this.zera(D); await espera(500 + Math.random() * 600); return { ok: true, conferido: true }; }
   larga(atraso = 0, tipo = 'remo') {
     clearInterval(this.i); const p = remador(this.D, Math.random(), tipo), t0 = performance.now() - atraso * 1000, x = this.dados, n = nParc(this.D); let ult = 0;
     this.i = setInterval(() => {
