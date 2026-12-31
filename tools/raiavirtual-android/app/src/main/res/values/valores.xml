@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="fundo">#06304A</color>
+    <color name="fundo">#0A0F0D</color>
     <string name="ligacao" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://virtualsportsresults.com\"}}]</string>
     <style name="Raia" parent="android:Theme.Translucent.NoTitleBar" />
 </resources>
