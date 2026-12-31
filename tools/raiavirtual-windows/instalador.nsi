@@ -32,13 +32,18 @@ Section
   RMDir /r "$LOCALAPPDATA\Programs\Raia Virtual"
   SetOutPath "$INSTDIR"
   File /r "${ORIGEM}\*"
+  ; ícone com o número da versão no nome: o Windows guarda a imagem antiga quando o nome não muda
+  File "/oname=raia-virtual-${VERSAO}.ico" "${ICONE}"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
-  CreateShortCut "$DESKTOP\Raia Virtual.lnk" "$INSTDIR\Raia Virtual.exe"
-  CreateShortCut "$SMPROGRAMS\Raia Virtual.lnk" "$INSTDIR\Raia Virtual.exe"
+  Delete "$DESKTOP\Raia Virtual.lnk"
+  Delete "$SMPROGRAMS\Raia Virtual.lnk"
+  CreateShortCut "$DESKTOP\Raia Virtual.lnk" "$INSTDIR\Raia Virtual.exe" "" "$INSTDIR\raia-virtual-${VERSAO}.ico" 0
+  CreateShortCut "$SMPROGRAMS\Raia Virtual.lnk" "$INSTDIR\Raia Virtual.exe" "" "$INSTDIR\raia-virtual-${VERSAO}.ico" 0
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   WriteRegStr HKCU "${CHAVE}" "DisplayName" "${NOME}"
   WriteRegStr HKCU "${CHAVE}" "DisplayVersion" "${VERSAO}"
   WriteRegStr HKCU "${CHAVE}" "Publisher" "Virtual Sports Results"
-  WriteRegStr HKCU "${CHAVE}" "DisplayIcon" "$INSTDIR\Raia Virtual.exe"
+  WriteRegStr HKCU "${CHAVE}" "DisplayIcon" "$INSTDIR\raia-virtual-${VERSAO}.ico"
   WriteRegStr HKCU "${CHAVE}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
   WriteRegDWORD HKCU "${CHAVE}" "NoModify" 1
   WriteRegDWORD HKCU "${CHAVE}" "NoRepair" 1
