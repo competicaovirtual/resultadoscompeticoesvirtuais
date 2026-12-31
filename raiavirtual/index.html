@@ -192,7 +192,8 @@ body.saida :is(#hud,#final,#espera){zoom:var(--z,1)}body.saida #final{overflow:h
 .pn textarea{width:100%;font:500 16px/1.45 Barlow,sans-serif;color:inherit;background:#ffffff1f;border:0;border-radius:6px;padding:10px;resize:vertical}
 #cpl{display:grid;gap:8px;margin-top:12px}#cpl article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:#ffffff14;border:1px solid #7d98a466;border-radius:10px;padding:12px 14px}#cpl b{font:700 24px/1.15 "Barlow Condensed",sans-serif}#cpl small{display:block;color:var(--mute);font-weight:500}#cpl button{padding:0 16px}
 #cp-nova,#ce-mon,#ce-mais{width:100%}#ce-b{display:grid;gap:10px;margin:10px 0}#ce-b article{background:#ffffff14;border:1px solid #7d98a466;border-radius:10px;padding:10px}#ce-b .top{display:grid;grid-template-columns:minmax(0,1fr) 108px auto;gap:6px;margin-bottom:6px}#ce-b small{display:block;margin-top:4px}
-#ced .pe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#ce-arl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}#ce-arl button{display:grid;grid-template-rows:64px auto;gap:6px;height:auto;padding:8px;text-align:left;align-items:start;white-space:normal}#ce-arl span{display:grid;place-items:center;height:64px;background:#ffffff14;border-radius:6px;overflow:hidden}#ce-arl canvas{max-width:100%;max-height:64px;width:auto;height:auto}#ce-arl b{display:block;font:700 17px/1.15 "Barlow Condensed",sans-serif}#ce-arl small{display:block;color:var(--mute);font-weight:500}
+#ce-s{margin-left:12px}#ced .pe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 @media(min-width:900px){.pn.largo{width:min(1080px,100vw)}.ceg{display:grid;grid-template-columns:1fr 1fr;gap:28px}}
 @media(max-width:560px){#cpl article{grid-template-columns:1fr 1fr}#cpl article>div{grid-column:1/-1}}
 /* painel do atleta */
@@ -251,8 +252,9 @@ body.aqv #hud,body.apr :is(#cams,#ctl button:not(#stop):not(#som)),body.apr #boa
     <label class="f">Distância<select id="ce-D"></select></label><label class="f">Percurso<select id="ce-sc"></select></label></div>
     <h2>2. Atletas</h2><p>Uma linha para cada atleta: nome, estado, clube. Você pode colar de uma planilha.</p>
     <label class="f">Feminino<textarea id="ce-f" rows="6" placeholder="Marina Sales, RJ, Flamengo"></textarea></label>
-    <label class="f">Masculino<textarea id="ce-m" rows="6" placeholder="Caio Prado, SP, Clube Naval"></textarea></label></div>
-  <div><h2>3. Baterias</h2><div class="par"><label class="f">Primeira largada<input type="time" id="ce-h" value="09:00"></label><label class="f">Intervalo, em minutos<input type="number" id="ce-i" min="5" max="120" value="15"></label></div>
+    <label class="f">Masculino<textarea id="ce-m" rows="6" placeholder="Caio Prado, SP, Clube Naval"></textarea></label>
+    <h2>3. Personalização</h2><p>Logomarca, patrocinadores, faixas e bandeiras. Escolha um item para enviar a imagem PNG ou JPG.</p><div id="ce-arl"></div></div>
+  <div><h2>4. Baterias</h2><div class="par"><label class="f">Primeira largada<input type="time" id="ce-h" value="09:00"></label><label class="f">Intervalo, em minutos<input type="number" id="ce-i" min="5" max="120" value="15"></label></div>
     <button id="ce-mon">Montar baterias</button><p id="ce-av" role="status"></p><div id="ce-b"></div><button id="ce-mais">Adicionar bateria vazia</button></div></div>
   <div class="pe"><button class="go" id="ce-abre">ABRIR SALA DE CONTROLE</button><button id="ce-apaga">Apagar competição</button></div>
 </section>
@@ -395,13 +397,13 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import CEU from './ceu.js?v=2612301600';
 import CORPO from './corpo.js?v=2612301900';
-import * as Arte from './arte.js?v=2612312700';
+import * as Arte from './arte.js?v=2612312800';
 import GENTE from './gente.js?v=2612302130';
 import BAND from './bandeiras.js?v=2612301600';
-import {temBluetooth,Remo,RemoSimulado,MAIS,maisSim,remador,ritmo,nParc,WATT} from './remo.js?v=2612312700';
-import {ehAdmin,entraAdmin,saiAdmin,baterias,posiciona,gravaTempos,comps,gravaComp,apagaComp,leAtletas,escreveAtletas,montaBaterias,bateriasDe,online,novoCodigo,novoId,abreSala} from './rede.js?v=2612312700';
+import {temBluetooth,Remo,RemoSimulado,MAIS,maisSim,remador,ritmo,nParc,WATT} from './remo.js?v=2612312800';
+import {bancoArte,ehAdmin,entraAdmin,saiAdmin,baterias,posiciona,gravaTempos,comps,gravaComp,apagaComp,leAtletas,escreveAtletas,montaBaterias,bateriasDe,online,novoCodigo,novoId,abreSala} from './rede.js?v=2612312800';
 
-import qrcode from './qr.js?v=2612312700';
+import qrcode from './qr.js?v=2612312800';
 /* ===== Prova: regras e simulação, sem nada de 3D ===== */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1199,15 +1201,16 @@ let arK=null;const arAv=(t='')=>$('arav').innerHTML=t?`<div class="avis erro">${
 let deckK='';function pintaDeck(){const k=LANES.map((_,i)=>codBand(race.ath.find(a=>a.lane===i))).join();if(k===deckK)return;deckK=k;const t=ATEX.get('deck');if(t)repinta(t)}
 Arte.raias(i=>codBand(race.ath.find(a=>a.lane===i)));
 /* pronta: só terminou de baixar uma bandeira, nada mudou na escolha */
-function pintaArte(k,pronta){if(!pronta)pintaRet();for(const t of ATEX.values())if(!pronta||Arte.ITENS.find(i=>i.k===t.userData.k).pos)repinta(t);if(pronta){if(!$('arte').hidden&&adm)minisArte();return}
+function pintaArte(k,pronta){if(!pronta)pintaRet();for(const t of ATEX.values())if(!pronta||Arte.ITENS.find(i=>i.k===t.userData.k).pos)repinta(t);if(pronta){if(!$('arte').hidden&&adm)minisArte();else ceArte();return}
   for(const e of document.querySelectorAll('.logoev')){const a=Arte.artes.logo;e.hidden=!a||!Arte.visto('logo');if(a&&e.dataset.s!==a.src.length+a.src.slice(-40)){e.dataset.s=a.src.length+a.src.slice(-40);const[x,y,w,h]=a.r,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(a.im,x,y,w,h,0,0,w,h);e.src=c.toDataURL('image/png')}}
-  if(!$('arte').hidden&&adm)listaArte();mandaArte()}
+  if(!$('arte').hidden&&adm){listaArte();if(k&&arVolta)salvaCe()}ceArte();mandaArte()}
 const mandaArte=()=>{if(tela2&&!ehTV)fio.postMessage({t:'arte',a:Arte.limpa(Arte.artes)})};
 let arPag='';const nomeBand=b=>b==='nada'?'Retirada':b==='auto'?'Bandeira do atleta da raia':b.startsWith('uf-')?ESTADOS[b.slice(3).toUpperCase()]:PAISES.find(p=>p[0]===b.slice(3))?.[1]||b.slice(3).toUpperCase();
 const nomeUm=a=>a.b?nomeBand(a.b):a.arq||'Imagem enviada';
 function resumo(i){const a=Arte.artes[i.k];if(!Arte.visto(i.k))return'Retirado da raia';if(i.lista){const n=Arte.patros().length;return n?`${n} ${n===1?'patrocinador':'patrocinadores'}`:'Visual padrão'}if(!a)return i.k==='deck'?'Bandeira do atleta de cada raia':'Visual padrão';if(!i.pos)return nomeUm(a);const n=Object.keys(a.pos).length;return[a.todas&&`Todas: ${nomeUm(a.todas)}`,n&&(n===1?'1 escolhida à parte':`${n} escolhidas à parte`)].filter(Boolean).join('. ')}
 const telinha=(i,q=420)=>{const L=i.w*(i.col||1),A=i.h*(i.pos?Math.ceil(i.pos/i.col):1),w=Math.round(Math.min(L,Math.max(L/4,q)));return`<canvas width="${w}" height="${Math.round(w*A/L)}"></canvas>`};
-function listaArte(){const i=Arte.ITENS.find(x=>x.k===arPag);vo('ar-itens',!!i);vo('ar-dica',!i);vo('arn',!i);vo('ad-sai',!i);
+const pintaArn=()=>$('arn').textContent=!Arte.daComp()?'As imagens ficam guardadas neste navegador e aparecem também na segunda tela e nos aparelhos da sala.':`As imagens valem só para esta competição e aparecem também na segunda tela e nos aparelhos da sala. ${Arte.noSite?'Estão guardadas na sua conta.':'Estão guardadas só neste navegador.'}`;
+function listaArte(){pintaArn();const i=Arte.ITENS.find(x=>x.k===arPag);vo('ar-itens',!!i);vo('ar-dica',!i);vo('arn',!i);vo('ad-sai',!i);
   if(!i){$('arl').className='menu';$('arl').innerHTML=Arte.ITENS.map(i=>`<article data-k="${i.k}"><button class="item" data-f="abre"><span class="mini">${telinha(i)}</span><span><b>${i.n}</b><small>${esc(resumo(i))}</small></span></button><button data-f="fora" class="lig" aria-pressed="${Arte.visto(i.k)}">${Arte.visto(i.k)?'Retirar':'Adicionar'}</button></article>`).join('');return minisArte()}
   if(i.lista){const P=Arte.patros();$('arl').className='';$('arl').innerHTML=`<article data-k="${i.k}" class="vis"><h3>${i.n}</h3><p>Um patrocinador em cada placa, em rodízio por todo o percurso. Tamanho ideal: ${i.w} x ${i.h}.</p>${P.map((a,p)=>`<div class="patro" data-p="${p}"><canvas data-p="${p}" width="360" height="60"></canvas><b>Patrocinador ${p+1}</b><small>${esc(a.arq||'Imagem enviada')}</small><div class="seg">${Arte.MODOS.map(([m,n])=>`<button data-f="modo" data-m="${m}" aria-pressed="${a.modo===m}">${n}</button>`).join('')}</div><div class="bt"><button data-f="envia">Trocar</button><button data-f="tira">Remover</button></div></div>`).join('')||'<p>Nenhum patrocinador: as placas mostram o visual padrão.</p>'}${P.length<i.pos?`<button class="go" data-f="mais">Adicionar patrocinador</button>`:'<p>Limite de 12 patrocinadores.</p>'}<button data-f="fora" style="width:100%;margin-top:8px">${Arte.visto(i.k)?'Retirar as placas da raia':'Adicionar as placas à raia'}</button></article>`;return minisArte()}
   const t=Arte.artes[i.k],a=!i.pos?t:arPos===null?t?.todas:t?.pos[arPos],tem=i.pos&&arPos===null?!!t:!!a,cod=a?.b||'';$('arl').className='';
@@ -1219,13 +1222,16 @@ function listaArte(){const i=Arte.ITENS.find(x=>x.k===arPag);vo('ar-itens',!!i);
     :`<div class="mini${i.w/i.h<3?' alto':''}">${telinha(i)}</div>`)+
   `<p class="liga">${a?`${a.src?'Arquivo ligado a este item':'Bandeira escolhida'}: <b>${esc(nomeUm(a))}</b>`:i.pos&&arPos!==null&&t?.todas?`Igual às outras: <b>${esc(nomeUm(t.todas))}</b>`:i.pos&&arPos===null&&t?'As bandeiras foram escolhidas uma a uma.':i.k==='deck'?'Sem escolha: mostra a bandeira do atleta de cada raia.':'Nenhum arquivo ligado: aparece o visual padrão.'}</p>
   ${a?.src&&i.k!=='logo'?`<div class="seg" role="group" aria-label="Encaixe">${Arte.MODOS.map(([m,n])=>`<button data-f="modo" data-m="${m}" aria-pressed="${a.modo===m}">${n}</button>`).join('')}</div>`:''}<div class="bt"><button data-f="envia">${a?.src?'Trocar arquivo':i.pos?'Enviar imagem':'Escolher arquivo'}</button>${tem?'<button data-f="tira">Remover</button>':''}</div>${i.k==='deck'&&arPos!==null&&t?.todas&&cod!=='auto'?'<button data-f="auto" style="width:100%;margin-top:6px">Usar a bandeira do atleta desta raia</button>':''}${i.pos&&arPos!==null?`<button data-f="${cod==='nada'?'tira':'nada'}" style="width:100%;margin-top:6px">${cod==='nada'?'Adicionar esta bandeira':'Retirar esta bandeira'}</button>`:`<button data-f="fora" style="width:100%;margin-top:6px">${Arte.visto(i.k)?'Retirar da raia':'Adicionar à raia'}</button>`}</article>`;minisArte()}
-function minisArte(){for(const c of $('arl').querySelectorAll('canvas')){const k=c.closest('article').dataset.k,g=c.getContext('2d');c.dataset.p?Arte.pintaBand(g,k,+c.dataset.p,0,0,c.width,c.height):Arte.pinta(g,k,c.width,c.height)}}
+/* parte 4 da tela da competição: todos os itens, com a imagem de agora */
+let arVolta=false,arIni='';function ceArte(){if($('ced').hidden)return;$('ce-arl').innerHTML=Arte.ITENS.map(i=>`<button data-it="${i.k}"><span>${telinha(i,360)}</span><div><b>${i.n}</b><small>${esc(resumo(i))}</small></div></button>`).join('');minisArte($('ce-arl'))}
+$('ce-arl').onclick=e=>{const b=e.target.closest('[data-it]');if(b)abreArte(b.dataset.it)};
+function minisArte(em=$('arl')){for(const c of em.querySelectorAll('canvas')){const k=c.closest('[data-it]')?.dataset.it||c.closest('article').dataset.k,g=c.getContext('2d');c.dataset.p?Arte.pintaBand(g,k,+c.dataset.p,0,0,c.width,c.height):Arte.pinta(g,k,c.width,c.height)}}
 let arN=null;async function recebeArte(k,f){arAv();try{if(!await ehAdmin()){portaArte(false);return}const p=Arte.ITENS.find(i=>i.k===k).lista?arN??Arte.patros().length:arPag===k?arPos:null;arN=null;if(p>=12)throw new Error('O limite é de 12 patrocinadores.');await Arte.poe(k,await Arte.leArquivo(f),f.name,p);if(arPag!==k)veArte(k)}catch(e){arAv(e.message||'A imagem não abriu.')}}
 /* abre a página de um item; vazio volta à lista */
 function veArte(k,p=null){arPag=arteFoco=k;arPos=p;snap=true;listaArte()}
 /* o painel só abre para administrador do virtualsportsresults; a conta é conferida de novo a cada envio */
-let adm=false;function portaArte(ok,av=''){adm=ok;vo('adq',false);vo('adf',!ok);vo('ars',ok);$('adav').innerHTML=av?`<div class="avis erro">${esc(av)}</div>`:'';if(ok)veArte('');else arteFoco=''}
-async function abreArte(){arAv();adm=false;vo('arte',true);$('arte').scrollTop=0;vo('ars',false);vo('adf',false);vo('adq',true);try{portaArte(await ehAdmin())}catch{portaArte(false,'Não consegui falar com o virtualsportsresults. Confira a internet e tente de novo.')}}
+let adm=false;function portaArte(ok,av=''){adm=ok;vo('adq',false);vo('adf',!ok);vo('ars',ok);$('adav').innerHTML=av?`<div class="avis erro">${esc(av)}</div>`:'';if(ok){veArte(arIni);arIni=''}else arteFoco=''}
+async function abreArte(k=''){arAv();adm=false;arIni=k;arVolta=!$('ced').hidden;if(arVolta)vo('ced',false);vo('arte',true);$('arte').scrollTop=0;vo('ars',false);vo('adf',false);vo('adq',true);try{const ok=await ehAdmin();await Arte.pronto;if($('arte').hidden)return;portaArte(ok)}catch{portaArte(false,'Não consegui falar com o virtualsportsresults. Confira a internet e tente de novo.')}}
 $('adf').onsubmit=async e=>{e.preventDefault();const b=$('ad-b');b.disabled=true;b.textContent='Entrando…';try{await entraAdmin($('ad-e').value.trim(),$('ad-s').value);portaArte(true)}catch(x){portaArte(false,x.message)}$('ad-s').value='';b.disabled=false;b.textContent='Entrar'};
 $('ad-sai').onclick=async()=>{await saiAdmin().catch(()=>{});portaArte(false)};
 $('arl').onclick=e=>{if(!adm)return;const b=e.target.closest('[data-f]'),k=b?.closest('article').dataset.k;if(!b)return;const f=b.dataset.f,pt=b.closest('.patro');arN=pt?+pt.dataset.p:null;if(f==='fora')Arte.alterna(k);else if(f==='nada')Arte.poeBand(k,'nada',arPos);else if(f==='mais'){arK=k;$('arf').value='';$('arf').click()}else if(pt&&f==='tira')Arte.tira(k,arN);else if(pt&&f==='modo')Arte.modo(k,b.dataset.m,arN);else if(f==='abre'){arAv();veArte(k);$('arte').scrollTop=0}else if(f==='pos')veArte(k,b.dataset.p===''?null:+b.dataset.p);else if(f==='envia'){arK=k;$('arf').value='';$('arf').click()}else if(f==='modo')Arte.modo(k,b.dataset.m,arPos);else if(f==='tira')Arte.tira(k,arPos);else if(f==='auto')Arte.poeBand(k,'auto',arPos)};
@@ -1233,9 +1239,9 @@ $('arl').onchange=e=>{if(adm&&e.target.value)Arte.poeBand(arPag,e.target.value,a
 $('arf').onchange=e=>{const f=e.target.files[0];if(f&&arK)recebeArte(arK,f)};
 $('arl').ondragover=e=>{const a=e.target.closest('article');e.preventDefault();document.querySelectorAll('.solta').forEach(x=>x!==a&&x.classList.remove('solta'));a?.classList.add('solta')};$('arl').ondragleave=e=>{if(!$('arl').contains(e.relatedTarget))document.querySelectorAll('.solta').forEach(x=>x.classList.remove('solta'))};
 $('arl').ondrop=e=>{const a=e.target.closest('article'),f=e.dataTransfer.files[0];e.preventDefault();document.querySelectorAll('.solta').forEach(x=>x.classList.remove('solta'));if(adm&&a&&f)recebeArte(a.dataset.k,f)};
-const fechaArte=()=>{vo('arte',false);arteFoco='';snap=true};$('a-volta').onclick=$('a-ok').onclick=fechaArte;
-document.querySelectorAll('.b-arte').forEach(b=>b.onclick=abreArte);
-Arte.aoMudar(pintaArte);if(!ehTV)Arte.carrega();
+const fechaArte=()=>{vo('arte',false);arteFoco='';snap=true;if(arVolta){arVolta=false;vo('ced',true);ceArte()}};$('a-volta').onclick=$('a-ok').onclick=fechaArte;
+document.querySelectorAll('.b-arte').forEach(b=>b.onclick=()=>abreArte());
+Arte.banco(bancoArte);Arte.aoGuardar(()=>pintaArn());Arte.aoMudar(pintaArte);if(!ehTV)Arte.carrega();
 $('names').oninput=e=>{const i=+e.target.dataset.i;e.target.tagName==='SELECT'?cfg.ufs[i]=e.target.value:cfg.names[i]=e.target.value;save();const ok=demoLista().length>1;$('start').disabled=!ok;$('start').textContent=ok?'Largar':'Preencha ao menos 2 raias';mostra()};
 $('cams').innerHTML=CAMS.map(([k,n,t])=>`<button id="c-${k}" data-c="${k}" title="Tecla ${t}">${n}<kbd>${t}</kbd></button>`).join('')+'<button id="c-orbital" aria-pressed="false" title="Tecla O">Orbital<kbd>O</kbd></button>'+LANES.map(([a,b],i)=>`<button class="r" data-r="${i}" title="Tecla ${i+1}" aria-label="Mostrar a raia ${i+1}" style="background:${a};color:${b}">${i+1}</button>`).join('');
 /* segunda tela: a imagem tem a resolução do monitor, ou a escolhida pelo organizador */
@@ -1526,13 +1532,13 @@ function usaBateria(b){ORG.bat=b;ORG.pool=b.atletas.map((a,i)=>({aid:aidDe(b,a,i
 /* ===== Minhas competições: criar, colar os atletas, montar as baterias ===== */
 let COMP=null,CE=null,CPS=[],ceT=0;
 const dataBR=d=>d?d.split('-').reverse().join('/'):'Sem data',lePais=()=>PAISES;
-async function abreComps(){telaDe('menu');vo('menu',false);vo('comps',true);COMP=null;$('cpl').innerHTML='<p>Carregando…</p>';let r;try{r=await comps()}catch{r={lista:[]}}CPS=r.lista;
+async function abreComps(){telaDe('menu');vo('menu',false);vo('comps',true);COMP=null;Arte.abre(null);$('cpl').innerHTML='<p>Carregando…</p>';let r;try{r=await comps()}catch{r={lista:[]}}CPS=r.lista;
   $('cpav').innerHTML=r.noSite?'':'<div class="avis">Por enquanto, as competições criadas ficam guardadas só neste navegador.</div>';
   $('cpl').innerHTML=CPS.map(c=>`<article><div><b>${esc(c.nome||'Sem nome')}</b><small>${dataBR(c.data)}, ${c.esp==='remo'?'Remo':c.cl==='C1'?'Canoa C1':'Caiaque K1'}, ${+c.D} m, ${c.baterias.length} ${c.baterias.length===1?'bateria':'baterias'}</small></div><button data-ab="${esc(c.id)}" class="go">Abrir sala</button><button data-ce="${esc(c.id)}">Editar</button></article>`).join('')+`<article><div><b>Lista do virtualsportsresults</b><small>Baterias e horários já cadastrados no site</small></div><button data-ab="" class="go">Abrir sala</button></article>`}
 $('cpl').onclick=e=>{const d=e.target.dataset,c=CPS.find(x=>x.id===(d.ab||d.ce));if(d.ab==='')abreOrg();else if(d.ab&&c)salaDe(c);else if(d.ce&&c)editaComp(c)};
 $('cp-nova').onclick=()=>editaComp({id:crypto.randomUUID?.()||novoId()+Date.now().toString(36),nome:'',data:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),esp:'remo',cl:'K1',D:500,sc:cfg.sc,fem:[],masc:[],baterias:[]});
 function salaDe(c){cfg.esp=c.esp;cfg.cl=c.cl;cfg.D=cfg.Ds[c.esp]=c.D;if(PERC[c.sc])cfg.sc=c.sc;save();drawSetup();abreOrg(c)}
-function editaComp(c){CE=c;vo('comps',false);vo('ced',true);$('ced').scrollTop=0;$('ce-s').textContent='';$('ce-av').textContent='';$('ce-apaga').textContent='Apagar competição';$('ce-mon').dataset.ok='';
+function editaComp(c){CE=c;Arte.abre(c.id);vo('comps',false);vo('ced',true);ceArte();$('ced').scrollTop=0;$('ce-s').textContent='';$('ce-av').textContent='';$('ce-apaga').textContent='Apagar competição';$('ce-mon').dataset.ok='';
   $('ce-nome').value=c.nome;$('ce-data').value=c.data;$('ce-esp').value=c.esp==='remo'?'remo':c.cl;ceD();$('ce-sc').innerHTML=Object.entries(PERC).map(([k,p])=>`<option value="${k}"${k===c.sc?' selected':''}>${esc(p.nome)}</option>`).join('');
   $('ce-f').value=escreveAtletas(c.fem,PAISES);$('ce-m').value=escreveAtletas(c.masc,PAISES);pintaCe()}
 function ceD(){const l=DIST[CE.esp];if(!l.includes(CE.D))CE.D=l.includes(500)?500:l[0];$('ce-D').innerHTML=l.map(d=>`<option value="${d}"${d===CE.D?' selected':''}>${d} m</option>`).join('')}
@@ -1549,7 +1555,7 @@ $('ce-mais').onclick=()=>{const g=CE.baterias.at(-1)?.gen||(CE.fem.length?'F':'M
 $('ce-b').onclick=e=>{if(e.target.dataset.x===undefined)return;const b=e.target;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Confirmar';return}CE.baterias=CE.baterias.filter(x=>x.id!==b.closest('article').dataset.b);pintaCe();salvaCe()};
 $('ce-volta').onclick=async()=>{await salvaSe();abreComps()};const salvaSe=()=>CE.nome||CE.fem.length||CE.masc.length||CE.baterias.length?salvaCe():null;
 $('ce-abre').onclick=async()=>{if(!CE.nome){$('ce-nome').focus();$('ce-s').textContent='Falta o nome da competição';return}await salvaCe();salaDe(CE)};
-$('ce-apaga').onclick=async e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Confirmar: apagar para sempre';return}b.dataset.ok='';clearTimeout(ceT);try{await apagaComp(CE.id);abreComps()}catch(x){$('ce-s').textContent='Não apagou: '+x.message}};
+$('ce-apaga').onclick=async e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Confirmar: apagar para sempre';return}b.dataset.ok='';clearTimeout(ceT);try{await apagaComp(CE.id);await Arte.apaga(CE.id);abreComps()}catch(x){$('ce-s').textContent='Não apagou: '+x.message}};
 /* o resultado entra sozinho na competição */
 function guardaRes(){const b=COMP.baterias.find(x=>`${COMP.id}_${x.id}_`===ORG.bat.id);if(!b)return;const lb=lista.find(x=>x.id===ORG.bat.id);b.atletas.forEach((a,i)=>{const w=race.ath.find(x=>x.aid===aidDe(ORG.bat,a,i));if(!w||w.sim)return;a.tempo=w.fin!==null&&!w.nc&&!w.dsq?mil(w.fin):null;a.nc=!a.tempo;a.sim=w.fonte==='SIM';if(lb)lb.atletas[i].tempo=a.tempo});if(lb)lb.feita=b.atletas.every(a=>a.tempo||a.nc);
   gravaComp(COMP).then(()=>$('resav').textContent='Tempos guardados na competição.',e=>$('resav').textContent='Os tempos não foram guardados: '+e.message)}
@@ -1582,7 +1588,7 @@ $('m-org').onclick=async()=>{telaDe('menu');vo('menu',false);vo('porta',true);vo
 $('pof').onsubmit=async e=>{e.preventDefault();const b=$('po-b');b.disabled=true;b.textContent='Entrando…';try{await entraAdmin($('po-e').value.trim(),$('po-s').value);if(!$('porta').hidden)abreComps()}catch(x){$('poav').innerHTML=`<div class="avis erro">${esc(x.message)}</div>`}$('po-s').value='';b.disabled=false;b.textContent='Entrar'};
 /* o código da competição se repete de um dia para o outro; se outra sala estiver usando, troca */
 async function salaLivre(){for(let k=0;k<5;k++){if(!CODS.geral||k){CODS.geral=novoCodigo();gCods()}const s=await abreSala(CODS.geral);let oc=false,pr=true;s.quando('estado',()=>{if(pr)oc=true}).quando('vai',()=>{if(pr)oc=true});s.manda('oi',{id:eu});await new Promise(r=>setTimeout(r,900));pr=false;if(!oc)return s;s.sai()}throw new Error('Não achei um código livre.')}
-async function abreOrg(c=null){COMP=c;telaDe('org');$('org').querySelector('h1').firstChild.textContent=c?.nome||'Sala de controle';desvio=0;Object.assign(ORG,{pool:[],ap:{},bat:null,hora:0,seg:false,motivo:'',ped:[],neg:[],espera:{}});ORG.raias.fill(null);muda('lobby');pintaOrg();orgAv('');$('ligados').textContent='Abrindo a sala…';$('cod').textContent='----';carregaBat();
+async function abreOrg(c=null){COMP=c;Arte.abre(c?.id);telaDe('org');$('org').querySelector('h1').firstChild.textContent=c?.nome||'Sala de controle';desvio=0;Object.assign(ORG,{pool:[],ap:{},bat:null,hora:0,seg:false,motivo:'',ped:[],neg:[],espera:{}});ORG.raias.fill(null);muda('lobby');pintaOrg();orgAv('');$('ligados').textContent='Abrindo a sala…';$('cod').textContent='----';carregaBat();
   try{const s=await salaLivre();if(modo!=='org')return s.sai();sala=s;$('cod').textContent=s.cod;if(!s.remota)orgAv('Teste local: a sala só funciona entre abas deste navegador.','');abrePortas();
     s.quando('querArte',mandaPac).quando('oi',()=>{transmite();mandaFila()}).quando('ping',d=>s.manda('pong',{id:d.id,c:d.c,o:Date.now()}))
     .quando('vivo',d=>{if(!d?.id)return;const novo=!ORG.ap[d.id];ORG.ap[d.id]={em:Date.now(),pr:!!d.pr,remo:d.remo&&{nome:String(d.remo.nome).slice(0,40),ligado:!!d.remo.ligado,serie:String(d.remo.serie||'').slice(0,24)}};if(d.pg)chegaPg(d.id,d.pg);if(novo)transmite();pintaSitu()})

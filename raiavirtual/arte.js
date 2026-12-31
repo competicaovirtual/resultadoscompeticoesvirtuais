@@ -86,7 +86,14 @@ export const sugere = (k, a) => { const i = item(k), q = a.r[2] / a.r[3], p = i.
 
 /* guarda no próprio navegador */
 const bd = () => new Promise((ok, no) => { const r = indexedDB.open('raia-arte', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const guarda = async () => { try { const d = await bd(); d.transaction('a', 'readwrite').objectStore('a').put(limpa(minhas, minhaFora), 'v1'); } catch { } };
+const pega = async k => { const d = await bd(); return new Promise((ok, no) => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => ok(q.result); q.onerror = no; }); };
+const poeBD = async (k, v) => { try { const d = await bd(), l = d.transaction('a', 'readwrite').objectStore('a'); v ? l.put(v, k) : l.delete(k); } catch { } };
+/* cada competição tem as suas artes ('c:' + id); 'v1' são as gerais deste navegador */
+let dono = '', site = null, pend = null, tS = 0, ab = 0; export let pronto = Promise.resolve(), noSite = false;      // noSite: a última leitura ou gravação no banco deu certo
+export const banco = f => site = f, daComp = () => dono.startsWith('c:');
+const guarda = () => { const k = dono || 'v1', v = { ...limpa(minhas, minhaFora), _em: Date.now() }; poeBD(k, v); if (daComp()) { clearTimeout(tS); pend = { k, v }; tS = setTimeout(manda, 1200); } };
+async function manda() { clearTimeout(tS); const p = pend; pend = null; if (!p || !site) return; try { await site.grava(p.k.slice(2), p.v); noSite = true; } catch { noSite = false; } guardou(); }
+let guardou = () => { }; export const aoGuardar = f => guardou = f;
 const umLimpo = v => v.b ? { b: v.b } : { src: v.src, modo: v.modo, ...(v.arq ? { arq: v.arq } : {}) };
 const cada = (v, f) => v.src || v.b ? f(v) : { ...(v.todas ? { todas: f(v.todas) } : {}), pos: Object.fromEntries(Object.entries(v.pos || {}).map(([p, x]) => [p, f(x)])) };
 export const limpa = (a, f = fora) => ({ ...Object.fromEntries(Object.entries(a).map(([k, v]) => [k, cada(v, umLimpo)])), _fora: [...f], _v: 2 });
@@ -105,7 +112,18 @@ async function monta(v) {
     if (g.todas || Object.keys(g.pos).length) r[i.k] = g;
   } return r;
 }
-export async function carrega() { try { const d = await bd(), v = await new Promise((ok, no) => { const q = d.transaction('a').objectStore('a').get('v1'); q.onsuccess = () => ok(q.result); q.onerror = no; }); minhas = await monta(v); minhaFora = fora = lerFora(v); } catch { } artes = minhas; avisa(); }
+/* troca o conjunto de artes. Competição sem artes próprias começa com as gerais; vale a cópia mais nova entre o banco e este navegador */
+export function abre(id) {
+  const k = id ? 'c:' + id : 'v1'; if (k === dono) return pronto; manda(); dono = k; const n = ++ab;
+  return pronto = (async () => {
+    let v = await pega(k).catch(() => null);
+    if (id && site) try { const s = await site.le(id); if (n === ab) noSite = true; if (s && (s._em || 0) > (v?._em || 0)) { v = s; poeBD(k, s); } else if (v && (v._em || 0) > (s?._em || 0)) site.grava(id, v).catch(() => { }); } catch { if (n === ab) noSite = false; }
+    if (!v && id) v = await pega('v1').catch(() => null);
+    const m = await monta(v || {}); if (n !== ab) return; minhas = artes = m; minhaFora = fora = lerFora(v); vez++; avisa();
+  })();
+}
+export const carrega = () => abre(null);
+export async function apaga(id) { const k = 'c:' + id; if (pend?.k === k) pend = null; await poeBD(k, null); try { await site?.apaga(id); } catch { } }
 /* p: posição da bandeira; null troca todas de uma vez */
 function grava(k, v, p = null) {
   const r = { ...minhas };
