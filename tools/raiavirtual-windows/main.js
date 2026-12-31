@@ -34,7 +34,7 @@ function comum(w) {
 }
 
 function abrePrincipal() {
-  const w = new BrowserWindow({ width: 1366, height: 820, minWidth: 800, minHeight: 540, backgroundColor: '#7fa9b8', title: 'Raia Virtual', webPreferences: prefs });
+  const w = new BrowserWindow({ width: 1366, height: 820, minWidth: 800, minHeight: 540, backgroundColor: '#0a0f0d', title: 'Raia Virtual', webPreferences: prefs });
   principais.add(w); comum(w); w.maximize(); w.loadURL(BASE);
   w.on('page-title-updated', e => e.preventDefault());
   w.on('closed', () => { principais.delete(w); for (const [id, t] of telas) if (t.dona === w && !t.isDestroyed()) t.close(); });
@@ -46,7 +46,7 @@ const outroMonitor = dona => { const aqui = screen.getDisplayMatching(dona.getBo
 function abreTela2(dona, id) {
   const velha = telas.get(id); if (velha && !velha.isDestroyed()) return velha.focus();
   const m = outroMonitor(dona), b = m?.bounds;
-  const t = new BrowserWindow({ ...(b ? { x: b.x, y: b.y, width: b.width, height: b.height, frame: false } : { width: 1280, height: 720 }), show: false, useContentSize: true, backgroundColor: '#06202e', title: 'Raia Virtual, transmissão', webPreferences: prefs });
+  const t = new BrowserWindow({ ...(b ? { x: b.x, y: b.y, width: b.width, height: b.height, frame: false } : { width: 1280, height: 720 }), show: false, useContentSize: true, backgroundColor: '#0a0f0d', title: 'Raia Virtual, transmissão', webPreferences: prefs });
   t.dona = dona; telas.set(id, t); comum(t); t.setMenu(null); t.on('page-title-updated', e => e.preventDefault());
   t.once('ready-to-show', () => { t.showInactive(); if (b) { t.setBounds(b); t.setFullScreen(true); } dona.focus(); });
   t.on('closed', () => { if (telas.get(id) === t) telas.delete(id); if (!telas.size && acordado !== null) { powerSaveBlocker.stop(acordado); acordado = null; } });

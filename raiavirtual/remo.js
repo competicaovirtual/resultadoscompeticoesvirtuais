@@ -30,24 +30,28 @@ export const quadroEncerrar = () => config([0x13, 2, 1, 2]);
 
 /* leitura dos pacotes, separada da conexão para poder ser testada */
 export const lerPM5 = {
-  31: v => ({ t: u24(v, 0) / 100, d: u24(v, 3) / 10, treino: v.getUint8(8), alvo: u24(v, 14), tipoAlvo: v.getUint8(17) }),
-  32: v => ({ rate: v.getUint8(5), pace: u16(v, 7) / 100 }),
-  36: v => ({ watts: u16(v, 3), remadas: u16(v, 7) }),
+  31: v => ({ t: u24(v, 0) / 100, d: u24(v, 3) / 10, treino: v.getUint8(8), alvo: u24(v, 14), tipoAlvo: v.getUint8(17), drag: v.byteLength > 18 ? v.getUint8(18) : 0 }),
+  32: v => ({ rate: v.getUint8(5), pace: u16(v, 7) / 100, fc: v.getUint8(6) === 255 ? 0 : v.getUint8(6), paceM: u16(v, 9) / 100 }),
+  33: v => ({ wattsM: u16(v, 4), kcal: u16(v, 6) }),
+  35: v => ({ curso: v.getUint8(6) / 100, puxada: v.getUint8(7) / 100, volta: u16(v, 8) / 100, mRem: u16(v, 10) / 100, pico: u16(v, 12) / 10 * .45359, media: u16(v, 14) / 10 * .45359, joules: u16(v, 16) / 10 }),
+  36: v => ({ watts: u16(v, 3), kcalh: u16(v, 5), remadas: u16(v, 7), proj: v.byteLength > 11 ? u24(v, 9) : 0 }),
   37: v => ({ parcial: u24(v, 6) / 10, n: v.byteLength > 17 ? v.getUint8(17) : 0 }),
   39: v => ({ tempo: u24(v, 4) / 100, dist: u24(v, 7) / 10, voga: v.getUint8(10) }),
 };
+/* demais dados do painel, na ordem em que viajam pela sala */
+export const MAIS = ['fc', 'kcal', 'kcalh', 'drag', 'remadas', 'paceM', 'wattsM', 'curso', 'puxada', 'volta', 'mRem', 'pico', 'media', 'joules', 'proj'];
 export function lerFTMS(v) {
   const f = u16(v, 0), r = {}; let o = 2; const tem = b => f >> b & 1;
   if (!tem(0)) { r.rate = v.getUint8(o) / 2; r.remadas = u16(v, o + 1); o += 3; }
   if (tem(1)) o += 1;
   if (tem(2)) { r.d = u24(v, o); o += 3; }
   if (tem(3)) { r.pace = u16(v, o); o += 2; }
-  if (tem(4)) o += 2;
+  if (tem(4)) { r.paceM = u16(v, o); if (r.paceM === 0xffff) r.paceM = 0; o += 2; }
   if (tem(5)) { r.watts = v.getInt16(o, true); o += 2; }
-  if (tem(6)) o += 2;
+  if (tem(6)) { r.wattsM = Math.max(0, v.getInt16(o, true)); o += 2; }
   if (tem(7)) o += 2;
-  if (tem(8)) o += 5;
-  if (tem(9)) o += 1;
+  if (tem(8)) { const k = u16(v, o), h = u16(v, o + 2); if (k !== 0xffff) r.kcal = k; if (h !== 0xffff) r.kcalh = h; o += 5; }
+  if (tem(9)) { r.fc = v.getUint8(o); o += 1; }
   if (tem(10)) o += 1;
   if (tem(11)) { r.t = u16(v, o); o += 2; }
   return r;
@@ -135,12 +139,13 @@ export class Remo extends Base {
     await this.ouve(s, c2('31'), v => this.geral(lerPM5[31](v)));
     await this.ouve(s, c2('32'), v => Object.assign(this.dados, lerPM5[32](v)));
     try { await this.ouve(s, c2('36'), v => Object.assign(this.dados, lerPM5[36](v))); } catch { }
+    for (const k of [33, 35]) try { await this.ouve(s, c2(k), v => Object.assign(this.dados, lerPM5[k](v))); } catch { }
     try { await this.ouve(s, c2('37'), v => { if (this.D && !this.acabou) { const p = lerPM5[37](v); this.parciais.push((this.parciais.at(-1) || 0) + p.parcial); } }); } catch { }
     await this.ouve(s, c2('39'), v => { const p = lerPM5[39](v); if (this.D && p.dist >= this.D - .5) this.fecha(p.tempo, p.voga, true); });
   }
   geral(p) {
     this.alvo = p.tipoAlvo === 0x80 ? p.alvo : 0; this.treino = p.treino;
-    this.dados.t = p.t; this.dados.d = p.d; this.avisa('dados', this.dados);
+    this.dados.t = p.t; this.dados.d = p.d; this.dados.drag = p.drag; this.avisa('dados', this.dados);
     // o resumo final do PM5 é a fonte do tempo; este é o caminho de reserva se ele não chegar
     if (this.D && !this.acabou && p.d >= this.D && !this.reserva) this.reserva = setTimeout(() => { this.reserva = 0; this.fecha(this.dados.t, this.dados.rate, true); }, 3500);
   }
@@ -237,6 +242,11 @@ export function ritmo(p, ta, f) {
   k *= 1 + .06 * p.go * Math.exp(-f * 14) - .012 * Math.sin(f * Math.PI) + p.kick * s * (1 - p.curto * .7) + .012 * Math.sin(ta * .21 + p.w) + .006 * Math.sin(ta * .9 + p.w * 3);
   return { v: 500 / p.base * k, rate: c + i * Math.exp(-f * (p.curto ? 1.2 : 12)) + (z + p.kick * 50) * s + Math.sin(ta * .3 + p.w) };
 }
+/* números plausíveis para os atletas simulados */
+export function maisSim(d, t, v, rate, watts, D, k = 0) {
+  const rem = Math.floor(t * rate / 60), vm = t > 0 ? d / t : 0, T = 60 / Math.max(rate, 1);
+  return { fc: Math.round(118 + k * 4 + 62 * (1 - Math.exp(-t / 40))), kcal: Math.round(t * (watts * 3.44 + 300) / 3600), kcalh: Math.round(watts * 3.44 + 300), drag: 118 + k * 2, remadas: rem, paceM: vm ? 500 / vm : 0, wattsM: Math.round(2.8 * vm ** 3), curso: 1.38 + k * .02, puxada: T * .36, volta: T * .64, mRem: v * T, pico: watts * .22 + 25, media: watts * .13 + 14, joules: watts * T, proj: vm ? Math.round(t + (D - d) / Math.max(v, .5)) : 0 };
+}
 export class RemoSimulado extends Base {
   constructor() { super(); this.nome = 'Ergômetro simulado'; this.tipo = 'SIM'; this.serie = ''; this.ligado = true; }
   /* aquecimento de mentira, para testar a sala de espera */
@@ -248,7 +258,7 @@ export class RemoSimulado extends Base {
       const t = (performance.now() - t0) / 1000 - p.react, dt = t - ult; if (t <= 0) return; ult = t;
       const m = ritmo(p, t, x.d / this.D), q = this.D / n;
       while (this.parciais.length < n && x.d + m.v * dt >= q * (this.parciais.length + 1)) this.parciais.push(t - dt + (q * (this.parciais.length + 1) - x.d) / m.v);
-      x.d += m.v * dt; x.t = t; x.rate = Math.round(m.rate); x.pace = 500 / m.v; x.watts = Math.round(WATT[tipo] * m.v ** 3); this.avisa('dados', x);
+      x.d += m.v * dt; x.t = t; x.rate = Math.round(m.rate); x.pace = 500 / m.v; x.watts = Math.round(WATT[tipo] * m.v ** 3); Object.assign(x, maisSim(x.d, t, m.v, x.rate, x.watts, this.D)); this.avisa('dados', x);
       if (x.d >= this.D) { clearInterval(this.i); const f = this.parciais[n - 1] ?? t; x.d = this.D; x.t = f; this.fecha(f, x.rate, false); }
     }, 200);
   }
