@@ -392,13 +392,13 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import CEU from './ceu.js?v=2612301600';
 import CORPO from './corpo.js?v=2612301900';
-import * as Arte from './arte.js?v=2612312200';
+import * as Arte from './arte.js?v=2612312300';
 import GENTE from './gente.js?v=2612302130';
 import BAND from './bandeiras.js?v=2612301600';
-import {temBluetooth,Remo,RemoSimulado,remador,ritmo,nParc,WATT} from './remo.js?v=2612312200';
-import {ehAdmin,entraAdmin,saiAdmin,baterias,posiciona,gravaTempos,comps,gravaComp,apagaComp,leAtletas,escreveAtletas,montaBaterias,bateriasDe,online,novoCodigo,novoId,abreSala} from './rede.js?v=2612312200';
+import {temBluetooth,Remo,RemoSimulado,remador,ritmo,nParc,WATT} from './remo.js?v=2612312300';
+import {ehAdmin,entraAdmin,saiAdmin,baterias,posiciona,gravaTempos,comps,gravaComp,apagaComp,leAtletas,escreveAtletas,montaBaterias,bateriasDe,online,novoCodigo,novoId,abreSala} from './rede.js?v=2612312300';
 
-import qrcode from './qr.js?v=2612312200';
+import qrcode from './qr.js?v=2612312300';
 /* ===== Prova: regras e simulação, sem nada de 3D ===== */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -446,7 +446,7 @@ const gx=(p,m,f)=>p?.gen==='F'?f:m;
 const nomeProva=()=>({remo:'Remo',K1:'Caiaque K1',C1:'Canoa C1'})[barco()],uVoga=()=>cfg.esp==='canoa'?'rem/min':'v/min';
 const race={state:'setup',t:0,ath:[],D:cfg.D};
 /* lista: [{l,aid,nome,uf,cc,eid,sim}] */
-function monta(lista){race.D=cfg.D;race.tipo=barco();race.t=0;
+function monta(lista){hist=[];if(repl){repl=null;document.body.classList.remove('rep');vo('tvr',false)}race.D=cfg.D;race.tipo=barco();race.t=0;
   race.ath=lista.map(r=>({lane:r.l,aid:String(r.aid),name:String(r.nome||'Raia '+(r.l+1)),uf:r.uf,gen:r.gen||(r.l&1?'M':'F'),cc:r.cc,clube:String(r.clube||'').slice(0,40),eid:r.eid??null,sim:!!r.sim,p:r.sim?remador(cfg.D,Math.random(),barco()):null,tel:null,fonte:r.sim?'SIM':'',d:0,v:0,ph:0,rate:0,pace:0,watts:0,fin:null,nc:false,strokes:0,splits:[]}));
   etiquetas();pintaDeck()}
 const demoLista=()=>cfg.names.map((n,i)=>({l:i,aid:'d'+i,nome:n.trim(),uf:cfg.ufs[i],cc:'br',sim:true})).filter(r=>r.nome);
