@@ -8,8 +8,8 @@
  "scope": "/raiavirtual/",
  "display": "fullscreen",
  "orientation": "any",
- "background_color": "#7fa9b8",
- "theme_color": "#06304a",
+ "background_color": "#0a0f0d",
+ "theme_color": "#0a0f0d",
  "categories": [
   "sports",
   "fitness"

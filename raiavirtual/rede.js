@@ -13,6 +13,7 @@ export const online = () => onP ||= q.has('local') ? Promise.resolve(false) : le
 
 const titulo = s => String(s || '').trim().toLowerCase().replace(/(^|[\s\-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 export const nomeSite = e => `${titulo(e.first_name)} ${String(e.last_name || '').trim().toUpperCase()}`.trim();
+const emPt = h => titulo(h).replace(/^Heat\b/, 'Bateria').replace(/^Semi-?final/i, 'Semifinal');
 const GEN = { BOYS: 'Masculino', GIRLS: 'Feminino' };
 const ORDEM = [3, 4, 2, 5, 1, 6];
 /* distribui raias: respeita as do site e completa as que faltam do centro para fora, pelo melhor tempo */
@@ -31,13 +32,13 @@ export function agrupa(linhas, eventos = [], esp = 'remo') {
     if (e.status !== 'DNS' && e.status !== 'DSQ') g.get(k).atletas.push({ eid: e.id, nome: nomeSite(e), cc: (e.country || '').toLowerCase(), raia: e.lane, tempo: e.time_ms }); }
   const l = [...g.values()].filter(b => b.atletas.length);
   for (const b of l) { const ev = eventos.find(v => ESP[esp].includes(v.sport) && v.heat === b.heat && (!v.gender || v.gender === b.genero)); b.inicio = ev?.start ? new Date(ev.start) : null;
-    b.rotulo = `${titulo(b.heat)}, ${GEN[b.genero] || ''} ${b.cat || ''}`.trim(); b.feita = b.atletas.every(a => a.tempo); }
+    b.rotulo = `${emPt(b.heat)}, ${GEN[b.genero] || ''} ${b.cat || ''}`.trim(); b.feita = b.atletas.every(a => a.tempo); }
   const nh = b => /FINAL/i.test(b.heat) ? 999 : +(b.heat.match(/\d+/)?.[0] || 500);
   return l.sort((a, b) => (a.inicio && b.inicio ? a.inicio - b.inicio : 0) || nh(a) - nh(b) || a.heat.localeCompare(b.heat) || String(a.genero).localeCompare(String(b.genero)));
 }
 const EXEMPLO = [['HEAT 1', 'GIRLS', ['Marina SALES|RJ', 'Lia FONTES|RS', 'Nina DUARTE|SP', 'Rosa AMARAL|BA', 'Ana TELLES|DF']], ['HEAT 2', 'BOYS', ['Caio PRADO|SP', 'Ivo BARRETO|PA', 'Téo VIDAL|SC', 'Davi MOURA|PE', 'Enzo LEAL|MG']], ['FINAL', 'GIRLS', ['Lia FONTES|RS', 'Marina SALES|RJ', 'Rosa AMARAL|BA', 'Nina DUARTE|SP']]];
 export async function baterias(esp = 'remo') {
-  if (!await online()) return { exemplo: true, lista: EXEMPLO.map(([h, g, n]) => ({ id: h + g, heat: h, genero: g, cat: 'U18', rotulo: `${titulo(h)}, ${GEN[g]} U18`, inicio: null, feita: false, atletas: n.map((s, i) => ({ eid: null, nome: s.split('|')[0], uf: s.split('|')[1], cc: 'br', raia: i + 1, tempo: null })) })) };
+  if (!await online()) return { exemplo: true, lista: EXEMPLO.map(([h, g, n]) => ({ id: h + g, heat: h, genero: g, cat: 'U18', rotulo: `${emPt(h)}, ${GEN[g]} U18`, inicio: null, feita: false, atletas: n.map((s, i) => ({ eid: null, nome: s.split('|')[0], uf: s.split('|')[1], cc: 'br', raia: i + 1, tempo: null })) })) };
   const [l, c] = await Promise.all([ler(`gym_entries?select=id,first_name,last_name,country,gender,category,heat,time_ms,status,lane&sport=in.(${ESP[esp].join(',')})&order=id&limit=1000`), ler('config?select=valor&chave=eq.gym_schedule').catch(() => [])]);
   return { exemplo: false, lista: agrupa(l, c?.[0]?.valor?.events || [], esp) };
 }
@@ -56,7 +57,35 @@ export async function gravaTempos(rs) {
   return n;
 }
 
-export const novoCodigo = () => String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+/* competições criadas pelo organizador: no banco do site quando a tabela existir; senão, neste navegador */
+const GUARDA = 'raia-comps', locais = () => { try { return JSON.parse(localStorage.getItem(GUARDA)) || []; } catch { return []; } };
+let noSite = false;
+export async function comps() {
+  let site = null; if (await online()) try { const { data, error } = await (await sb()).from('rv_competicoes').select('id,dados').order('updated_at', { ascending: false }).limit(200); if (!error) site = data.map(r => ({ ...r.dados, id: r.id })); } catch { }
+  noSite = !!site; const l = locais(); return { noSite, lista: site ? [...site, ...l.filter(c => !site.some(x => x.id === c.id))] : l };
+}
+export async function gravaComp(c) {
+  if (noSite) { const { error } = await (await sb()).from('rv_competicoes').upsert({ id: c.id, dados: c, updated_at: new Date().toISOString() }); if (error) throw new Error(error.message); localStorage.setItem(GUARDA, JSON.stringify(locais().filter(x => x.id !== c.id))); }
+  else localStorage.setItem(GUARDA, JSON.stringify([c, ...locais().filter(x => x.id !== c.id)]));
+}
+export async function apagaComp(id) { if (noSite) { const { error } = await (await sb()).from('rv_competicoes').delete().eq('id', id); if (error) throw new Error(error.message); } localStorage.setItem(GUARDA, JSON.stringify(locais().filter(x => x.id !== id))); }
+/* uma linha por atleta: nome, estado (ou país), clube, em qualquer separador */
+export function leAtletas(txt, gen, ufs, paises = []) {
+  const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  return String(txt).split(/\n/).map(l => { const p = l.split(/[,;\t]/).map(x => x.trim()).filter(Boolean); if (!p.length) return null; const a = { nome: p[0].replace(/^\d+[.)º-]?\s+/, '').slice(0, 46), uf: '', cc: 'br', clube: '', gen };
+    for (const x of p.slice(1)) { const u = x.toUpperCase(), k = paises.find(q => plano(q[1]) === plano(x)); if (!a.uf && ufs.includes(u)) a.uf = u; else if (k) a.cc = k[0]; else if (!a.clube) a.clube = x.slice(0, 40); } if (a.cc !== 'br') a.uf = ''; return a.nome ? a : null; }).filter(Boolean);
+}
+export const escreveAtletas = (l, paises = []) => l.map(a => [a.nome, a.uf || (a.cc !== 'br' ? paises.find(q => q[0] === a.cc)?.[1] : ''), a.clube].filter(Boolean).join(', ')).join('\n');
+const soma = (h, m) => { const t = (+h.slice(0, 2) * 60 + +h.slice(3, 5) + m) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+/* divide em baterias de até 6, com tamanhos parecidos */
+export function montaBaterias(fem, masc, hora, passo) {
+  const r = []; for (const [g, l, n] of [['F', fem, 'Feminino'], ['M', masc, 'Masculino']]) { const q = Math.ceil(l.length / 6); let i = 0; for (let k = 0; k < q; k++) { const t = Math.ceil((l.length - i) / (q - k)); r.push({ id: Math.random().toString(36).slice(2, 8), nome: q > 1 ? `Bateria ${k + 1}, ${n}` : `Final, ${n}`, gen: g, hora: hora ? soma(hora, r.length * passo) : '', atletas: l.slice(i, i += t).map(a => ({ ...a })) }); } }
+  return r;
+}
+/* no formato que a sala de controle já usa */
+export const bateriasDe = c => c.baterias.map(b => ({ id: `${c.id}_${b.id}_`, heat: b.nome, genero: b.gen === 'F' ? 'GIRLS' : 'BOYS', cat: '', rotulo: b.nome, inicio: c.data && b.hora ? new Date(`${c.data}T${b.hora}:00`) : null, feita: b.atletas.length > 0 && b.atletas.every(a => a.tempo || a.nc), atletas: b.atletas.map(a => ({ eid: null, nome: a.nome, uf: a.uf, cc: a.cc, clube: a.clube, raia: null, tempo: a.tempo || null })) }));
+
+export const novoCodigo = () => String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
 export const novoId = () => { let i; try { i = sessionStorage.getItem('raia-id'); } catch { } if (!i) { i = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('raia-id', i); } catch { } } return i; };
 /* sala.manda(tipo, dado) chega a todos os outros aparelhos com o mesmo código */
 export async function abreSala(cod) {
