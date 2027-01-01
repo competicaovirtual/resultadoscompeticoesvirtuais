@@ -1,6 +1,6 @@
 // Parque Olímpico em 3D, sobre o motor gráfico do Raia Virtual (motor.js): mesma luz, céu, água, folhagem, fachadas, público e acabamento de imagem.
 import {T,cfg,hq,canvas,R,scene as S,cam,sun,SUN,sky,water,clima,NOISE,b64,std,mesh,hash,leafTex,crownGeo,REL,ROUPA,pessoaGeo,genteMat,TORCE,POSES,leafMat,palmGeo,predioMat,montaComp,poePr,lePr,leComp,leCompK,clamp,ceuLuz} from './motor.js';
-import {ik,FM,sub,ZAX,BI,makeBody} from './base.js';
+import {criaCorredor} from './corredor.js';
 import {fazArena} from './arena.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import GENTE from './gente.js';
@@ -120,9 +120,9 @@ export function criaCena(){
   {const l=[];for(let i=0;i<90;i++)l.push([(hash(i,41)-.5)*90,(i%2?1:-1)*(4.5+hash(i,42)*3)]);for(const c of[1000,2000,4000,620,2620,3350,4600])for(let i=0;i<14;i++)l.push([c+(hash(i+c,43)-.5)*34,(i%2?1:-1)*(4.4+hash(i+c,44)*2.4)]);
    GENTE.pe.forEach((c,q)=>{const k=l.filter((_,i)=>i%4===q).map(([s,a])=>{const p=ponto(s,a,new T.Vector3()),o=ponto(s,0,new T.Vector3());return[p,Math.atan2(-(o.x-p.x),-(o.z-p.z))]}).filter(([p])=>perto(p.x,p.z)>3.6),m=new T.InstancedMesh(pessoaGeo(c),genteMat(TORCE(false,POSES.pe[q])),k.length);k.forEach(([p,a],i)=>{const s=.92+hash(i,q)*.13;m.setMatrixAt(i,M.compose(p,Q.setFromAxisAngle(UPV,a+(hash(i,q+5)-.5)*.7),E.set(s,s,s)));m.setColorAt(i,C.set(ROUPA[Math.floor(hash(i,q+7)*8)]))});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.layers.set(1);S.add(m)})}
   /* corredor */
-  const gr=new T.Group();S.add(gr);const corpos={};let gen='m';for(const k of['m','f']){const q=new T.Group();gr.add(q);corpos[k]=makeBody(0,q,k);q.visible=k==='m'}
-  const pose=corre(corpos),luzA=new T.HemisphereLight('#f4f7ff','#8a8f96',0);S.add(luzA);
-  const pos=new T.Vector3(),dir=new T.Vector3(),cp=new T.Vector3(),ca=new T.Vector3(),des=new T.Vector3(),mira=new T.Vector3();let fase=0,novo=true,modo='atras',rumo=null,area=null,lento=0,nq=0,dentroK=0,somb=0;
+  const cor=criaCorredor(),gr=cor.grupo;cor.aparencia({});
+  const luzA=new T.HemisphereLight('#f4f7ff','#8a8f96',0);S.add(luzA);
+  const pos=new T.Vector3(),dir=new T.Vector3(),cp=new T.Vector3(),ca=new T.Vector3(),des=new T.Vector3(),mira=new T.Vector3();let novo=true,modo='atras',rumo=null,area=null,lento=0,nq=0,dentroK=0,somb=0;
   const CAMS={atras:[-5.4,.5,2.35,5,1.15],lado:[-.7,3.1,1.35,.9,1.05],frente:[5.2,-1.1,1.7,-1,1.15],drone:[-15,6,16,14,0],olhos:[.16,0,1.60,9,1.35],menu:[12,-2.4,2.6,-9,1.7]};
   const larg=()=>canvas.clientWidth||innerWidth,alta=()=>canvas.clientHeight||innerHeight;
   function size(a){if(a)area=a;const w=larg(),h=alta(),pr=lePr();R.setPixelRatio(pr);R.setSize(w,h,false);water.material.uniforms.ul.value=hq()==='ultra'?1:0;hq()?cam.layers.enable(2):cam.layers.disable(2);
@@ -130,49 +130,29 @@ export function criaCena(){
     cam.aspect=w/h;const[t,b]=area||[0,h],l=Math.max(60,b-t);cam.fov=clamp(2*Math.atan(Math.tan(.36)*h/l)*180/Math.PI,w<h?58:46,84);area?cam.setViewOffset(w,h,0,h/2-(t+b)/2-l*.02,w,h):cam.clearViewOffset();cam.updateProjectionMatrix()}
   return{
     volta:VOLTA,tam:size,
-    genero(g){gen=g==='f'?'f':'m';for(const k in corpos)corpos[k].g.visible=k===gen},
+    genero:g=>cor.genero(g),aparencia:a=>cor.aparencia(a),tabela:()=>cor.tabela(),
     camera(k){modo=k;novo=true},
     graficos(h){cfg.hi=h;size()},hora(h){cfg.hora=h;clima(true)},leGraf:()=>cfg.hi,
     zera(){novo=true;rumo=null},telao:(...a)=>arena.marca(...a),
     quadro(s,v,dt,real=dt){
       TEMPO.value+=real;REL.value=TEMPO.value;water.material.uniforms.time.value=TEMPO.value*.55;sky.material.uniforms.t.value=TEMPO.value;
       ponto(s,.9,pos,dir);const a=Math.atan2(-dir.z,dir.x);if(rumo===null)rumo=a;let da=((a-rumo+Math.PI*3)%(2*Math.PI))-Math.PI;rumo+=novo?da:da*Math.min(1,dt*4);
-      const ms=v/3.6,cad=v<.3?0:v<7?1.55+ms*.15:2.45+ms*.11;fase=(fase+Math.min(dt,.2)*cad/2)%1;gr.position.copy(pos);gr.rotation.y=rumo+Math.PI;pose(gen,fase,v);corpos[gen].hg.visible=modo!=='olhos';
+      const ant=alt(pos.x-dir.x*2.5,pos.z-dir.z*2.5),dep=alt(pos.x+dir.x*2.5,pos.z+dir.z*2.5);gr.position.copy(pos);gr.rotation.y=rumo+Math.PI;cor.atualiza(v,dt,(dep-ant)/5*100);cor.olhos(modo==='olhos');
       const fx=Math.cos(rumo),fz=-Math.sin(rumo),rx=-fz,rz=fx,[tr,la,al0,fr,am]=CAMS[modo],la_=modo==='olhos'?0:la,al=al0;
-      const so=arena.dentro(pos.x,pos.z,1.05);des.set(pos.x+fx*tr+rx*la_,0,pos.z+fz*tr+rz*la_);des.y=Math.max(alt(des.x,des.z)+.9,pos.y+al);if(modo==='drone'&&arena.dentro(des.x,des.z,1.5))des.y=pos.y+(arena.dentro(des.x,des.z,.5)&&arena.dentro(pos.x,pos.z,.5)?8:3.2);if(modo==='olhos'){des.y=pos.y+1.60+Math.abs(Math.sin(fase*6.283))*.035*Math.min(1,v/6)}
+      const so=arena.dentro(pos.x,pos.z,1.05);des.set(pos.x+fx*tr+rx*la_,0,pos.z+fz*tr+rz*la_);des.y=Math.max(alt(des.x,des.z)+.9,pos.y+al);if(modo==='drone'&&arena.dentro(des.x,des.z,1.5))des.y=pos.y+(arena.dentro(des.x,des.z,.5)&&arena.dentro(pos.x,pos.z,.5)?8:3.2);if(modo==='olhos'){des.y=pos.y+1.60+Math.abs(Math.sin(cor.fase()*6.283))*.035*Math.min(1,v/6)}
       mira.set(pos.x+fx*fr,pos.y+am,pos.z+fz*fr);const k=novo?1:1-Math.exp(-dt*(modo==='drone'?2.2:modo==='olhos'?40:7));cp.lerp(des,k);ca.lerp(mira,novo?1:1-Math.exp(-dt*9));
       cam.position.copy(cp);cam.lookAt(ca);sky.position.set(cp.x,0,cp.z);
       const den=arena.dentro(cp.x,cp.z,.97)?1:0;dentroK+=(den-dentroK)*(novo?1:1-Math.exp(-dt*2.5));novo=false;luzA.intensity=dentroK*1.55;S.environmentIntensity=.8-.45*dentroK;arena.G.visible=Math.hypot(cp.x-arena.G.position.x,cp.z-arena.G.position.z)<150;water.visible=!den;S.fog.near=160+dentroK*200;
-      const d=cp.distanceTo(pos),q=clamp(d*1.15+12,24,62);if(Math.abs(q-somb)>somb*.18){somb=q;const c=sun.shadow.camera;c.left=c.bottom=-q;c.right=c.top=q;c.updateProjectionMatrix();sun.shadow.normalBias=.012+q*.0006}
+      const d=cp.distanceTo(pos),q=clamp(d*1.15+8,modo==='drone'?30:16,62);if(Math.abs(q-somb)>somb*.18){somb=q;const c=sun.shadow.camera;c.left=c.bottom=-q;c.right=c.top=q;c.updateProjectionMatrix();sun.shadow.normalBias=.008+q*.0005;sun.shadow.bias=-.00007}
       sun.target.position.copy(pos).addScaledVector(dir,modo==='frente'||modo==='menu'?-6:10);sun.position.copy(sun.target.position).addScaledVector(SUN,150);sun.target.updateMatrixWorld();
       for(const p of placas){const d=p.position.distanceTo(cp);p.material.opacity=clamp((620-d)/200)*clamp((d-60)/30)*(1-dentroK);p.visible=p.material.opacity>.01}
       const c=leComp();if(c?.cena){const u=c.cena.f.material.uniforms;u.foco.value=Math.max(8,d);u.am.value=modo==='frente'||modo==='lado'?.35*alta()*lePr()/900:0}
       if(c)c.cor.uniforms.tar.value=cfg.hora==='tarde'?1:0;if(c&&hq())c.render();else R.render(S,cam);
-      if(document.visibilityState==='visible'&&real<.5){lento+=real;if(++nq===60){let r=null;if(lento/60>1/30){if(hq()){cfg.hi=cfg.hi==='ultra'?true:false;r=cfg.hi}else if(lePr()>.8)poePr(Math.max(.8,lePr()*.82));size()}nq=lento=0;if(r!==null)this.aoBaixar?.(r)}}
+      if(document.visibilityState==='visible'&&real<.5){lento+=real;if(++nq===60){let r=null;if(lento/60>1/42){if(hq()){cfg.hi=cfg.hi==='ultra'?true:false;r=cfg.hi}else if(lePr()>.7)poePr(Math.max(.7,lePr()*.85));size()}nq=lento=0;if(r!==null)this.aoBaixar?.(r)}}
     },
+    debug([tr,la,al,am,fv],f,v,s=60){cor.poeFase(f);CAMS.dbg=[tr,la,al,0,am];modo='dbg';novo=true;this.quadro(s,v,0,.001)},
+    soPose:(v,dt)=>cor.atualiza(v,dt,0),
     info:()=>({tri:R.info.render.triangles,ch:R.info.render.calls,pr:lePr(),hi:cfg.hi})
   };
 }
 
-/* corrida: pose calculada a cada quadro sobre o esqueleto. O corpo olha para -x; as pernas e os braços são resolvidos por cinemática inversa */
-function corre(corpos){
-  const A=new T.Vector3(),B=new T.Vector3(),fm=new T.Matrix4(),kn=new T.Vector3(),ank=new T.Vector3(),el=new T.Vector3(),wr=new T.Vector3(),KN=new T.Vector3(),TOE=new T.Vector3(),hd=new T.Vector3(),BAIXO=new T.Vector3(0,-1,0),W=new T.Vector3();
-  const sm=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t,curva=(k,p)=>{p=((p%1)+1)%1;const n=k.length,u=p*n,i=u|0,t=u-i,g=j=>k[(i+j+n)%n];return cr(g(-1),g(0),g(1),g(2),t)};
-  // uma passada em 10 tempos: 0 é o pé tocando o chão à frente. Pé à frente do quadril, altura do tornozelo e ângulo da ponta
-  const PX=[.30,.10,-.14,-.36,-.50,-.50,-.30,.06,.36,.42],PY=[.0,0,0,.03,.16,.36,.44,.33,.16,.05],PA=[.18,0,-.05,-.55,-1.0,-1.05,-.65,-.15,.18,.28];
-  return(gen,f,v)=>{
-    const c=corpos[gen],kd=c.kd,j=kd.j,BM=c.bones,mv=clamp(v/3),am=mv*mix(.55,1.12,clamp((v-4)/12)),L=kd.th+kd.sh,tz=.085,bal=Math.cos(f*4*Math.PI+.6);
-    const hy=tz+L*mix(.985,.925,mv)+mv*bal*-.022,inc=mix(.0,.10,mv)+.03*clamp((v-8)/10),gi=Math.sin(f*2*Math.PI+.5)*mv;
-    let prev=null;const seg=(n,o,a,g)=>{const m=BM[BI[n]].matrixWorld;if(prev)A.copy(o).applyMatrix4(prev);else A.set(0,hy,0);m.makeRotationZ(a).multiply(fm.makeRotationY(g));B.copy(o).applyMatrix4(m);m.setPosition(A.x-B.x,A.y-B.y,A.z-B.z);prev=m;return m};
-    const pe=seg('pel',kd.mid,inc*.5,gi*.13);seg('sp1',j.s1,inc*.8,gi*.03);seg('sp2',j.s2,inc,-gi*.08);const che=seg('che',j.s3,inc*1.05,-gi*.2);seg('neck',j.neck,inc*.5,-gi*.06);c.hg.matrix.copy(seg('head',j.head,inc*.1,0));
-    const set=(n,o,y,r)=>BM[BI[n]].matrixWorld.multiplyMatrices(FM(o,y,r,fm),c.inv[n]);
-    for(const[q,z,ph]of[['L',1,f],['R',-1,f+.5]]){
-      const hp=j['hip'+q].clone().applyMatrix4(pe),fx=curva(PX,ph)*am*L*1.12,ly=Math.max(0,curva(PY,ph))*am*L*.95,an=curva(PA,ph)*mv;
-      ank.set(-fx,tz+ly,z*mix(.085,.05,mv));W.subVectors(ank,hp);const mxl=L*.995;if(W.length()>mxl)ank.copy(hp).addScaledVector(W.normalize(),mxl);
-      KN.set(-1,.25,z*.06);ik(hp,ank,kd.th,kd.sh,KN,kn);set('th'+q,hp,sub(kn,hp),ZAX);set('sh'+q,kn,sub(ank,kn),ZAX);TOE.set(-Math.cos(an),Math.sin(an)-.30,z*.10);set('foot'+q,ank,TOE,ZAX);
-      const cla=BM[BI['cla'+q]].matrixWorld.copy(che),sh=j['sho'+q].clone().applyMatrix4(cla),sw=-Math.cos(f*2*Math.PI+(z>0?0:Math.PI)-.35)*mv,a=mix(.05,-.22,mv)+sw*.62*am,bd=mix(.25,1.62,mv)+sw*.28*mv;
-      // a>0: braço para a frente (-x)
-      el.set(-Math.sin(a),-Math.cos(a),z*mix(.10,.20,mv)).normalize().multiplyScalar(kd.ua).add(sh);const b=a+bd;wr.set(-Math.sin(b),-Math.cos(b),-z*mix(-.02,.20+.12*Math.max(0,sw),mv)).normalize().multiplyScalar(kd.fa).add(el);
-      const uu=sub(el,sh),ff=sub(wr,el),h=uu.clone().cross(ff).normalize();set('ua'+q,sh,uu,h);set('fa'+q,el,ff,h);const k=BAIXO.clone();if(Math.abs(ff.clone().normalize().y)>.8)k.set(1,0,0);set('fb'+q,wr,ff,k);hd.copy(ff).normalize();A.copy(wr).addScaledVector(hd,kd.hd);set('hand'+q,A,hd,k);
-    }
-  }}

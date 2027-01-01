@@ -1,8 +1,6 @@
 // Corpo, público e ruído: mesmos do Raia Virtual (modelos MakeHuman, CC0)
 import * as T from 'three';
 import CORPO from './corpo.js';
-import PM from './pele-m-clara.jpg';
-import PF from './pele-f-clara.jpg';
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const KIT='#009e69',PELE='#b87a55',CABELO='#1d120c';
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
@@ -27,40 +25,9 @@ const KIND={};for(const k of ['m','f']){const c=CORPO[k],g=malhaDe(c);
   KIND[k]={g,j,ua:L('shoL','elbL'),fa:L('elbL','wriL'),th:L('hipL','kneL'),sh:L('kneL','ankL'),hd:L('wriL','gripL'),mid:j.hipL.clone().add(j.hipR).multiplyScalar(.5),lente:grade(c.oculos,7,45),bone:grade(c.bone,32,13,true),tenis:{L:malhaDe(c.tenis.L),R:malhaDe(c.tenis.R)},cabelo:Object.fromEntries(Object.entries(c.cabelo).map(([n,x])=>[n,malhaDe(x)]))};{const q=KIND[k],l=(q.th+q.sh)*.985;q.fx=.26-Math.sqrt(l*l-.13*.13)}}
 const BI=Object.fromEntries(CORPO.bones.map((b,i)=>[b,i]));
 /* texturas de pele e cabelo: MakeHuman (CC0). A pele clara ou escura é ajustada para o tom de cada atleta */
-const textura=u=>{const t=new T.TextureLoader().load(u.includes('-m-')?PM:PF);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
-const TOM={m0:'#d9b59b',m1:'#5d3a27',f0:'#dfb797',f1:'#6d402b'};
-function skinMat(kit,skin,hair,k){const esc_=new T.Color(skin).getHSL({}).l<.42?1:0,m=std('#fff',.6,0,{envMapIntensity:.9,map:textura(`pele-${k}-${esc_?'escura':'clara'}.jpg`)});m.userData.pov={value:9};m.onBeforeCompile=h=>{Object.assign(h.uniforms,{pov:m.userData.pov,kc:{value:new T.Color(kit)},sc:{value:new T.Color(skin)},hc:{value:new T.Color(hair)},tm:{value:new T.Color(TOM[k+esc_])}});
-  h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 fld;attribute vec2 ex;attribute float cav;varying vec4 vf;varying vec2 ve;varying vec3 rp;varying float vc;').replace('#include <begin_vertex>','#include <begin_vertex>\nvf=fld;ve=ex;rp=position;vc=cav;');
-  h.fragmentShader=h.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vf;varying vec2 ve;varying vec3 rp;varying float vc;uniform vec3 kc,sc,hc,tm;uniform float pov;float fr=0.;\n'+NOISE+'\nfloat st(float v){float w=fwidth(v)+1e-4;return smoothstep(-w,w,v);}')
-  .replace('#include <color_fragment>',`#include <color_fragment>
-   if(rp.y>pov&&abs(rp.z)<.14)discard;
-   float K=st(vf.x),H=st(vf.z+(fbm(rp.xz*90.+rp.y*60.)-.45)*.12),Q=st(vf.w),SH=st(vf.y);
-   vec3 c=diffuseColor.rgb*sc/tm;fr=.50;c*=1.-.55*clamp(vc,0.,1.)+.10*clamp(-vc,0.,1.);
-   c=mix(c,hc*(.5+.5*vn(vec2(rp.z*420.,rp.x*60.+rp.y*50.))),H*.85);fr=mix(fr,.7,H);
-   vec3 t=mix(kc,vec3(.018,.028,.045),SH);t=mix(t,vec3(.85),st(.045-abs(vf.y-.09)));t=mix(t,vec3(.85),st(.05-abs(vf.x-.07))*(1.-SH));
-   t*=(.92+.16*vn(rp.zy*700.))*(1.-.35*clamp(vc,0.,1.));c=mix(c,t,K);fr=mix(fr,.68,K);
-   c=mix(c,vec3(.82),Q);fr=mix(fr,.8,Q);
-   if(ve.x>.5){c=mix(vec3(.8),vec3(.05,.03,.02),st(ve.y));fr=.12;}
-   diffuseColor.rgb=c;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=fr;')
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=sc*vec3(.075,.028,.018)*(1.-K)*(1.-H);')};return m}
 const FM=(o,y,ref,out)=>{const Y=y.clone().normalize(),Z=ref.clone().addScaledVector(Y,-ref.dot(Y)).normalize(),X=new T.Vector3().crossVectors(Y,Z);return out.makeBasis(X,Y,Z).setPosition(o)};
 const sub=(a,b)=>new T.Vector3().subVectors(a,b),ZAX=new T.Vector3(0,0,1);
-const LENTE=new T.MeshPhysicalMaterial({color:'#0b0d12',roughness:.08,metalness:.55,clearcoat:1,side:T.DoubleSide});
-const TENIS=(()=>{const m=std('#eef0f0',.7);m.onBeforeCompile=h=>{h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 tp;').replace('#include <begin_vertex>','#include <begin_vertex>\ntp=position;');h.fragmentShader=h.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 tp;').replace('#include <color_fragment>','diffuseColor.rgb*=mix(vec3(.16,.18,.20),vec3(1.),smoothstep(-.874,-.868,tp.y));diffuseColor.rgb*=mix(1.,.35,smoothstep(-.80,-.795,tp.y));')};return m})();
-/* o corpo segue o gênero do atleta. Tom de pele e boné são iguais para todos */
-function makeBody(i,g,gen){const kd=KIND[gen],j=kd.j,bones=CORPO.bones.map(()=>{const b=new T.Bone();b.matrixAutoUpdate=false;return b});
-  const m=new T.SkinnedMesh(kd.g,skinMat(KIT,PELE,CABELO,gen));m.bindMode=T.DetachedBindMode;m.bind(new T.Skeleton(bones,bones.map(()=>new T.Matrix4())),new T.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;g.add(m);
-  const inv={};for(const s of 'LR'){const h=sub(j['elb'+s],j['sho'+s]).cross(sub(j['wri'+s],j['elb'+s])),k=sub(j['k5'+s],j['k2'+s]),f=sub(j['wri'+s],j['elb'+s]);
-    const put=(n,o,y,r)=>inv[n+s]=FM(j[o+s],y,r,new T.Matrix4()).invert();put('ua','sho',sub(j['elb'+s],j['sho'+s]),h);put('fa','elb',f,h);put('fb','wri',f,k);put('hand','grip',sub(j['grip'+s],j['wri'+s]),k);
-    put('th','hip',sub(j['kne'+s],j['hip'+s]),ZAX);put('sh','kne',sub(j['ank'+s],j['kne'+s]),ZAX);put('foot','ank',sub(j['toe'+s],j['ank'+s]),ZAX)}
-  // óculos, cabelo, boné e tênis, presos à cabeça e aos pés
-  const hg=new T.Group(),k_=gen;hg.matrixAutoUpdate=false;g.add(hg);const j_=kd.j,e=j_.eyeL.clone().add(j_.eyeR).multiplyScalar(.5);
-  mesh(kd.lente,LENTE,hg);
-  for(const q of [-1,1]){const h=mesh(cyl,carbon,hg);between(h,A.set(e.x+.052,e.y+.004,q*(j_.headw.z*.93)),B.set(j_.head.x+.022,e.y+.002,q*(j_.headw.z+.002)),.0028)}
-  {const cm=std(KIT,.8,0,{side:T.DoubleSide});mesh(kd.bone,cm,hg);const pa=[],l=CORPO[k_].bone;for(const[u,y]of[[0,0],[.45,.002],[1,-.012]])for(let a=-6;a<=6;a++){const p=l[(a+32)%32],w=Math.cos(a/6*1.45);pa.push([p[0]-u*.075*w,p[1]+.002+y-u*.012*(1-w),p[2]*(1+u*.02)])}mesh(grade(pa,13,3),cm,hg)}
-  const ten=['L','R'].map(l=>{const q=mesh(kd.tenis[l],TENIS,g);q.matrixAutoUpdate=false;q.matrix=bones[BI['foot'+l]].matrixWorld;return q});
-  return{kd,m,bones,inv,hg,g}}
 const pessoaGeo=c=>{const u=t=>new Uint16Array(b64(t).buffer),p=u(c.pos),P=new Float32Array(c.n*3),q=b64(c.cor),cl=new Float32Array(c.n*3),tg=new Float32Array(c.n),C=new T.Color();for(let i=0;i<P.length;i++)P[i]=c.lo[i%3]+p[i]/65535*(c.hi[i%3]-c.lo[i%3]);
   for(let i=0;i<c.n;i++){C.setRGB(q[i*4]/255,q[i*4+1]/255,q[i*4+2]/255,T.SRGBColorSpace);cl.set([C.r,C.g,C.b],i*3);tg[i]=q[i*4+3]?1:0}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(cl,3));g.setAttribute('tg',new T.BufferAttribute(tg,1));g.setIndex(new T.BufferAttribute(u(c.idx),1));g.computeVertexNormals();return g};
-export{CORPO,NOISE,b64,std,mesh,clamp,ik,FM,sub,ZAX,BI,KIND,makeBody,pessoaGeo,between,cyl};
+export{CORPO,NOISE,b64,std,mesh,clamp,ik,FM,sub,ZAX,BI,KIND,pessoaGeo,between,cyl};
