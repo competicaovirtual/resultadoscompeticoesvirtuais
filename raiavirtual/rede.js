@@ -4,6 +4,8 @@ const URL_ = 'https://otecuxljcahtfivmthsb.supabase.co';
 const CHAVE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im90ZWN1eGxqY2FodGZpdm10aHNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk0OTYxMzgsImV4cCI6MjEwNTA3MjEzOH0.NUX1C8M4Z2f38eB6EqDdgTxA-GdrWKksvKk15bcWIZg';
 const q = new URLSearchParams(location.search);
 let sbP = null;
+/* o site já tem a sua ligação aberta: usa a mesma, para não haver duas sessões na página */
+export const usaCliente = c => { sbP = Promise.resolve(c); };
 const sb = () => sbP ||= import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm').then(m => m.createClient(URL_, CHAVE));
 const ler = async cam => { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { const r = await fetch(`${URL_}/rest/v1/${cam}`, { headers: { apikey: CHAVE, Authorization: 'Bearer ' + CHAVE }, signal: c.signal }); if (!r.ok) throw new Error('virtualsports respondeu ' + r.status); return await r.json(); } finally { clearTimeout(t); } };
 
@@ -60,15 +62,49 @@ export async function gravaTempos(rs) {
 /* competições criadas pelo organizador: no banco do site quando a tabela existir; senão, neste navegador */
 const GUARDA = 'raia-comps', locais = () => { try { return JSON.parse(localStorage.getItem(GUARDA)) || []; } catch { return []; } };
 let noSite = false;
+const copia = x => JSON.parse(JSON.stringify(x)), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), lidas = new Map();
+const comoId = l => Array.isArray(l) && l.every(x => x && typeof x === 'object' && x.id);
+/* junta duas edições feitas ao mesmo tempo (site e sala de controle) a partir da última versão lida: cada uma só leva o que mudou */
+export function junta(base, meu, outro) {
+  if (igual(meu, outro) || igual(outro, base)) return meu; if (igual(meu, base)) return outro;
+  if (comoId(meu) && comoId(outro) && (meu.length || outro.length)) { const b = comoId(base) ? base : [], de = (l, id) => l.find(x => x.id === id), r = [];
+    for (const m of meu) { const o = de(outro, m.id), v = de(b, m.id); if (o) r.push(junta(v, m, o)); else if (!v || !igual(m, v)) r.push(m); }
+    for (const o of outro) if (!de(meu, o.id)) { const v = de(b, o.id); if (!v || !igual(o, v)) r.push(o); } return r; }
+  const ob = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (ob(meu) && ob(outro)) { const r = {}; for (const k of new Set([...Object.keys(outro), ...Object.keys(meu)])) { const v = junta(base?.[k], meu[k], outro[k]); if (v !== undefined) r[k] = v; } return r; }
+  return meu;
+}
+const guardaLida = r => lidas.set(r.id, { v: r.updated_at, d: copia(r.dados) });
 export async function comps() {
-  let site = null; if (await online()) try { const { data, error } = await (await sb()).from('rv_competicoes').select('id,dados').order('updated_at', { ascending: false }).limit(200); if (!error) site = data.map(r => ({ ...r.dados, id: r.id })); } catch { }
-  noSite = !!site; const l = locais(); return { noSite, lista: site ? [...site, ...l.filter(c => !site.some(x => x.id === c.id))] : l };
+  let site = null; if (await online()) try { const { data, error } = await (await sb()).from('rv_competicoes').select('id,dados,publica,updated_at').order('updated_at', { ascending: false }).limit(200); if (!error) { data.forEach(guardaLida); site = data.map(r => normal({ ...r.dados, id: r.id, publica: r.publica })); } } catch { }
+  noSite = !!site; const l = locais().map(normal); return { noSite, lista: site ? [...site, ...l.filter(c => !site.some(x => x.id === c.id))] : l };
 }
-export async function gravaComp(c) {
-  if (noSite) { const { error } = await (await sb()).from('rv_competicoes').upsert({ id: c.id, dados: c, updated_at: new Date().toISOString() }); if (error) throw new Error(error.message); localStorage.setItem(GUARDA, JSON.stringify(locais().filter(x => x.id !== c.id))); }
-  else localStorage.setItem(GUARDA, JSON.stringify([c, ...locais().filter(x => x.id !== c.id)]));
+const repoe = (c, n) => { const pub = c.publica; for (const k of Object.keys(c)) delete c[k]; Object.assign(c, n); c.publica = pub; };
+/* a competição volta com o que outra pessoa (ou a sala de controle) gravou no meio-tempo; true = mudou */
+export async function atualizaComp(c) {
+  if (!noSite || !lidas.has(c.id)) return false; const { data } = await (await sb()).from('rv_competicoes').select('id,dados,updated_at').eq('id', c.id).maybeSingle();
+  const b = lidas.get(c.id); if (!data || data.updated_at === b.v) return false; const { publica, ...meu } = c; repoe(c, normal(junta(b.d, copia(meu), { ...data.dados, id: c.id }))); guardaLida(data); return true;
 }
-export async function apagaComp(id) { if (noSite) { const { error } = await (await sb()).from('rv_competicoes').delete().eq('id', id); if (error) throw new Error(error.message); } localStorage.setItem(GUARDA, JSON.stringify(locais().filter(x => x.id !== id))); }
+let filaG = Promise.resolve();
+export const gravaComp = c => filaG = filaG.catch(() => { }).then(() => gravaJa(c));
+async function gravaJa(c) {
+  const sem = () => { const { publica, ...d } = c; return copia(d); };
+  if (!noSite) return localStorage.setItem(GUARDA, JSON.stringify([c, ...locais().filter(x => x.id !== c.id)]));
+  const t = (await sb()).from.bind(await sb()), erro = e => { if (e) throw new Error(e.message); };
+  for (let k = 0; k < 5; k++) { const b = lidas.get(c.id), d = sem(), q = b ? t('rv_competicoes').update({ dados: d, updated_at: new Date().toISOString() }).eq('id', c.id).eq('updated_at', b.v) : t('rv_competicoes').insert({ id: c.id, dados: d, updated_at: new Date().toISOString() });
+    const { data, error } = await q.select('id,dados,updated_at'); erro(error);
+    if (data.length) { lidas.set(c.id, { v: data[0].updated_at, d }); localStorage.setItem(GUARDA, JSON.stringify(locais().filter(x => x.id !== c.id))); return; }
+    const o = await t('rv_competicoes').select('id').eq('id', c.id).maybeSingle(); erro(o.error); if (!o.data) throw new Error('este evento foi excluído em outro aparelho.'); await atualizaComp(c); }
+  throw new Error('outra pessoa está salvando ao mesmo tempo. Tente de novo.');
+}
+export async function publicaComp(c, sim) { if (!noSite) throw new Error('Entre com a sua conta para publicar.'); const { data, error } = await (await sb()).from('rv_competicoes').update({ publica: sim }).eq('id', c.id).select('publica'); if (error) throw new Error(error.message); if (!data.length) throw new Error('o evento ainda não foi salvo.'); c.publica = sim; }
+export async function apagaComp(id) { if (noSite) { const { error } = await (await sb()).from('rv_competicoes').delete().eq('id', id); if (error) throw new Error(error.message); lidas.delete(id); } localStorage.setItem(GUARDA, JSON.stringify(locais().filter(x => x.id !== id))); }
+/* completa o que competições antigas não têm. O número de cada atleta sai do nome, para ser o mesmo em todos os aparelhos */
+export function normal(c) {
+  const cod = s => { let h = 5381; for (const x of s) h = (h * 33 ^ x.codePointAt(0)) >>> 0; return 'a' + h.toString(36); };
+  const poe = (l, g) => { const v = new Set(); return (l || []).map(a => { const r = { ...a, gen: a.gen || g }; if (!r.id) { let i = cod(r.gen + '|' + r.nome); while (v.has(i)) i += 'x'; r.id = i; } v.add(r.id); return r; }); };
+  c.esp ||= 'remo'; c.soft ||= c.esp === 'ciclismo' ? 'ROUVY' : 'RV'; c.fem = poe(c.fem, 'F'); c.masc = poe(c.masc, 'M'); c.baterias = (c.baterias || []).map(b => ({ ...b, atletas: poe(b.atletas, b.gen) })); return c;
+}
 /* artes de cada competição, em tabela própria: são pesadas e só são lidas quando a competição abre */
 const tabArte = async () => { if (!noSite) throw new Error('sem banco'); return (await sb()).from('rv_artes'); };
 export const bancoArte = {
@@ -83,14 +119,16 @@ export function leAtletas(txt, gen, ufs, paises = []) {
     for (const x of p.slice(1)) { const u = x.toUpperCase(), k = paises.find(q => plano(q[1]) === plano(x)); if (!a.uf && ufs.includes(u)) a.uf = u; else if (k) a.cc = k[0]; else if (!a.clube) a.clube = x.slice(0, 40); } if (a.cc !== 'br') a.uf = ''; return a.nome ? a : null; }).filter(Boolean);
 }
 export const escreveAtletas = (l, paises = []) => l.map(a => [a.nome, a.uf || (a.cc !== 'br' ? paises.find(q => q[0] === a.cc)?.[1] : ''), a.clube].filter(Boolean).join(', ')).join('\n');
-const soma = (h, m) => { const t = (+h.slice(0, 2) * 60 + +h.slice(3, 5) + m) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
-/* divide em baterias de até 6, com tamanhos parecidos */
-export function montaBaterias(fem, masc, hora, passo) {
-  const r = []; for (const [g, l, n] of [['F', fem, 'Feminino'], ['M', masc, 'Masculino']]) { const q = Math.ceil(l.length / 6); let i = 0; for (let k = 0; k < q; k++) { const t = Math.ceil((l.length - i) / (q - k)); r.push({ id: Math.random().toString(36).slice(2, 8), nome: q > 1 ? `Bateria ${k + 1}, ${n}` : `Final, ${n}`, gen: g, hora: hora ? soma(hora, r.length * passo) : '', atletas: l.slice(i, i += t).map(a => ({ ...a })) }); } }
+export const soma = (h, m) => { const t = (+h.slice(0, 2) * 60 + +h.slice(3, 5) + m) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+/* divide em baterias de tamanhos parecidos, separando gênero e, se houver, categoria */
+export function montaBaterias(fem, masc, hora, passo, cap = 6) {
+  const r = []; for (const [g, todos, n] of [['F', fem, 'Feminino'], ['M', masc, 'Masculino']]) for (const cat of [...new Set(todos.map(a => a.cat || ''))].sort()) { const l = todos.filter(a => (a.cat || '') === cat), q = Math.ceil(l.length / cap); let i = 0; for (let k = 0; k < q; k++) { const t = Math.ceil((l.length - i) / (q - k)); r.push({ id: Math.random().toString(36).slice(2, 8), nome: (q > 1 ? `Bateria ${k + 1}, ${n}` : `Final, ${n}`) + (cat ? ' ' + cat : ''), gen: g, cat, fase: q > 1 ? 'E' : 'F', hora: hora ? soma(hora, r.length * passo) : '', atletas: l.slice(i, i += t).map(({ tempo, nc, st, sim, raia, ...a }) => a) }); } }
   return r;
 }
+/* horário oficial de Brasília, igual ao do site */
+export const inicioDe = (c, b) => (b.dia || c.data) && b.hora ? new Date(`${b.dia || c.data}T${b.hora}:00-03:00`) : null;
 /* no formato que a sala de controle já usa */
-export const bateriasDe = c => c.baterias.map(b => ({ id: `${c.id}_${b.id}_`, heat: b.nome, genero: b.gen === 'F' ? 'GIRLS' : 'BOYS', cat: '', rotulo: b.nome, inicio: c.data && b.hora ? new Date(`${c.data}T${b.hora}:00`) : null, feita: b.atletas.length > 0 && b.atletas.every(a => a.tempo || a.nc), atletas: b.atletas.map(a => ({ eid: null, nome: a.nome, uf: a.uf, cc: a.cc, clube: a.clube, raia: null, tempo: a.tempo || null })) }));
+export const bateriasDe = c => c.baterias.map(b => ({ id: `${c.id}_${b.id}_`, heat: b.nome, genero: b.gen === 'F' ? 'GIRLS' : 'BOYS', cat: b.cat || '', rotulo: b.nome, inicio: inicioDe(c, b), feita: b.atletas.length > 0 && b.atletas.every(a => a.tempo || a.nc), atletas: b.atletas.map(a => ({ eid: null, rid: a.id, nome: a.nome, uf: a.uf, cc: a.cc, clube: a.clube, raia: a.raia || null, tempo: a.tempo || null })) }));
 
 export const novoCodigo = () => String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
 export const novoId = () => { let i; try { i = sessionStorage.getItem('raia-id'); } catch { } if (!i) { i = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('raia-id', i); } catch { } } return i; };

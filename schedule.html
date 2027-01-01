@@ -58,7 +58,7 @@
         .btn-red { background: var(--red); color: #fff; }
         .chip { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .75rem; border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
         .tab-btn.active { background: var(--accent); color: var(--ink950); }
-        .sport-btn.active { background: var(--accent); color: var(--ink950); border-color: var(--accent); }
+        .sport-btn.active, .sport-btn.active:hover { background: var(--accent); color: var(--ink950); border-color: var(--accent); }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         .animate-fadeIn { animation: fadeIn .25s ease-out; }
         body.tv-mode header, body.tv-mode footer, body.tv-mode .tv-hidden { display: none !important; }
@@ -87,6 +87,7 @@
         .sport-tile:hover { border-color: var(--accent); }
         .sport-tile:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
         .sport-photo { display: block; aspect-ratio: 4 / 3; background: #fff no-repeat center / contain; background-origin: content-box; padding: 1.25rem; }
+        .picto-canoeing { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 64' fill='none' stroke='%230a0f0d' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 46c16 13 92 13 108 0zM60 46V29M34 38l52-20' fill='%23009E69'/%3E%3Cpath d='M34 38l-13 1 6-11zM86 18l13-1-6 11z' fill='%230a0f0d'/%3E%3Ccircle cx='60' cy='17' r='6' fill='%230a0f0d'/%3E%3C/svg%3E"); }
         .picto-xs { width: 2.7rem; height: 1.6rem; }
         .picto-md { width: 5.5rem; height: 3.5rem; border-radius: .9rem; padding: .3rem .45rem; }
         .picto-lg { width: 10rem; height: 6.5rem; border-radius: 1.4rem; padding: .6rem; }
@@ -136,7 +137,7 @@
                     <div>
                         <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.02]" id="home-title">Virtual Sports Results</h1>
                         <p class="mt-3 font-bold text-[var(--accent)] hidden" id="home-event-info"></p>
-                        <p class="mt-4 text-base sm:text-lg text-white/75 max-w-[46ch]">Live results, schedules and start lists for virtual cycling and virtual rowing competitions.</p>
+                        <p class="mt-4 text-base sm:text-lg text-white/75 max-w-[46ch]">Live results, schedules and start lists for virtual cycling, rowing and canoeing competitions.</p>
                     </div>
                     <div id="countdown" class="glass rounded-2xl px-5 py-3 w-fit space-x-2 hidden">
                         <span class="text-3xl font-black text-[var(--accent)]" id="countdown-days">0</span>
@@ -147,7 +148,7 @@
                         <button onclick="switchTab('schedule')" class="btn btn-ghost"><i class="fa-solid fa-calendar-days"></i>Schedule</button>
                     </div>
                 </div>
-                <div class="lg:col-span-6 grid sm:grid-cols-2 gap-4">
+                <div class="lg:col-span-6 grid grid-cols-2 gap-4">
                     <button onclick="openResults('CYCLING')" class="sport-tile">
                         <span class="sport-photo picto-cycling" role="img" aria-label="Bike on a smart trainer"></span>
                         <span class="block p-5"><span class="flex items-center justify-between gap-2 text-lg font-black">Virtual Cycling<i class="fa-solid fa-arrow-right text-sm text-[var(--accent)]"></i></span>
@@ -157,6 +158,11 @@
                         <span class="sport-photo picto-rowing" role="img" aria-label="Indoor rowing machine"></span>
                         <span class="block p-5"><span class="flex items-center justify-between gap-2 text-lg font-black">Virtual Rowing<i class="fa-solid fa-arrow-right text-sm text-[var(--accent)]"></i></span>
                         <span class="block text-sm text-white/65 mt-1" id="home-count-rowing">—</span></span>
+                    </button>
+                    <button onclick="openResults('CANOEING')" class="sport-tile col-span-2 sm:!flex">
+                        <span class="sport-photo sm:w-1/2" style="background:url(/media/canoeing.jpg) center / cover" role="img" aria-label="Kayak"></span>
+                        <span class="block p-5 sm:w-1/2 self-center"><span class="flex items-center justify-between gap-2 text-lg font-black">Virtual Canoeing<i class="fa-solid fa-arrow-right text-sm text-[var(--accent)]"></i></span>
+                        <span class="block text-sm text-white/65 mt-1" id="home-count-canoeing">—</span></span>
                     </button>
                 </div>
             </div>
@@ -187,14 +193,19 @@
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
                         <h2 class="text-3xl font-black">Official Results</h2>
-                        <p class="text-sm text-white/70">Live rankings by sport, gender and category. Times in HH:MM:SS.mmm.</p>
+                        <p class="text-sm text-white/70">Live rankings by sport, gender and category. Official times.</p>
                     </div>
                     <div class="flex gap-2">
                         <button onclick="setResultsSport('CYCLING')" data-sport="CYCLING" class="sport-btn btn btn-ghost"><span class="picto picto-xs picto-cycling" role="img" aria-label="Virtual Cycling"></span>Cycling</button>
                         <button onclick="setResultsSport('ROWING')" data-sport="ROWING" class="sport-btn btn btn-ghost"><span class="picto picto-xs picto-rowing" role="img" aria-label="Virtual Rowing"></span>Rowing</button>
+                        <button onclick="setResultsSport('CANOEING')" data-sport="CANOEING" class="sport-btn btn btn-ghost"><span class="picto picto-xs picto-canoeing" role="img" aria-label="Virtual Canoeing"></span>Canoeing</button>
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-3 items-end">
+                    <div id="f-event-box" class="hidden">
+                        <label class="label" for="f-event">Event</label>
+                        <select id="f-event" class="field" onchange="pickEvent(this.value)"></select>
+                    </div>
                     <div>
                         <label class="label" for="f-gender">Gender</label>
                         <select id="f-gender" class="field" onchange="renderLeaderboard()">
@@ -225,13 +236,14 @@
                     <div>
                         <h2 class="text-3xl font-black">Competition Schedule</h2>
                         <p class="text-sm text-white/70">Official times in Brasília time (UTC−3). <span id="sch-your-tz"></span></p>
+                        <div id="s-event-box" class="hidden mt-3 max-w-xs"><label class="label" for="s-event">Event</label><select id="s-event" class="field" onchange="pickEvent(this.value)"></select></div>
                     </div>
                     <div class="flex flex-wrap lg:justify-end gap-2">
-                        <button onclick="exportStartList('ROWING')" class="btn btn-accent" title="Download the official Virtual Rowing start list (by heat and lane) as a PDF"><i class="fa-solid fa-file-pdf"></i>Rowing start list</button>
-                        <button onclick="exportStartList('CYCLING')" class="btn btn-accent" title="Download the official Virtual Cycling start list (by gender) as a PDF"><i class="fa-solid fa-file-pdf"></i>Cycling start list</button>
+                        <div id="sl-buttons" class="flex flex-wrap gap-2"></div>
                         <button onclick="setScheduleSport('ALL')" data-sch-sport="ALL" class="sport-btn btn btn-ghost">All</button>
                         <button onclick="setScheduleSport('ROWING')" data-sch-sport="ROWING" class="sport-btn btn btn-ghost"><span class="picto picto-xs picto-rowing" role="img" aria-label="Virtual Rowing"></span>Rowing</button>
                         <button onclick="setScheduleSport('CYCLING')" data-sch-sport="CYCLING" class="sport-btn btn btn-ghost"><span class="picto picto-xs picto-cycling" role="img" aria-label="Virtual Cycling"></span>Cycling</button>
+                        <button onclick="setScheduleSport('CANOEING')" data-sch-sport="CANOEING" class="sport-btn btn btn-ghost"><span class="picto picto-xs picto-canoeing" role="img" aria-label="Virtual Canoeing"></span>Canoeing</button>
                     </div>
                 </div>
             </div>
@@ -240,6 +252,7 @@
 
         <!-- ================= WEIGH-IN ================= -->
         <section id="tab-weighin" class="space-y-6 hidden animate-fadeIn">
+            <div id="w-event-box" class="hidden glass rounded-3xl p-5"><label class="label" for="w-event">Event</label><select id="w-event" class="field !w-auto min-w-[16rem]" onchange="pickEvent(this.value)"></select></div>
             <div id="fit-section" class="glass rounded-3xl p-6 md:p-8 space-y-6 border-2 border-[var(--accent)]/60">
                 <div class="grid lg:grid-cols-5 gap-6">
                     <div class="lg:col-span-3 space-y-5">
@@ -390,22 +403,25 @@
             </div>
 
             <div id="admin-panel" class="hidden space-y-6">
-                <div class="glass rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h3 class="text-xl font-black">Technical Panel</h3>
-                        <p class="text-xs text-white/60">Signed in as <span id="a-user" class="text-[var(--accent)]"></span></p>
-                    </div>
-                    <div class="flex flex-wrap gap-2 items-center">
-                        <span class="label !mb-0">Working on:</span>
-                        <button onclick="setAdminSport('CYCLING')" data-admin-sport="CYCLING" class="sport-btn btn btn-ghost !py-2 text-sm"><span class="picto picto-xs picto-cycling" role="img" aria-label="Virtual Cycling"></span>Cycling</button>
-                        <button onclick="setAdminSport('ROWING')" data-admin-sport="ROWING" class="sport-btn btn btn-ghost !py-2 text-sm"><span class="picto picto-xs picto-rowing" role="img" aria-label="Virtual Rowing"></span>Rowing</button>
-                        <button onclick="adminLogout()" class="btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-right-from-bracket"></i>Sign out</button>
-                    </div>
+                <div class="flex flex-wrap items-center justify-end gap-3 text-sm text-white/70">
+                    <span>Signed in as <span id="a-user" class="text-[var(--accent)]"></span></span>
+                    <button onclick="adminLogout()" class="btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-right-from-bracket"></i>Sign out</button>
                 </div>
-
+                <!-- Events: start page of the admin. Rowing and canoeing are managed here (raiavirtual/competicao.js, the same area as in Raia Virtual). -->
+                <div id="ev-admin"></div>
+                <!-- Cycling event -->
+                <div id="cyc-panel" class="hidden space-y-6">
+                <div class="glass rounded-3xl p-5 flex flex-wrap items-center gap-3">
+                    <button onclick="closeCycling()" class="btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-arrow-left"></i>Eventos</button>
+                    <h3 class="text-xl font-black" id="cyc-name"></h3>
+                    <span class="chip bg-white/10"><span class="picto picto-xs picto-cycling"></span>Ciclismo, ROUVY</span>
+                    <span id="cyc-state" class="chip"></span>
+                    <button id="cyc-publish" onclick="publishCycling()" class="btn btn-ghost !py-2 text-sm ml-auto"></button>
+                </div>
+                <p id="cyc-wait" class="hidden rounded-2xl bg-[var(--red)]/20 border border-[var(--red)]/40 p-4 text-sm font-semibold">A separação do ciclismo por evento ainda não foi aplicada no banco de dados. Não cadastre atletas de ciclismo até ela ser aplicada.</p>
                 <div class="flex flex-wrap gap-2">
                     <button onclick="setAdminTab('results')" data-admin-tab="results" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-stopwatch"></i>Results entry</button>
-                    <button onclick="setAdminTab('ocr')" data-admin-tab="ocr" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-camera"></i>Screenshot reader</button>
+                    <button onclick="setAdminTab('ocr')" data-admin-tab="ocr" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-list-check"></i>ROUVY leaderboard / screenshot</button>
                     <button onclick="setAdminTab('import')" data-admin-tab="import" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-file-excel"></i>Import athletes</button>
                     <button onclick="setAdminTab('weighins')" data-admin-tab="weighins" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-weight-scale"></i>Weigh-ins <span id="pending-badge" class="hidden chip !py-0 !px-2 bg-[var(--strong)] text-white"></span><span id="userchk-badge" class="hidden chip !py-0 !px-2 bg-[var(--red)] text-white" title="Weigh-ins whose ROUVY username does not match the delegation list"><i class="fa-solid fa-user-xmark"></i><span></span></span></button>
                     <button onclick="setAdminTab('settings')" data-admin-tab="settings" class="tab-btn btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-sliders"></i>Settings</button>
@@ -472,6 +488,16 @@
 
                 <!-- OCR -->
                 <div data-admin-pane="ocr" class="hidden glass rounded-3xl p-6 space-y-4">
+                    <h4 class="text-lg font-black"><i class="fa-solid fa-list-check text-[var(--accent)] mr-2"></i>Check with the ROUVY leaderboard</h4>
+                    <div id="lb-links" class="flex flex-wrap gap-2"></div>
+                    <p class="text-sm text-white/70">Open the leaderboard, select and copy the whole list, and paste it below. Each time is compared with the one saved here. Nothing is saved automatically.</p>
+                    <textarea id="lb-text" class="field" rows="4" aria-label="ROUVY leaderboard" placeholder="Paste the leaderboard here"></textarea>
+                    <div class="flex flex-wrap gap-3">
+                        <select id="lb-gender" class="field !w-auto" aria-label="Race"><option value="ALL">Both races</option><option value="GIRLS">Girls race</option><option value="BOYS">Boys race</option></select>
+                        <button onclick="readLeaderboard()" class="btn btn-accent"><i class="fa-solid fa-scale-balanced"></i>Compare</button>
+                    </div>
+                    <p id="lb-summary" class="hidden text-sm font-bold"></p>
+                    <div class="border-t border-white/10 pt-2"></div>
                     <h4 class="text-lg font-black"><i class="fa-solid fa-camera text-[var(--accent)] mr-2"></i>Screenshot reader · <span class="admin-sport-label"></span></h4>
                     <p class="text-sm text-white/70">Upload a screenshot of the race results. Each line with a time is matched to an athlete by <strong>username</strong> first, then by <strong>last name</strong> (using first name / initial to break ties). Review everything before saving. Nothing is saved automatically.</p>
                     <div class="flex flex-col sm:flex-row gap-3">
@@ -549,6 +575,23 @@
                 <!-- Settings -->
                 <div data-admin-pane="settings" class="hidden glass rounded-3xl p-6 space-y-6">
                     <h4 class="text-lg font-black"><i class="fa-solid fa-sliders text-[var(--accent)] mr-2"></i>Event settings</h4>
+                    <div class="grid sm:grid-cols-3 gap-4 items-end">
+                        <div><label class="label" for="s-ev-name">Event name</label><input id="s-ev-name" class="field" maxlength="70"></div>
+                        <div><label class="label" for="s-ev-date">Date</label><input id="s-ev-date" type="date" class="field"></div>
+                        <div class="sm:col-span-2"><label class="label" for="s-ev-rouvy">ROUVY event link</label><input id="s-ev-rouvy" type="url" class="field" placeholder="https://riders.rouvy.com/…"></div>
+                        <button onclick="saveCyclingEvent()" class="btn btn-accent w-fit">Save event</button>
+                    </div>
+                    <div class="space-y-3">
+                        <div><label class="label">Race schedule (Brasília time)</label>
+                        <p class="text-sm text-white/60">Used by the public schedule and by the .FIT file deadline.</p></div>
+                        <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="text-[11px] uppercase tracking-wider text-white/60"><th class="p-1">Race</th><th class="p-1">Gender</th><th class="p-1">Date</th><th class="p-1">Start</th><th class="p-1">End</th><th class="p-1">Meeting link</th><th class="p-1">ROUVY link, if not the event link</th><th></th></tr></thead><tbody id="s-races"></tbody></table></div>
+                        <div class="flex flex-wrap gap-3"><button onclick="addRace()" class="btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-plus"></i>Add race</button><button onclick="saveRaces()" class="btn btn-accent !py-2 text-sm">Save schedule</button></div>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-4 items-end">
+                        <div><label class="label" for="s-wi-open">Weigh-in opens (local time of each country)</label><input id="s-wi-open" type="datetime-local" class="field"></div>
+                        <div><label class="label" for="s-wi-close">Weigh-in closes</label><input id="s-wi-close" type="datetime-local" class="field"></div>
+                        <button onclick="saveWeighinWindow()" class="btn btn-accent w-fit">Save weigh-in period</button>
+                    </div>
                     <div>
                         <label class="label" for="s-categories">Categories (comma separated, in display order)</label>
                         <div class="flex flex-col sm:flex-row gap-3">
@@ -568,6 +611,7 @@
                         <input type="checkbox" id="s-weighin-open" class="w-5 h-5 accent-[var(--accent)]" onchange="saveWeighinOpen()">
                         Accept new Cycling weigh-in submissions
                     </label>
+                </div>
                 </div>
             </div>
         </section>
@@ -653,26 +697,29 @@
     const EVENT = { name: '', info: '', start: null, end: null };
     const SITE_NAME = 'Virtual Sports Results';
     const EVENT_NAME = EVENT.name || SITE_NAME;
-    const FILE_PREFIX = EVENT_NAME.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '');
     const SCHEDULE_KEEP_DAYS = 7;
     const VIDEO_BUCKET = 'gym-weighins';
     const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
     const COLS = 'id,sport,first_name,last_name,username,country,gender,category,heat,time_ms,status,updated_at,lane';
     const FIELDS = ['sport', 'first_name', 'last_name', 'username', 'country', 'gender', 'category', 'heat', 'time_ms', 'status'];
-    const SPORT_LABEL = { CYCLING: 'Virtual Cycling', ROWING: 'Virtual Rowing' };
+    const SPORT_LABEL = { CYCLING: 'Virtual Cycling', ROWING: 'Virtual Rowing', CANOEING: 'Virtual Canoeing' };
+    const SPORT_OF = { ciclismo: 'CYCLING', remo: 'ROWING', canoa: 'CANOEING' }, PICTO = { CYCLING: 'cycling', ROWING: 'rowing', CANOEING: 'canoeing' };
     const GENDER_LABEL = { BOYS: 'Boys', GIRLS: 'Girls' };
     // Public labels in the visitor's language (SPORT_LABEL, GENDER_LABEL and countryName stay in English for the admin and its files).
     const sportL = s => t(SPORT_LABEL[s] || s || '');
-    const genderL = g => t(GENDER_LABEL[g] || g || '');
+    const genderL = (g, sport) => t((sport && sport !== 'CYCLING' ? { BOYS: 'Male', GIRLS: 'Female' } : GENDER_LABEL)[g] || g || '');
     const countryL = c => (/^[A-Z]{2}$/.test(c || '') && regionNames?.of(c)) || countryName(c);
-    const heatL = h => String(h || '').replace(/^(HEAT|RACE)\b|\bFINAL\b/gi, w => { const x = t(w[0].toUpperCase() + w.slice(1).toLowerCase()); return w === w.toUpperCase() ? x.toUpperCase() : x; });
+    const heatL = h => (LANG === 'pt' ? String(h || '') : String(h || '').replace(/^Bateria\b/i, t('Heat')).replace(/\bFeminino\b/i, t('Female')).replace(/\bMasculino\b/i, t('Male'))).replace(/^(HEAT|RACE)\b|\bFINAL\b/gi, w => { const x = t(w[0].toUpperCase() + w.slice(1).toLowerCase()); return w === w.toUpperCase() ? x.toUpperCase() : x; });
     const TV_INTERVAL_MS = 7000;
     const FINAL_HEAT = 'FINAL';
     const FINALISTS = 5;
 
-    let entries = [];
+    // Each event belongs to one sport. curEv = event shown now in each sport (null = old single list, cycling only).
+    let events = [], curEv = { CYCLING: null, ROWING: null, CANOEING: null }, hasEventCol = true;
+    let entries = [], cyclingRows = [], cyclingSchedule = [];
     let weighins = [];
-    let settings = { categories: ['U15', 'U18'], heats: { CYCLING: ['HEAT 1'], ROWING: ['HEAT 1'] }, weighin_open: true, fit_upload: { minutes: 60, force_open: false } };
+    const newSettings = () => ({ categories: ['U15', 'U18'], heats: { CYCLING: ['HEAT 1'], ROWING: [] }, weighin_open: true, weighin_window: null, fit_upload: { minutes: 60, force_open: false } });
+    let settings = newSettings();
     let resultsSport = 'CYCLING';
     let adminSport = 'CYCLING';
     let adminTab = 'results';
@@ -820,7 +867,7 @@
     }
     function resultLabel(e) {
         if (e.status && e.status !== 'OK') return e.status;
-        return e.time_ms ? formatMs(e.time_ms) : 'NO TIME';
+        return e.time_ms ? formatMs(e.time_ms, e.sport !== 'CYCLING') : 'NO TIME';
     }
     function categoryOrder(c) { const i = settings.categories.indexOf(c); return i === -1 ? 999 : i; }
 
@@ -828,8 +875,9 @@
     //  DATA
     // ============================================================
     async function loadSettings() {
-        const { data, error } = await sb.from('config').select('valor').eq('chave', 'gym_settings').maybeSingle();
+        const { data, error } = await sb.from('config').select('valor').eq('chave', cfgKey('gym_settings')).maybeSingle();
         if (error) { console.warn(error.message); return; }
+        settings = newSettings();
         if (data?.valor) {
             const v = data.valor;
             settings = {
@@ -842,27 +890,33 @@
         }
     }
     async function saveSettings() {
-        const { error } = await sb.from('config').upsert({ chave: 'gym_settings', valor: settings, atualizado_em: new Date().toISOString() });
+        const { error } = await sb.from('config').upsert({ chave: cfgKey('gym_settings'), valor: settings, atualizado_em: new Date().toISOString() });
         if (error) { showModal('Error', 'Could not save settings: ' + error.message, 'error'); return false; }
         return true;
     }
     async function loadSchedule() {
-        const { data, error } = await sb.from('config').select('valor').eq('chave', 'gym_schedule').maybeSingle();
+        const { data, error } = await sb.from('config').select('valor').eq('chave', cfgKey('gym_schedule')).maybeSingle();
         if (error) { console.warn(error.message); return; }
         const ev = Array.isArray(data?.valor?.events) ? data.valor.events : [];
-        schedule = ev.filter(e => e.start).map(e => ({ ...e, _start: new Date(e.start), _end: new Date(e.end || e.start) }))
+        cyclingSchedule = ev.filter(e => e.start).map(e => ({ ...e, _start: new Date(e.start), _end: new Date(e.end || e.start) }))
             .sort((a, b) => a._start - b._start || (a.gender === 'GIRLS' ? -1 : 1));
-        renderSchedule();
+        buildLists(); renderSchedule();
     }
+    let entriesSeq = 0;
     async function loadEntries() {
+        const seq = ++entriesSeq;
         let all = [];
         for (let from = 0; ; from += 1000) {
-            const { data, error } = await sb.from('gym_entries').select(COLS).order('id').range(from, from + 999);
+            let q = sb.from('gym_entries').select(hasEventCol ? COLS + ',evento' : COLS).eq('sport', 'CYCLING').order('id').range(from, from + 999);
+            if (hasEventCol) q = curEv.CYCLING ? q.eq('evento', curEv.CYCLING) : q.is('evento', null);
+            const { data, error } = await q;
+            if (error && hasEventCol && /evento/.test(error.message)) { hasEventCol = false; return loadEntries(); }
+            if (seq !== entriesSeq) return;
             if (error) { console.warn(error.message); return; }
             all = all.concat(data || []);
             if (!data || data.length < 1000) break;
         }
-        entries = all;
+        cyclingRows = all; buildLists();
         refreshUI();
         // Cycling weigh-in: only countries with athletes registered in Virtual Cycling.
         const wc = $('w-country'), cyc = new Set(entries.filter(x => x.sport === 'CYCLING').map(x => x.country).filter(Boolean));
@@ -874,6 +928,7 @@
         o.status = o.status || 'OK';
         o.updated_at = new Date().toISOString();
         if (e.id) o.id = e.id;
+        if (hasEventCol) o.evento = curEv.CYCLING;
         return o;
     }
     async function saveEntries(rows) {
@@ -884,9 +939,70 @@
         for (const part of chunk(upd, 500)) { const { error } = await sb.from('gym_entries').upsert(part, { onConflict: 'id' }); error ? errors.push(error.message) : ok += part.length; }
         return { ok, errors, inserted: ins.length, updated: upd.length };
     }
+    // ---------- Events ----------
+    const cfgKey = k => k + (curEv.CYCLING ? ':' + curEv.CYCLING : '');
+    const evSport = e => SPORT_OF[e.esp], eventOf = sport => events.find(e => e.id === curEv[sport]) || null;
+    const evName = sport => eventOf(sport)?.nome || EVENT_NAME;
+    const filePrefix = sport => evName(sport).normalize('NFD').replace(/[^A-Za-z0-9]+/g, '') || 'Event';
+    const splitName = n => { const p = String(n || '').trim().split(/\s+/), last = p.length > 1 ? p.pop() : ''; return last ? { first_name: p.join(' '), last_name: last } : { first_name: '', last_name: p[0] || '' }; };
+    // Rowing and canoeing events keep athletes, heats and results in one record: here they become the same rows and schedule that the public pages already use.
+    function eventRows(c) {
+        const sport = evSport(c), fin = b => b.fase ? b.fase === 'F' : /final/i.test(b.nome) && !/semi/i.test(b.nome);
+        return (c.baterias || []).flatMap(b => (b.atletas || []).map(a => ({ id: `${c.id}|${b.id}|${a.id}`, aid: a.id || a.gen + a.nome, evento: c.id, sport, ...splitName(a.nome), username: a.user || null, country: up(a.cc || 'br'), uf: a.uf || '', club: a.clube || '',
+            gender: b.gen === 'F' ? 'GIRLS' : 'BOYS', category: a.cat || b.cat || null, heat: b.nome, fin: fin(b), time_ms: a.tempo || null, status: a.st || (a.nc ? 'DNF' : 'OK'), lane: a.raia || null, updated_at: c._upd })));
+    }
+    function eventSchedule(c) {
+        return (c.baterias || []).filter(b => b.hora && (b.dia || c.data)).map(b => { const s = new Date(`${b.dia || c.data}T${b.hora}:00-03:00`), e = new Date(+s + (Number(c.passo) || 15) * 60000);
+            return { sport: evSport(c), evento: c.id, heat: b.nome, gender: b.gen === 'F' ? 'GIRLS' : 'BOYS', category: b.cat || '', fin: b.fase === 'F', meet: /^https:\/\//i.test(b.link || '') ? b.link : '', _start: s, _end: e }; }).filter(e => !isNaN(e._start));
+    }
+    function buildLists() {
+        const own = ['ROWING', 'CANOEING'].map(eventOf).filter(Boolean);
+        entries = [...cyclingRows, ...own.flatMap(eventRows)];
+        schedule = [...cyclingSchedule.filter(e => e.sport === 'CYCLING'), ...own.flatMap(eventSchedule)].sort((a, b) => a._start - b._start || (a.gender === 'GIRLS' ? -1 : 1));
+    }
+    async function loadEvents() {
+        const { data, error } = await sb.from('rv_competicoes').select('id,dados,updated_at').eq('publica', true).order('updated_at', { ascending: false }).limit(200);
+        if (error) { console.warn(error.message); return false; }
+        const key = JSON.stringify(data.map(r => [r.id, r.updated_at])), changed = key !== loadEvents.key; loadEvents.key = key;
+        if (!changed) return false;
+        const own = cycEvent && !data.some(r => r.id === cycEvent.id) ? [cycEvent] : [];   // event open in the admin, still a draft
+        events = [...data.map(r => ({ ...r.dados, id: r.id, _upd: r.updated_at })), ...own].filter(e => SPORT_OF[e.esp]);
+        const wanted = new URLSearchParams(location.search).get('evento'), today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+        Object.keys(curEv).forEach(sport => {
+            const l = events.filter(e => evSport(e) === sport);
+            if (l.some(e => e.id === curEv[sport])) return;
+            // the event of the link, else the next one (or today's), else the last one
+            const next = l.filter(e => (e.data || '') >= today).sort((a, b) => a.data.localeCompare(b.data))[0], last = [...l].sort((a, b) => (b.data || '').localeCompare(a.data || ''))[0];
+            curEv[sport] = (l.find(e => e.id === wanted) || next || last)?.id || null;
+        });
+        return true;
+    }
+    async function loadCycling() { await loadSettings(); if (!curEv.CYCLING) settings.weighin_open = false; await Promise.all([loadEntries(), loadSchedule()]); renderWeighinPage(); renderFitBanner(); renderFitSection(); }
+    async function refreshEvents() {
+        const c = curEv.CYCLING;
+        if (!(await loadEvents())) return;
+        if (curEv.CYCLING !== c) await loadCycling(); else { buildLists(); refreshUI(); }
+    }
+    async function pickEvent(id) {
+        if (!id) return setScheduleSport('ALL');
+        const e = events.find(x => x.id === id); if (!e) return;
+        const sport = evSport(e); curEv[sport] = id;
+        if (sport === 'CYCLING') await loadCycling(); else buildLists();
+        if (currentTab === 'schedule') scheduleSport = sport;
+        setResultsSport(sport); refreshUI();
+    }
+    function renderEventPickers() {
+        const fill = (id, list, cur) => { const box = $(id + '-event-box'), sel = $(id + '-event'); box.classList.toggle('hidden', !list.length); if (document.activeElement === sel) return;
+            sel.innerHTML = (id === 's' ? `<option value="">${t('All events')}</option>` : '') + list.map(e => `<option value="${esc(e.id)}">${esc(e.nome || '—')}${id === 's' ? ' · ' + esc(sportL(evSport(e))) : ''}</option>`).join(''); sel.value = cur || ''; };
+        const sorted = [...events].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+        fill('f', sorted.filter(e => evSport(e) === resultsSport), curEv[resultsSport]);
+        fill('w', sorted.filter(e => e.esp === 'ciclismo'), curEv.CYCLING);
+        fill('s', sorted, scheduleSport !== 'ALL' ? curEv[scheduleSport] : '');
+        $('sl-buttons').innerHTML = Object.keys(SPORT_LABEL).filter(sp => schedule.some(e => e.sport === sp) && sportEntries(sp).length).map(sp => `<button onclick="exportStartList('${sp}')" class="btn btn-accent"><i class="fa-solid fa-file-pdf"></i>${t({ CYCLING: 'Cycling start list', ROWING: 'Rowing start list', CANOEING: 'Canoeing start list' }[sp])}</button>`).join('');
+    }
     function sportEntries(sport) { return entries.filter(e => e.sport === sport); }
     // A final is a separate result row (heat = FINAL); qualifying rows are everything else.
-    function isFinal(e) { return up(e?.heat) === FINAL_HEAT; }
+    function isFinal(e) { return !!e?.fin || up(e?.heat) === FINAL_HEAT; }
     function qualifyingEntries(sport) { return sportEntries(sport).filter(e => !isFinal(e)); }
     function finalEntries(sport) { return sportEntries(sport).filter(isFinal); }
     function sameStage(list, heat) { const f = up(heat) === FINAL_HEAT; return list.filter(e => isFinal(e) === f); }
@@ -921,7 +1037,7 @@
     }
     function openResults(sport) { setResultsSport(sport); switchTab('results'); }
 
-    function athletesLabel(sport) { const n = qualifyingEntries(sport).length; return !n ? t('No athletes registered yet') : n === 1 ? t('1 athlete registered') : t('{n} athletes registered', { n }); }
+    function athletesLabel(sport) { const n = sport === 'CYCLING' ? qualifyingEntries(sport).length : new Set(sportEntries(sport).map(e => e.aid || e.id)).size; return !n ? t('No athletes registered yet') : n === 1 ? t('1 athlete registered') : t('{n} athletes registered', { n }); }
     function renderEventName() {
         $('home-title').innerText = EVENT_NAME;
         $('home-event-info').innerText = (typeof EVENT.info === 'object' ? EVENT.info?.[LANG] || EVENT.info?.en : EVENT.info) || '';
@@ -931,6 +1047,8 @@
     function refreshUI() {
         $('home-count-cycling').innerText = athletesLabel('CYCLING');
         $('home-count-rowing').innerText = athletesLabel('ROWING');
+        $('home-count-canoeing').innerText = athletesLabel('CANOEING');
+        renderEventPickers();
         renderResultFilters();
         renderLeaderboard();
         if (isAdmin) { renderAdminSelects(); renderAdminTable(); renderSettings(); }
@@ -958,6 +1076,7 @@
     function viewerTime(d) { return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
     function viewerInRio() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === RIO_TZ; } catch { return false; } }
     function setScheduleSport(sport) { scheduleSport = sport; renderSchedule(); }
+    document.addEventListener('click', e => { const b = e.target.closest?.('[data-open-heat]'); if (b) openHeat(...JSON.parse(b.dataset.openHeat)); });
     function openHeat(sport, heat, gender) {
         setResultsSport(sport);
         $('f-gender').value = gender || 'ALL';
@@ -980,18 +1099,18 @@
     // Lane (position in the EXR lobby) of each athlete in a rowing heat; in the finals the country flag is shown too.
     function laneChip(x, withCountry) {
         const flag = withCountry && x.country ? `<img src="https://flagcdn.com/w40/${x.country.toLowerCase()}.png" alt="" class="w-5 h-3.5 object-cover rounded-sm shadow" loading="lazy" onerror="this.style.visibility='hidden'"><span class="font-bold text-white/60">${esc(COUNTRY_BY_ISO2[x.country]?.iso3 || x.country)}</span>` : '';
-        return `<span class="inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-2.5 py-1 text-xs"><span class="font-black text-[var(--accent)]">${t('Lane')} ${x.lane}</span>${flag}<span class="font-semibold text-white/80">${esc(titleCase(x.first_name))}</span> <span class="font-black">${esc(up(x.last_name))}</span></span>`;
+        return `<span class="inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-2.5 py-1 text-xs">${x.lane ? `<span class="font-black text-[var(--accent)]">${t('Lane')} ${x.lane}</span>` : ''}${flag}<span class="font-semibold text-white/80">${esc(titleCase(x.first_name))}</span> <span class="font-black">${esc(up(x.last_name))}</span></span>`;
     }
     function laneChips(e) {
-        if (e.sport !== 'ROWING') return '';
-        const ls = entries.filter(x => x.sport === 'ROWING' && x.heat === e.heat && x.gender === e.gender && x.lane).sort((a, b) => a.lane - b.lane);
-        return ls.map(x => laneChip(x, /FINAL/i.test(e.heat))).join('');
+        if (e.sport === 'CYCLING') return '';
+        const ls = entries.filter(x => x.sport === e.sport && x.heat === e.heat && x.gender === e.gender && (x.lane || e.evento)).sort((a, b) => (a.lane || 99) - (b.lane || 99));
+        return ls.map(x => laneChip(x, true)).join('');
     }
     function laneRow(e, showYours) {
-        if (e.sport !== 'ROWING') return '';
-        const ls = entries.filter(x => x.sport === 'ROWING' && x.heat === e.heat && x.gender === e.gender && x.lane).sort((a, b) => a.lane - b.lane);
+        if (e.sport === 'CYCLING') return '';
+        const ls = entries.filter(x => x.sport === e.sport && x.heat === e.heat && x.gender === e.gender && (x.lane || e.evento)).sort((a, b) => (a.lane || 99) - (b.lane || 99));
         if (!ls.length) return '';
-        const chips = ls.map(x => laneChip(x, /FINAL/i.test(e.heat))).join('');
+        const chips = ls.map(x => laneChip(x, true)).join('');
         return `<tr><td colspan="${showYours ? 7 : 6}" class="px-4 pb-3 pt-0"><div class="flex flex-wrap gap-1.5">${chips}</div></td></tr>`;
     }
     // A schedule whose last event finished more than SCHEDULE_KEEP_DAYS ago is no longer shown to the public.
@@ -999,12 +1118,13 @@
     function renderSchedule() {
         const box = $('schedule-container');
         if (!box) return;
+        renderEventPickers();
         document.querySelectorAll('[data-sch-sport]').forEach(b => b.classList.toggle('active', b.dataset.schSport === scheduleSport));
         const showYours = !viewerInRio();
         let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
         $('sch-your-tz').innerText = showYours && tz ? t('“Your time” uses your device time zone ({tz}).', { tz }) : '';
         // Events with hidden: true in config.gym_schedule are not shown (e.g. rowing country heats once the finals are set).
-        const visible = scheduleArchived() ? [] : schedule;
+        const visible = scheduleArchived() && !events.length ? [] : schedule;
         const list = visible.filter(e => !e.hidden && (scheduleSport === 'ALL' || e.sport === scheduleSport));
         if (!list.length) {
             box.innerHTML = `<div class="glass rounded-3xl p-10 text-center text-white/60"><i class="fa-solid fa-calendar-xmark text-3xl mb-3 !block"></i>${t('No events scheduled at the moment.')}</div>`;
@@ -1022,10 +1142,10 @@
                 const statusChip = live ? '<span class="chip bg-[var(--red)] text-white"><i class="fa-solid fa-circle text-[8px] animate-pulse"></i>' + t('LIVE') + '</span>'
                     : done ? '<span class="chip bg-white/10 text-white/60">' + t('Finished') + '</span>'
                     : '<span class="chip bg-white/10 text-white/80">' + t('Upcoming') + '</span>';
-                const icon = `<span class="picto picto-xs picto-${e.sport === 'CYCLING' ? 'cycling' : 'rowing'} mr-2" role="img" aria-label="${esc(sportL(e.sport))}"></span>`;
+                const icon = `<span class="picto picto-xs picto-${PICTO[e.sport]} mr-2" role="img" aria-label="${esc(sportL(e.sport))}"></span>`;
                 const isFinal = /FINAL/i.test(e.heat);
-                const who = e.country ? countryDisplay(e.country) : `<span class="text-white/70 font-bold">${isFinal ? t('Top {n} times', { n: e.finalists || 5 }) : t('All registered countries')}</span>`;
-                const countryTime = e.local ? esc(e.local.replace('-', '–')) : e.country ? '<span class="text-white/40">—</span>' : allCountryTimes(e);
+                const who = e.evento ? `<span class="text-white/70 font-bold">${t('{n} athletes', { n: entries.filter(x => x.sport === e.sport && x.heat === e.heat && x.gender === e.gender).length })}</span>` : e.country ? countryDisplay(e.country) : `<span class="text-white/70 font-bold">${isFinal ? t('Top {n} times', { n: e.finalists || 5 }) : t('All registered countries')}</span>`;
+                const countryTime = e.evento ? '<span class="text-white/40">—</span>' : e.local ? esc(e.local.replace('-', '–')) : e.country ? '<span class="text-white/40">—</span>' : allCountryTimes(e);
                 const lanes = laneChips(e);
                 cards.push(`<div class="p-4 ${live ? 'bg-[var(--red)]/15' : done ? 'opacity-60' : ''}">
                     <div class="flex items-start justify-between gap-3">
@@ -1033,21 +1153,21 @@
                         <div class="text-[10px] uppercase tracking-wider text-white/45 mt-1">${t('Brasília time')}${showYours ? ` · <span class="normal-case">${t('you:')} ${viewerTime(e._start)}–${viewerTime(e._end)}</span>` : ''}</div></div>
                         ${statusChip}</div>
                     <div class="mt-3"><span class="font-black inline-flex items-center">${icon}${esc(heatL(e.heat))}</span>
-                        <span class="block text-xs text-white/60">${esc(sportL(e.sport))} · ${esc(genderL(e.gender))} ${esc(e.category || '')}</span></div>
+                        <span class="block text-xs text-white/60">${esc(sportL(e.sport))} · ${esc(genderL(e.gender, e.sport))} ${esc(e.category || '')}${e.evento ? ' · ' + esc(evName(e.sport)) : ''}</span></div>
                     <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">${who}${e.local ? `<span class="font-mono text-white/80 text-xs">${t('local')} ${esc(e.local.replace('-', '–'))}</span>` : ''}</div>
-                    ${!e.local && !e.country ? `<div class="mt-2">${allCountryTimes(e, true)}</div>` : ''}
+                    ${!e.local && !e.country && !e.evento ? `<div class="mt-2">${allCountryTimes(e, true)}</div>` : ''}
                     ${lanes ? `<div class="mt-3 flex flex-wrap gap-1.5">${lanes}</div>` : ''}
-                    <div class="mt-3 flex flex-wrap gap-2">${e.meet && !done ? `<a href="${esc(e.meet)}" target="_blank" rel="noopener" class="btn btn-accent !py-2 !px-3 text-xs flex-1 justify-center"><i class="fa-solid fa-video"></i>Google Meet</a>` : ''}<button onclick="openHeat('${esc(e.sport)}','${esc(e.heat)}','${esc(e.gender || 'ALL')}')" class="btn btn-ghost !py-2 !px-3 text-xs flex-1 justify-center"><i class="fa-solid fa-trophy"></i>${t('Results')}</button></div>
+                    <div class="mt-3 flex flex-wrap gap-2">${e.meet && !done ? `<a href="${esc(e.meet)}" target="_blank" rel="noopener" class="btn btn-accent !py-2 !px-3 text-xs flex-1 justify-center"><i class="fa-solid fa-video"></i>${e.evento ? t('Open link') : 'Google Meet'}</a>` : ''}<button data-open-heat="${esc(JSON.stringify([e.sport, e.heat, e.gender || 'ALL']))}" class="btn btn-ghost !py-2 !px-3 text-xs flex-1 justify-center"><i class="fa-solid fa-trophy"></i>${t('Results')}</button></div>
                 </div>`);
                 return `<tr class="${live ? 'bg-[var(--red)]/15' : done ? 'opacity-60' : ''} hover:bg-white/5">
                     <td class="py-3 px-4 font-mono font-black text-[var(--accent)] text-lg whitespace-nowrap">${rioTime(e._start)}<span class="text-white/50 text-sm">–${rioTime(e._end)}</span></td>
                     <td class="py-3 px-4"><span class="font-black inline-flex items-center">${icon}${esc(heatL(e.heat))}</span>
-                        <span class="block text-xs text-white/60">${esc(sportL(e.sport))} · ${esc(genderL(e.gender))} ${esc(e.category || '')}</span></td>
+                        <span class="block text-xs text-white/60">${esc(sportL(e.sport))} · ${esc(genderL(e.gender, e.sport))} ${esc(e.category || '')}${e.evento ? ' · ' + esc(evName(e.sport)) : ''}</span></td>
                     <td class="py-3 px-4">${who}</td>
                     <td class="py-3 px-4 ${e.country ? 'font-mono text-white/80 whitespace-nowrap' : ''}">${countryTime}</td>
                     ${showYours ? `<td class="py-3 px-4 font-mono text-white/80 whitespace-nowrap">${viewerTime(e._start)}–${viewerTime(e._end)}</td>` : ''}
                     <td class="py-3 px-4">${statusChip}</td>
-                    <td class="py-3 px-4 text-right whitespace-nowrap">${e.meet && !done ? `<a href="${esc(e.meet)}" target="_blank" rel="noopener" class="btn btn-accent !py-1.5 !px-3 text-xs mr-1"><i class="fa-solid fa-video"></i>Google Meet</a>` : ''}<button onclick="openHeat('${esc(e.sport)}','${esc(e.heat)}','${esc(e.gender || 'ALL')}')" class="btn btn-ghost !py-1.5 !px-3 text-xs"><i class="fa-solid fa-trophy"></i>${t('Results')}</button></td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">${e.meet && !done ? `<a href="${esc(e.meet)}" target="_blank" rel="noopener" class="btn btn-accent !py-1.5 !px-3 text-xs mr-1"><i class="fa-solid fa-video"></i>${e.evento ? t('Open link') : 'Google Meet'}</a>` : ''}<button data-open-heat="${esc(JSON.stringify([e.sport, e.heat, e.gender || 'ALL']))}" class="btn btn-ghost !py-1.5 !px-3 text-xs"><i class="fa-solid fa-trophy"></i>${t('Results')}</button></td>
                 </tr>${laneRow(e, showYours)}`;
             }).join('');
             return `<div class="glass rounded-3xl overflow-hidden">
@@ -1083,6 +1203,7 @@
     function setResultsSport(sport) {
         resultsSport = sport;
         document.querySelectorAll('[data-sport]').forEach(b => b.classList.toggle('active', b.dataset.sport === sport));
+        renderEventPickers();
         renderResultFilters();
         renderLeaderboard();
     }
@@ -1092,7 +1213,7 @@
         return [...set].sort((a, b) => categoryOrder(a) - categoryOrder(b) || a.localeCompare(b));
     }
     function allHeats(sport) {
-        const set = new Set(settings.heats[sport] || []);
+        const set = new Set(sport === 'CYCLING' ? settings.heats[sport] || [] : []);
         sportEntries(sport).forEach(e => e.heat && set.add(e.heat));
         return [...set];
     }
@@ -1103,42 +1224,38 @@
         catSel.innerHTML = `<option value="ALL">${t('By category')}</option><option value="OVERALL">${t('Overall (all categories)')}</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
         catSel.value = ['ALL', 'OVERALL', ...cats].includes(curCat) ? curCat : 'ALL';
         const heats = allHeats(resultsSport);
-        heatSel.innerHTML = `<option value="ALL">${t('All qualifying heats')}</option>` + heats.map(h => `<option value="${esc(h)}">${esc(heatL(h))}</option>`).join('');
+        const gs = $('f-gender'), cy = resultsSport === 'CYCLING';
+        gs.options[0].text = t(cy ? 'Boys & Girls' : 'All'); gs.options[1].text = genderL('BOYS', resultsSport); gs.options[2].text = genderL('GIRLS', resultsSport);
+        heatSel.innerHTML = `<option value="ALL">${t(resultsSport === 'CYCLING' ? 'All qualifying heats' : 'All heats')}</option>` + heats.map(h => `<option value="${esc(h)}">${esc(heatL(h))}</option>`).join('');
         heatSel.value = ['ALL', ...heats].includes(curHeat) ? curHeat : 'ALL';
     }
     function leaderboardGroups(sport, gender, category, heat) {
         let list = sportEntries(sport);
         if (gender !== 'ALL') list = list.filter(e => e.gender === gender);
         if (heat !== 'ALL') list = list.filter(e => e.heat === heat);
-        else list = list.filter(e => !isFinal(e));
+        else if (sport === 'CYCLING') list = list.filter(e => !isFinal(e));
         if (category !== 'ALL' && category !== 'OVERALL') list = list.filter(e => e.category === category);
         const groups = {};
         list.forEach(e => {
             const g = e.gender || 'OTHER';
             const c = category === 'OVERALL' ? 'OVERALL' : (e.category || 'OPEN');
-            (groups[`${g}|${c}`] ||= { gender: g, category: c, list: [] }).list.push(e);
+            const fin = sport !== 'CYCLING' && isFinal(e);
+            (groups[`${fin}|${g}|${c}`] ||= { gender: g, category: c, fin, list: [] }).list.push(e);
         });
         const gOrder = { BOYS: 0, GIRLS: 1, OTHER: 2 };
-        return Object.values(groups).sort((a, b) => gOrder[a.gender] - gOrder[b.gender] || categoryOrder(a.category) - categoryOrder(b.category) || a.category.localeCompare(b.category));
+        return Object.values(groups).sort((a, b) => b.fin - a.fin || gOrder[a.gender] - gOrder[b.gender] || categoryOrder(a.category) - categoryOrder(b.category) || a.category.localeCompare(b.category));
     }
-    // Virtual Rowing qualifying: ids of athletes inside the final places (best N valid times of all heats per gender, ties on the last place included).
+    // Rowing and canoeing: athletes of the heats who are in a final.
     function qualifiedIds(sport) {
-        const ids = new Set();
-        if (sport !== 'ROWING') return ids;
-        ['GIRLS', 'BOYS'].forEach(g => {
-            const n = schedule.find(e => e.sport === sport && /FINAL/i.test(e.heat || '') && e.gender === g)?.finalists || 5;
-            const ok = qualifyingEntries(sport).filter(e => e.gender === g && e.status === 'OK' && e.time_ms > 0).sort((a, b) => a.time_ms - b.time_ms);
-            if (!ok.length) return;
-            const cut = ok[Math.min(n, ok.length) - 1].time_ms;
-            ok.filter(e => e.time_ms <= cut).forEach(e => ids.add(e.id));
-        });
-        return ids;
+        if (sport === 'CYCLING') return new Set();
+        const fin = new Set(finalEntries(sport).map(e => e.gender + e.aid));
+        return new Set(qualifyingEntries(sport).filter(e => fin.has(e.gender + e.aid)).map(e => e.id));
     }
     function renderLeaderboard() {
         const gender = $('f-gender').value, category = $('f-category').value || 'ALL', heat = $('f-heat').value || 'ALL';
         const groups = leaderboardGroups(resultsSport, gender, category, heat);
-        $('tv-title').innerText = sportL(resultsSport).toUpperCase();
-        $('tv-subtitle').innerText = [gender === 'ALL' ? '' : genderL(gender).toUpperCase(), category === 'ALL' ? '' : category, heat === 'ALL' ? '' : heatL(heat)].filter(Boolean).join(' · ') || t('All results').toUpperCase();
+        $('tv-title').innerText = sportL(resultsSport).toUpperCase() + (eventOf(resultsSport) ? ' · ' + evName(resultsSport) : '');
+        $('tv-subtitle').innerText = [gender === 'ALL' ? '' : genderL(gender, resultsSport).toUpperCase(), category === 'ALL' ? '' : category, heat === 'ALL' ? '' : heatL(heat)].filter(Boolean).join(' · ') || t('All results').toUpperCase();
 
         const box = $('leaderboard-container');
         if (!groups.length) {
@@ -1147,9 +1264,9 @@
         }
         const medalColors = ['var(--gold)', 'var(--silver)', 'var(--bronze)'];
         // Rowing heats are qualifying rounds: show a ranking with Q marks (no medals, no winner).
-        const qualView = resultsSport === 'ROWING' && heat !== 'FINAL';
-        const qIds = qualView ? qualifiedIds('ROWING') : new Set();
+        const qIds = qualifiedIds(resultsSport);
         box.innerHTML = groups.map(g => {
+            const qualView = resultsSport !== 'CYCLING' && !g.fin;
             const ranked = rankRows(g.list);
             const leader = ranked.find(r => r._pos === 1);
             const finished = ranked.filter(r => r._has).length;
@@ -1163,7 +1280,7 @@
                 return `<tr class="${r._has ? '' : 'opacity-60'} hover:bg-white/5">
                     <td class="py-3 px-4 text-center w-16">${medal}</td>
                     <td class="py-3 px-4"><span class="text-white/80">${esc(titleCase(r.first_name))}</span> <span class="font-black">${esc(up(r.last_name))}</span>
-                        ${r.username ? `<span class="block text-[11px] font-mono text-white/45">${esc(r.username)}</span>` : ''}</td>
+                        ${r.aid && (r.uf || r.club) ? `<span class="block text-xs text-white/60">${esc([r.uf, r.club].filter(Boolean).join(', '))}</span>` : r.username ? `<span class="block text-[11px] font-mono text-white/45">${esc(r.username)}</span>` : ''}</td>
                     <td class="py-3 px-4">${countryDisplay(r.country)}</td>
                     <td class="py-3 px-4 text-white/70">${esc(r.category || '—')}</td>
                     <td class="py-3 px-4 text-white/60">${esc(heatL(r.heat) || '—')}</td>
@@ -1172,7 +1289,7 @@
                     ${qualView ? `<td class="py-3 px-2 text-center w-10">${qIds.has(r.id) ? '<span class="inline-flex w-7 h-7 rounded-full items-center justify-center font-black text-xs bg-[var(--accent)] text-[var(--ink950)]" title="' + esc(t('Qualified for the final (provisional)')) + '">Q</span>' : ''}</td>` : ''}
                 </tr>`;
             }).join('');
-            const title = `${GENDER_LABEL[g.gender] ? genderL(g.gender) : t('Other')} · ${g.category === 'OVERALL' ? t('Overall') : g.category}`;
+            const title = `${g.fin ? t('Final') + ' · ' : ''}${GENDER_LABEL[g.gender] ? genderL(g.gender, resultsSport) : t('Other')}${g.category === 'OPEN' && resultsSport !== 'CYCLING' ? '' : ' · ' + (g.category === 'OVERALL' ? t('Overall') : g.category)}`;
             return `<div class="glass rounded-3xl overflow-hidden">
                 <div class="brand-line !h-1"></div>
                 <div class="px-6 py-4 flex items-center justify-between bg-white/5">
@@ -1186,7 +1303,7 @@
                     </tr></thead>
                     <tbody class="divide-y divide-white/5">${rows}</tbody>
                 </table></div>
-                ${qualView ? '<p class="px-6 py-3 text-xs text-white/55 border-t border-white/10">' + t('Qualifying round.') + ' <b class="text-[var(--accent)]">Q</b> ' + t('= qualified for the final: 5 best times of all heats per gender (provisional until the last heat).') + '</p>' : ''}
+                ${qualView ? '<p class="px-6 py-3 text-xs text-white/55 border-t border-white/10">' + t('Qualifying round.') + ' <b class="text-[var(--accent)]">Q</b> ' + t('= qualified for the final.') + '</p>' : ''}
             </div>`;
         }).join('');
     }
@@ -1196,15 +1313,10 @@
     // then Virtual Cycling by gender and category. Steps without any result are skipped.
     function buildTVSteps() {
         const steps = [];
-        const rowFinals = finalEntries('ROWING');
-        if (rowFinals.some(e => e.time_ms || e.status !== 'OK')) {
-            ['GIRLS', 'BOYS'].forEach(gender => steps.push({ sport: 'ROWING', gender, cat: 'ALL', heat: FINAL_HEAT }));
-        } else {
-            const evs = schedule.filter(e => e.sport === 'ROWING' && !isFinal(e));
-            const order = evs.length ? evs.map(e => ({ heat: e.heat, gender: e.gender }))
-                : allHeats('ROWING').filter(h => up(h) !== FINAL_HEAT).flatMap(h => ['BOYS', 'GIRLS'].map(gender => ({ heat: h, gender })));
-            order.forEach(o => steps.push({ sport: 'ROWING', gender: o.gender, cat: 'ALL', heat: o.heat }));
-        }
+        ['ROWING', 'CANOEING'].forEach(sport => {
+            const done = finalEntries(sport).some(e => e.time_ms || e.status !== 'OK'), seen = new Set();
+            [...schedule.filter(e => e.sport === sport), ...sportEntries(sport)].forEach(e => { const k = e.heat + e.gender; if (seen.has(k)) return; seen.add(k); if (!done || sportEntries(sport).some(x => x.heat === e.heat && isFinal(x))) steps.push({ sport, gender: e.gender, cat: 'ALL', heat: e.heat }); });
+        });
         ['GIRLS', 'BOYS'].forEach(gender => allCategories(qualifyingEntries('CYCLING')).forEach(cat => steps.push({ sport: 'CYCLING', gender, cat, heat: 'ALL' })));
         // optional filters for TV/OBS: ?sport=cycling|rowing & ?gender=girls|boys
         const qs = new URLSearchParams(location.search);
@@ -1351,7 +1463,7 @@
             const up1 = await sb.storage.from(VIDEO_BUCKET).upload(path, file, { contentType: mime, upsert: false });
             if (up1.error) throw new Error(t('Video upload failed:') + ' ' + up1.error.message);
             const ins = await sb.from('gym_weighins').insert({
-                code, first_name: first, last_name: up(last), country, gender,
+                code, first_name: first, last_name: up(last), country, gender, ...(hasEventCol && curEv.CYCLING ? { evento: curEv.CYCLING } : {}),
                 username: nn($('w-username').value), height_cm: Math.round(height * 10) / 10, weight_kg: Math.round(weight * 10) / 10, video_path: path
             });
             if (ins.error) throw new Error(t('Could not save your data:') + ' ' + ins.error.message);
@@ -1448,11 +1560,92 @@
         isAdmin = ok;
         $('admin-login').classList.toggle('hidden', ok);
         $('admin-panel').classList.toggle('hidden', !ok);
-        if (ok) { setAdminSport(adminSport); setAdminTab(adminTab); loadWeighins(); }
+        if (ok && !cycEvent) openEventsHome();
+    }
+    // ============================================================
+    //  ADMIN · EVENTS (start page)
+    // ============================================================
+    let evArea = null, cycEvent = null, evMod = null;
+    async function openEventsHome() {
+        $('cyc-panel').classList.add('hidden'); $('ev-admin').classList.remove('hidden');
+        try {
+            if (!evArea) {
+                evMod = await import('/raiavirtual/rede.js?v=2701010100'); evMod.usaCliente(sb);
+                const { gestor } = await import('/raiavirtual/competicao.js?v=2701010100');
+                const go = (c, ver) => location.assign(`/raiavirtual/?org&evento=${encodeURIComponent(c.id)}&ver=${ver}`);
+                evArea = gestor($('ev-admin'), { ciclismo: openCycling, sala: c => go(c, 'sala'), arte: c => go(c, 'arte'), apagaExtra: deleteCyclingData });
+            }
+            await evArea.inicio();
+        } catch (e) { $('ev-admin').innerHTML = `<div class="glass rounded-3xl p-6">Não consegui abrir os eventos: ${esc(e.message)}</div>`; }
+    }
+    async function openCycling(e) {
+        cycEvent = e; events = [...events.filter(x => x.id !== e.id), e]; curEv.CYCLING = e.id;
+        $('ev-admin').classList.add('hidden'); $('cyc-panel').classList.remove('hidden');
+        await loadCycling(); $('cyc-wait').classList.toggle('hidden', hasEventCol);
+        renderCyclingHead(); setAdminSport('CYCLING'); setAdminTab('results'); renderRaces(); renderRouvyLinks(); $('lb-text').value = ''; $('lb-summary').classList.add('hidden'); loadWeighins();
+        window.scrollTo({ top: 0 });
+    }
+    async function closeCycling() { cycEvent = null; loadEvents.key = ''; curEv.CYCLING = null; await loadEvents(); await loadCycling(); openEventsHome(); }
+    function renderCyclingHead() {
+        const e = cycEvent; $('cyc-name').innerText = e.nome;
+        $('cyc-state').className = 'chip ' + (e.publica ? 'bg-[var(--green)]/40' : 'bg-white/10'); $('cyc-state').innerText = e.publica ? 'Publicado' : 'Rascunho';
+        $('cyc-publish').innerText = e.publica ? 'Tirar do site' : 'Publicar no site';
+        $('s-ev-name').value = e.nome || ''; $('s-ev-date').value = e.data || ''; $('s-ev-rouvy').value = e.rouvy || '';
+        $('s-wi-open').value = settings.weighin_window?.open || ''; $('s-wi-close').value = settings.weighin_window?.close || '';
+    }
+    async function publishCycling() {
+        if (!requireAdmin()) return;
+        try { await evMod.publicaComp(cycEvent, !cycEvent.publica); renderCyclingHead(); showModal('Saved', cycEvent.publica ? 'O evento já aparece no site.' : 'O público não vê mais este evento.'); } catch (e) { showModal('Error', e.message, 'error'); }
+    }
+    async function saveCyclingEvent() {
+        if (!requireAdmin()) return;
+        const nome = $('s-ev-name').value.trim(); if (!nome) { showModal('Missing', 'Enter the event name.', 'error'); return; }
+        const link = $('s-ev-rouvy').value.trim(); if (link && !rouvyLink(link)) { showModal('Check the link', 'The ROUVY event link must start with https:// and be on rouvy.com.', 'error'); return; }
+        cycEvent.rouvy = link; cycEvent.nome = nome; cycEvent.data = $('s-ev-date').value;
+        try { await evMod.gravaComp(cycEvent); renderCyclingHead(); renderRouvyLinks(); showModal('Saved', 'Event updated.'); } catch (e) { showModal('Error', e.message, 'error'); }
+    }
+    async function saveWeighinWindow() {
+        if (!requireAdmin()) return;
+        const open = $('s-wi-open').value, close = $('s-wi-close').value;
+        if (!open !== !close || (open && close <= open)) { showModal('Check the dates', 'Enter both dates; the weigh-in must close after it opens. Leave both empty for no time limit.', 'error'); return; }
+        settings.weighin_window = open ? { open, close } : null;
+        if (await saveSettings()) { renderWeighinPage(); showModal('Saved', 'Weigh-in period updated.'); }
+    }
+    const raceRow = (e = {}) => { const d = e._start, x = (k, type, v, w) => `<td class="p-1"><input data-rc="${k}" type="${type}" value="${esc(v)}" class="field !py-1.5 text-sm ${w}"></td>`;
+        return `<tr>${x('heat', 'text', e.heat || 'RACE', 'min-w-[9rem]')}<td class="p-1"><select data-rc="gender" class="field !py-1.5 text-sm min-w-[6rem]"><option value="GIRLS"${e.gender === 'GIRLS' ? ' selected' : ''}>Girls</option><option value="BOYS"${e.gender === 'BOYS' ? ' selected' : ''}>Boys</option></select></td>${x('date', 'date', d ? rioDayKey(d) : cycEvent?.data || '', '')}${x('start', 'time', d ? rioTime(d) : '', '')}${x('end', 'time', e._end ? rioTime(e._end) : '', '')}${x('meet', 'url', e.meet || '', 'min-w-[10rem]')}${x('rouvy', 'url', e.rouvy || '', 'min-w-[10rem]')}<td class="p-1"><button onclick="this.closest('tr').remove()" class="btn btn-ghost !py-1.5 !px-3" aria-label="Remove race"><i class="fa-solid fa-xmark"></i></button></td></tr>`; };
+    function renderRaces() { $('s-races').innerHTML = cyclingSchedule.map(raceRow).join('') || raceRow({ gender: 'GIRLS' }) + raceRow({ gender: 'BOYS' }); }
+    function addRace() { $('s-races').insertAdjacentHTML('beforeend', raceRow()); }
+    async function saveRaces() {
+        if (!requireAdmin()) return;
+        const list = []; let bad = '';
+        document.querySelectorAll('#s-races tr').forEach(tr => {
+            const v = Object.fromEntries([...tr.querySelectorAll('[data-rc]')].map(i => [i.dataset.rc, i.value.trim()]));
+            if (!v.start && !v.end) return;
+            if (!v.heat || !v.date || !v.start || !v.end || v.end <= v.start) { bad = 'Each race needs a name, date, start and a later end time.'; return; }
+            if (v.meet && !/^https:\/\//i.test(v.meet)) { bad = 'The meeting link must start with https://'; return; }
+            if (v.rouvy && !rouvyLink(v.rouvy)) { bad = 'The ROUVY link must start with https:// and be on rouvy.com.'; return; }
+            const start = `${v.date}T${v.start}:00-03:00`, old = cyclingSchedule.find(o => o.gender === v.gender && o.heat === v.heat) || {}, { _start, _end, ...keep } = old;
+            list.push({ ...keep, sport: 'CYCLING', heat: v.heat, gender: v.gender, start, end: `${v.date}T${v.end}:00-03:00`, meet: v.meet || undefined, rouvy: v.rouvy || undefined });
+        });
+        if (bad) { showModal('Check the schedule', bad, 'error'); return; }
+        const { error } = await sb.from('config').upsert({ chave: cfgKey('gym_schedule'), valor: { events: list }, atualizado_em: new Date().toISOString() });
+        if (error) { showModal('Error', error.message, 'error'); return; }
+        await loadSchedule(); renderRaces(); renderRouvyLinks(); renderFitBanner(); renderFitSection(); showModal('Saved', 'Schedule updated.');
+    }
+    // Deleting a cycling event: its files and settings go first; athletes and weigh-ins are deleted with the event by the database.
+    async function deleteCyclingData(e) {
+        if (e?.esp !== 'ciclismo') return;
+        const die = r => { if (r.error) throw new Error(r.error.message); return r.data || []; };
+        if (hasEventCol) {
+            const ids = die(await sb.from('gym_entries').select('id').eq('evento', e.id).limit(5000)).map(x => x.id), vids = die(await sb.from('gym_weighins').select('video_path').eq('evento', e.id).limit(5000)).map(x => x.video_path).filter(Boolean);
+            for (const part of chunk(ids, 200)) { const f = die(await sb.from('gym_fit_uploads').select('file_path').in('entry_id', part)).map(x => x.file_path).filter(Boolean); for (const q of chunk(f, 100)) die(await sb.storage.from(FIT_BUCKET).remove(q)); die(await sb.from('gym_fit_uploads').delete().in('entry_id', part)); }
+            for (const q of chunk(vids, 100)) die(await sb.storage.from(VIDEO_BUCKET).remove(q));
+        }
+        die(await sb.from('config').delete().in('chave', ['gym_settings:' + e.id, 'gym_schedule:' + e.id]));
     }
     async function adminLogout() {
         await sb.auth.signOut();
-        isAdmin = false;
+        isAdmin = false; cycEvent = null;
         $('admin-login').classList.remove('hidden');
         $('admin-panel').classList.add('hidden');
     }
@@ -1901,6 +2094,44 @@
         return { athlete: null, how: 'ambiguous', candidates: ln };
     }
     function ocrPool() { return $('ocr-stage').value === 'FINAL' ? finalEntries(adminSport) : qualifyingEntries(adminSport); }
+    const rouvyLink = v => /^https:\/\/([a-z0-9-]+\.)*rouvy\.com(\/|$)/i.test(v || '') ? v : '';
+    function renderRouvyLinks() {
+        const ev = rouvyLink(cycEvent?.rouvy), own = cyclingSchedule.filter(e => rouvyLink(e.rouvy)), a = (u, l) => `<a href="${esc(u)}" target="_blank" rel="noopener" class="btn btn-ghost !py-2 text-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i>${esc(l)}</a>`;
+        $('lb-links').innerHTML = own.map(e => a(e.rouvy, `Open ROUVY: ${e.heat} ${e.gender === 'GIRLS' ? 'Girls' : 'Boys'}`)).join('') + (ev ? a(ev, 'Open ROUVY event') : '') || '<p class="text-sm text-[var(--amber)]">Add the ROUVY event link in Settings.</p>';
+    }
+    function readLeaderboard() {
+        if (!requireAdmin()) return;
+        // gaps to the leader ("+0:12") are not finish times
+        const lines = $('lb-text').value.split('\n').map(l => l.replace(/[+\-−–]\s*\d[\d:.,]*/g, ' ').trim()).filter(Boolean), g = $('lb-gender').value;
+        if (!lines.length) { showModal('Nothing to read', 'Paste the leaderboard first.', 'error'); return; }
+        $('ocr-stage').value = 'QUALIFYING';
+        const pool = qualifyingEntries('CYCLING').filter(e => g === 'ALL' || e.gender === g);
+        if (!pool.length) { showModal('No athletes', 'No athletes registered in this race yet.', 'error'); return; }
+        matchRows(lines, pool, 6);
+        const same = ocrRows.filter(r => r.athleteId && r.timeMs && entries.find(e => String(e.id) === String(r.athleteId))?.time_ms === r.timeMs);
+        same.forEach(r => { r.checked = false; });
+        const found = new Set(ocrRows.map(r => String(r.athleteId))), missing = pool.filter(e => !found.has(String(e.id)));
+        const s = $('lb-summary'); s.classList.remove('hidden');
+        s.innerText = `${same.length} time(s) match, ${ocrRows.filter(r => r.checked).length} new or different.` + (missing.length ? ` Not on the leaderboard: ${missing.slice(0, 12).map(sortName).join('; ')}${missing.length > 12 ? ` and ${missing.length - 12} more` : ''}.` : ' All athletes are on the leaderboard.');
+        renderOCRReview(lines.length);
+    }
+    function matchRows(lines, pool, ahead) {
+        const athletes = pool.map(e => ({ ...e, _u: compact(e.username), _ln: compact(e.last_name), _fn: compact(e.first_name) }));
+        const parsed = lines.map(text => ({ text, match: matchLine(text, athletes), time: (text.match(TIME_RE) || [])[1] || null }));
+        ocrRows = [];
+        parsed.forEach((p, i) => {
+            if (p._used) return;
+            if (p.match) {
+                let time = p.time, src = p.text;
+                for (let k = 1; !time && k <= ahead; k++) { const next = parsed[i + k]; if (!next || (next.match && next.match.athlete?.id !== p.match.athlete?.id)) break; if (next.time) { time = next.time; src += '  /  ' + next.text; } if (next.time || next.match) next._used = true; }
+                ocrRows.push({ src, how: p.match.how, athleteId: p.match.athlete?.id || '', candidates: (p.match.candidates || []).map(c => sortName(c)), timeMs: parseTimeMs(time) });
+            } else if (p.time && /[A-Za-z]{2,}/.test(p.text)) {
+                ocrRows.push({ src: p.text, how: 'unmatched', athleteId: '', candidates: [], timeMs: parseTimeMs(p.time) });
+            }
+        });
+        const seen = new Set();
+        ocrRows.forEach(r => { r.dup = r.athleteId && seen.has(r.athleteId); if (r.athleteId) seen.add(r.athleteId); r.checked = !!(r.athleteId && r.timeMs && !r.dup); });
+    }
     async function runOCR() {
         if (!requireAdmin()) return;
         const file = $('ocr-file').files[0];
@@ -1912,22 +2143,7 @@
             const lines = (res.data.lines || []).map(l => l.text.trim()).filter(Boolean);
             const pool = ocrPool();
             if (!pool.length) { showModal('No athletes', $('ocr-stage').value === 'FINAL' ? 'No finalists yet. Use "Generate finalists" in Results entry first.' : 'No athletes registered in this sport yet.', 'error'); return; }
-            const athletes = pool.map(e => ({ ...e, _u: compact(e.username), _ln: compact(e.last_name), _fn: compact(e.first_name) }));
-            const parsed = lines.map(text => ({ text, match: matchLine(text, athletes), time: (text.match(TIME_RE) || [])[1] || null }));
-            ocrRows = [];
-            parsed.forEach((p, i) => {
-                if (p._used) return;
-                if (p.match) {
-                    let time = p.time, src = p.text;
-                    const next = parsed[i + 1];
-                    if (!time && next && !next.match && next.time) { time = next.time; src += '  /  ' + next.text; next._used = true; }
-                    ocrRows.push({ src, how: p.match.how, athleteId: p.match.athlete?.id || '', candidates: (p.match.candidates || []).map(c => sortName(c)), timeMs: parseTimeMs(time) });
-                } else if (p.time && /[A-Za-z]{2,}/.test(p.text)) {
-                    ocrRows.push({ src: p.text, how: 'unmatched', athleteId: '', candidates: [], timeMs: parseTimeMs(p.time) });
-                }
-            });
-            const seen = new Set();
-            ocrRows.forEach(r => { r.dup = r.athleteId && seen.has(r.athleteId); if (r.athleteId) seen.add(r.athleteId); r.checked = !!(r.athleteId && r.timeMs && !r.dup); });
+            matchRows(lines, pool, 1); $('lb-summary').classList.add('hidden');
             renderOCRReview(lines.length);
         } catch (err) {
             console.error(err);
@@ -1970,7 +2186,7 @@
                         <td class="py-2 px-2"><span class="chip ${badge[r.how]}">${esc(r.dup ? 'duplicate' : r.how)}</span>
                             ${r.candidates.length ? `<span class="block text-[10px] text-white/50 mt-1">${esc(r.candidates.join(' / '))}</span>` : ''}</td>
                         <td class="py-2 px-2"><select data-ocr-athlete="${i}" class="field !py-1.5 text-xs min-w-[14rem]"><option value="">— choose athlete —</option>${opts}</select></td>
-                        <td class="py-2 px-2 font-mono text-xs text-white/50" data-ocr-current="${i}">${cur ? esc(resultLabel(cur)) : '—'}</td>
+                        <td class="py-2 px-2 font-mono text-xs text-white/50" data-ocr-current="${i}">${cur ? esc(resultLabel(cur)) : '—'}${cur && r.timeMs && cur.time_ms ? cur.time_ms === r.timeMs ? '<span class="block text-[var(--accent)]">Same time</span>' : `<span class="block text-[var(--amber)]">Difference ${cur.time_ms > r.timeMs ? '−' : '+'}${formatMs(Math.abs(r.timeMs - cur.time_ms), true)}</span>` : ''}</td>
                         <td class="py-2 px-2"><input data-ocr-time="${i}" data-time-input value="${esc(r.timeMs ? formatMs(r.timeMs) : '')}" placeholder="00:00:00.000" class="field !py-1.5 font-mono text-sm !w-36"></td>
                     </tr>`;
                 }).join('')}
@@ -2204,7 +2420,7 @@
         ]);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Athletes');
-        XLSX.writeFile(wb, `${FILE_PREFIX}_${adminSport}_template.xlsx`);
+        XLSX.writeFile(wb, `${filePrefix(adminSport)}_${adminSport}_template.xlsx`);
     }
 
     // ============================================================
@@ -2223,7 +2439,7 @@
         if (!isAdmin) return;
         const { data, error } = await sb.from('gym_weighins').select('*').order('submitted_at', { ascending: false });
         if (error) { console.warn(error.message); return; }
-        weighins = data || [];
+        weighins = (data || []).filter(w => !hasEventCol || (w.evento || null) === curEv.CYCLING);
         const pw = await sb.from('gym_entries').select('id,avg_wkg').not('avg_wkg', 'is', null);
         entryWkg = {}; (pw.data || []).forEach(r => entryWkg[r.id] = Number(r.avg_wkg));
         const pending = weighins.filter(w => w.status === 'PENDING').length;
@@ -2377,7 +2593,7 @@
         });
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Weigh-ins');
-        XLSX.writeFile(wb, `${FILE_PREFIX}_Cycling_WeighIns.xlsx`);
+        XLSX.writeFile(wb, `${filePrefix('CYCLING')}_Cycling_WeighIns.xlsx`);
     }
 
     // ============================================================
@@ -2449,7 +2665,7 @@
         });
         const other = list.filter(e => !e.gender); if (other.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRows(other)), safeSheet('No gender', used));
         ['GIRLS', 'BOYS'].forEach(g => { const fl = finals.filter(e => e.gender === g); if (fl.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRows(fl)), safeSheet(`${GENDER_LABEL[g]} Final`, used)); });
-        XLSX.writeFile(wb, `${FILE_PREFIX}_${adminSport}_Results.xlsx`);
+        XLSX.writeFile(wb, `${filePrefix(adminSport)}_${adminSport}_Results.xlsx`);
     }
     // Official results PDF (public Results tab + admin). Girls before boys; rowing: finals first, then the qualifying ranking.
     let pdfLogo = null;
@@ -2473,29 +2689,27 @@
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const W = 210, logo = await pdfLoadLogo();
         const quals = qualifyingEntries(sport), finals = finalEntries(sport);
-        const isRow = sport === 'ROWING';
-        const complete = isRow ? (finals.length > 0 && finals.every(hasResult)) : all.every(hasResult);
+        const isRow = sport !== 'CYCLING';
+        const complete = all.every(hasResult);
         const statusLabel = t(complete ? 'OFFICIAL RESULTS' : 'PROVISIONAL RESULTS');
         const evDate = (schedule.find(e => e.sport === sport)?._start) || null;
         const dateTxt = evDate ? upFirst(new Date(evDate).toLocaleDateString(LOCALE, { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) : '';
         const key = e => [e.country, up(e.first_name), up(e.last_name), e.gender].join('|');
         const qIdsPdf = qualifiedIds(sport);
-        const finalistKeys = new Set(finals.length ? finals.map(key) : qualifiedIds(sport).size ? quals.filter(e => qIdsPdf.has(e.id)).map(key) : []);
+        const finalistKeys = new Set(quals.filter(e => qIdsPdf.has(e.id)).map(key));
         const medalRGB = [[255, 199, 44], [200, 205, 216], [212, 138, 74]];
 
         const sections = [];
         ['GIRLS', 'BOYS'].forEach(g => {
             if (isRow) {
-                const fl = finals.filter(e => e.gender === g);
-                if (fl.length) sections.push({ title: `${t('Final').toUpperCase()} · ${genderL(g).toUpperCase()}`, list: fl, medals: true, heatCol: false });
+                leaderboardGroups(sport, g, 'ALL', 'ALL').filter(x => x.fin).forEach(x => sections.push({ title: `${t('Final').toUpperCase()} · ${genderL(g, sport).toUpperCase()}${x.category === 'OPEN' ? '' : ' · ' + x.category}`, list: x.list, medals: true, heatCol: false }));
             } else {
                 const groups = leaderboardGroups(sport, g, 'ALL', 'ALL');
                 groups.forEach(gr => sections.push({ title: `${t('Race').toUpperCase()} · ${genderL(g).toUpperCase()}${groups.length > 1 ? ' · ' + (gr.category === 'OVERALL' ? t('Overall') : gr.category) : ''}`, list: gr.list, medals: true, heatCol: false }));
             }
         });
         if (isRow) ['GIRLS', 'BOYS'].forEach(g => {
-            const ql = quals.filter(e => e.gender === g);
-            if (ql.length) sections.push({ title: `${t('QUALIFYING HEATS · OVERALL RANKING')} · ${genderL(g).toUpperCase()}`, list: ql, medals: false, heatCol: true, qual: true });
+            leaderboardGroups(sport, g, 'ALL', 'ALL').filter(x => !x.fin).forEach(x => sections.push({ title: `${t('QUALIFYING HEATS · OVERALL RANKING')} · ${genderL(g, sport).toUpperCase()}${x.category === 'OPEN' ? '' : ' · ' + x.category}`, list: x.list, medals: false, heatCol: true, qual: true }));
         });
 
         let y = 44;
@@ -2509,7 +2723,7 @@
                 r._pos ?? '-',
                 `${titleCase(r.first_name)} ${up(r.last_name)}`,
                 `${countryL(r.country)}${COUNTRY_BY_ISO2[r.country]?.iso3 ? ' (' + COUNTRY_BY_ISO2[r.country].iso3 + ')' : ''}`,
-                ...(sec.heatCol ? [(r.heat || '').replace(/^HEAT\s*(\d+).*$/i, t('Heat') + ' $1')] : []),
+                ...(sec.heatCol ? [heatL(r.heat)] : []),
                 t(resultLabel(r)),
                 r._has && leader && r._pos !== 1 ? '+' + formatMs(r.time_ms - leader.time_ms, true) : '',
                 ...(sec.qual ? [finalistKeys.has(key(r)) ? 'Q' : ''] : [])
@@ -2532,7 +2746,7 @@
                 willDrawCell: d => { if (sec.medals && d.section === 'body' && d.column.index === 0 && ranked[d.row.index]?._pos <= 3 && ranked[d.row.index]?._pos) d.cell.text = ['']; }
             });
             y = doc.lastAutoTable.finalY + 6;
-            if (sec.qual) { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120); doc.text(t(finals.length ? 'Q = qualified for the final (5 best times).' : 'Qualifying round. Q = qualified for the final (5 best times of all heats, provisional).'), 14, y); y += 6; }
+            if (sec.qual) { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110, 110, 120); doc.text('Q ' + t('= qualified for the final.'), 14, y); y += 6; }
             y += 4;
         });
 
@@ -2545,7 +2759,7 @@
             if (logo) doc.addImage(logo, 'PNG', 10, 3, 26, 26);
             const x0 = logo ? 40 : 14;
             doc.setFont('helvetica', 'bold'); doc.setTextColor(108, 184, 245); doc.setFontSize(9);
-            doc.text(EVENT_NAME, x0, 11);
+            doc.text(evName(sport), x0, 11);
             doc.setTextColor(255, 255, 255); doc.setFontSize(17);
             doc.text(`${sportL(sport).toUpperCase()}`, x0, 19.5);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
@@ -2558,7 +2772,7 @@
             doc.text(`virtualsportsresults.com · ${t('Generated {t} (Brasília, UTC-3)', { t: gen })}`, 14, 290);
             doc.text(t('Page {a} of {b}', { a: i, b: pages }), W - 14, 290, { align: 'right' });
         }
-        doc.save(`${FILE_PREFIX}_${SPORT_LABEL[sport].replace(/\s+/g, '')}_${complete ? 'Official' : 'Provisional'}_Results.pdf`);
+        doc.save(`${filePrefix(sport)}_${SPORT_LABEL[sport].replace(/\s+/g, '')}_${complete ? 'Official' : 'Provisional'}_Results.pdf`);
     }
 
     // Official start list PDF per sport (public Schedule tab): rowing by heat and lane (girls before boys), cycling by gender.
@@ -2583,24 +2797,24 @@
         };
         const pageSport = [];
         // ---- Rowing
-        const rowEv = sport !== 'ROWING' ? [] : schedule.filter(e => e.sport === 'ROWING' && e.heat && !e.test && !e.hidden);
+        const rowEv = sport === 'CYCLING' ? [] : schedule.filter(e => e.sport === sport && e.heat && !e.test && !e.hidden);
         if (rowEv.length) {
-            pageSport.push('ROWING');
+            pageSport.push(sport);
             let y = 44;
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 100);
-            doc.text(rowEv.some(ev => ev.heat !== 'FINAL') ? t('Country heats: Girls 20 min, then Boys 20 min. 1000 m, all athletes of the heat row at the same time in the EXR lobby.') : t('Finals: {n} best qualifying times per gender. 1000 m, all finalists row at the same time in the EXR lobby.', { n: rowEv[0].finalists || 5 }), 14, y); y += 7;
+doc.text(`${Number(eventOf(sport)?.D) || ''} m`, 14, y); y += 7;
             rowEv.forEach(ev => {
-                const list = entries.filter(x => x.sport === 'ROWING' && x.heat === ev.heat && x.gender === ev.gender).sort((a, b) => (a.lane || 99) - (b.lane || 99) || up(a.last_name).localeCompare(up(b.last_name)));
+                const list = entries.filter(x => x.sport === sport && x.heat === ev.heat && x.gender === ev.gender).sort((a, b) => (a.lane || 99) - (b.lane || 99) || up(a.last_name).localeCompare(up(b.last_name)));
                 if (!list.length) return;
-                if (y > 235) { doc.addPage(); pageSport.push('ROWING'); y = 44; }
+                if (y > 235) { doc.addPage(); pageSport.push(sport); y = 44; }
                 const tz = COUNTRY_TZ[ev.country];
                 const loc = tz ? `${tzTime(ev._start, tz)}–${tzTime(ev._end, tz)} ${countryL(ev.country)}` : '';
-                title(`${heatL(ev.heat).replace(/\s*-\s*/, ' · ')} · ${genderL(ev.gender).toUpperCase()}`, y, `${rioTime(ev._start)}–${rioTime(ev._end)} BRT${loc ? ' · ' + loc : ''}`);
+                title(`${heatL(ev.heat).replace(/\s*-\s*/, ' · ')} · ${genderL(ev.gender, sport).toUpperCase()}`, y, `${rioTime(ev._start)} BRT${loc ? ' · ' + loc : ''}`);
                 y = table(y + 2.5, [t('Lane'), t('Athlete'), t('Country')], list.map(e => [e.lane || '-', name(e), ctry(e.country)]), { 0: { halign: 'center', cellWidth: 16, fontStyle: 'bold' } }) + 8;
             });
-            const fin = schedule.filter(e => e.sport === 'ROWING' && e.heat === 'FINAL' && !e.test && !rowEv.includes(e));
+            const fin = [];
             if (fin.length) {
-                if (y > 255) { doc.addPage(); pageSport.push('ROWING'); y = 44; }
+                if (y > 255) { doc.addPage(); pageSport.push(sport); y = 44; }
                 title(t('FINALS'), y); y += 5;
                 doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(40, 40, 50);
                 fin.forEach(ev => { doc.text(`${t('Final')} · ${genderL(ev.gender)}: ${rioTime(ev._start)}–${rioTime(ev._end)} BRT · ${t('{n} best qualifying times', { n: ev.finalists || 5 })}`, 14, y); y += 5; });
@@ -2634,7 +2848,7 @@
             if (logo) doc.addImage(logo, 'PNG', 10, 3, 26, 26);
             const x0 = logo ? 40 : 14;
             doc.setFont('helvetica', 'bold'); doc.setTextColor(108, 184, 245); doc.setFontSize(9);
-            doc.text(EVENT_NAME, x0, 11);
+            doc.text(evName(sport), x0, 11);
             doc.setTextColor(255, 255, 255); doc.setFontSize(17);
             doc.text(`${sportL(sp).toUpperCase()}`, x0, 19.5);
             doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
@@ -2646,7 +2860,7 @@
             doc.text(`virtualsportsresults.com · ${t('Updated {t} (Brasília, UTC-3)', { t: gen })}`, 14, 290);
             doc.text(t('Page {a} of {b}', { a: i, b: pages }), W - 14, 290, { align: 'right' });
         }
-        doc.save(`${FILE_PREFIX}_${SPORT_LABEL[sport].replace(/\s+/g, '_')}_Start_List.pdf`);
+        doc.save(`${filePrefix(sport)}_${SPORT_LABEL[sport].replace(/\s+/g, '_')}_Start_List.pdf`);
     }
 
     // ============================================================
@@ -3007,7 +3221,7 @@
         $('fit-minutes').value = fitMinutes(); $('fit-force').checked = settings.fit_upload?.force_open === true;
         const { data, error } = await sb.from('gym_fit_uploads').select('*').order('submitted_at', { ascending: false });
         if (error) { $('fit-admin').innerHTML = `<p class="text-sm text-[var(--red)]">${esc(error.message)}</p>`; return; }
-        fitUploads = data || [];
+        const own = new Set(cyclingRows.map(e => e.id)); fitUploads = (data || []).filter(u => !u.entry_id || own.has(u.entry_id));
         // Older uploads without a stored analysis: analyse them once, automatically.
         const todo = fitUploads.filter(u => !u.fit_analysis && !fitAnalysing.has(u.id));
         if (todo.length) { todo.forEach(u => fitAnalysing.add(u.id)); Promise.all(todo.map(u => reanalyzeFit(u.id, true))).then(() => loadFitUploads()); }
@@ -3070,15 +3284,17 @@
         setResultsSport('CYCLING');
         renderEventName();
         renderCountdown(); setInterval(renderCountdown, 60000);
-        await loadSettings();
-        if (WEIGHIN_ONLY) renderWeighinPage();
-        await loadEntries();
-        await loadSchedule();
+        await loadEvents();
+        await loadCycling();
+        const linked = events.find(e => e.id === new URLSearchParams(location.search).get('evento'));
+        if (linked) { setResultsSport(evSport(linked)); scheduleSport = evSport(linked); } else if (!curEv.CYCLING) setResultsSport(curEv.ROWING || !curEv.CANOEING ? curEv.ROWING ? 'ROWING' : 'CYCLING' : 'CANOEING');
+        refreshUI();
+        setInterval(() => { if (!document.hidden && !cycEvent && (OBS_MODE || ['home', 'results', 'schedule'].includes(currentTab))) refreshEvents(); }, 15000);
         if (currentTab === 'schedule') renderSchedule();
         renderFitBanner(); renderFitSection(); setInterval(() => { renderFitBanner(); if (currentTab === 'weighin') renderFitStatus(); }, 30000);
         // Direct download links: ?startlist=rowing | ?startlist=cycling downloads that start list PDF.
         const SL = (new URLSearchParams(location.search).get('startlist') || '').toUpperCase();
-        if (SL === 'ROWING' || SL === 'CYCLING') exportStartList(SL);
+        if (SPORT_LABEL[SL]) exportStartList(SL);
         if (OBS_MODE) startOBSMode();
         setInterval(() => { if (currentTab === 'schedule') renderSchedule(); }, 60000);
         await refreshAdmin();
@@ -3086,10 +3302,10 @@
         try {
             sb.channel('results-live')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'gym_entries' }, () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(loadEntries, 800); })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'config', filter: 'chave=eq.gym_settings' }, () => {
-                    clearTimeout(settingsTimer); settingsTimer = setTimeout(async () => { await loadSettings(); refreshUI(); if (currentTab === 'weighin') renderWeighinPage(); }, 500);
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'config', filter: 'chave=eq.' + cfgKey('gym_settings') }, () => {
+                    clearTimeout(settingsTimer); settingsTimer = setTimeout(async () => { await loadSettings(); if (!curEv.CYCLING) settings.weighin_open = false; refreshUI(); if (currentTab === 'weighin') renderWeighinPage(); }, 500);
                 })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'config', filter: 'chave=eq.gym_schedule' }, () => { setTimeout(loadSchedule, 500); })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'config', filter: 'chave=eq.' + cfgKey('gym_schedule') }, () => { setTimeout(loadSchedule, 500); })
                 .subscribe();
         } catch (e) { console.log('Realtime disabled'); }
     });
