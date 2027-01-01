@@ -28,5 +28,8 @@ out+=ate("let comp=null,compK","/* foco de câmera: nos planos")+'\n'
 out+=ate("function montaComp","function size(")+'\n'
 out+="const poePr=x=>pr=x,lePr=()=>pr,leComp=()=>comp,leCompK=()=>compK;\n"
 out+="export{T,cfg,hq,canvas,R,scene,cam,sun,SUN,HAZE,sky,water,clima,NOISE,b64,std,mesh,box,rnd,hash,vn,fb,label,leafTex,crownGeo,REL,mexe3,junta,ROUPA,pessoaGeo,genteMat,TORCE,POSES,leafMat,palmGeo,predioMat,montaComp,poePr,lePr,leComp,leCompK,clamp,ceuLuz};\n"
+# tom mais natural que o da Raia: menos saturação, nitidez e vinheta
+for a,b in(('mix(1.20,1.14,tar)','mix(1.05,1.06,tar)'),('(c-m)*.38','(c-m)*.22'),('c*=1.-.62*pow','c*=1.-.34*pow'),('vec3(-.012,.004,.020)','vec3(-.002,.001,.004)'),('c*c*(3.-2.*c),.26','c*c*(3.-2.*c),.20')):
+    assert a in out,a;out=out.replace(a,b)
 out=out.replace("'./ondas.jpg'","ONDAS").replace("const $=i=>","const ONDAS='../raiavirtual/ondas.jpg';const $=i=>",1)
 pathlib.Path(__file__).with_name('motor.js').write_text(out);print(len(out))
