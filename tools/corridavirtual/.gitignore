@@ -3,6 +3,7 @@ package-lock.json
 src/corpo.js
 src/gente.js
 src/ceu.js
+src/bandeiras.js
+src/motor.js
 src/*.jpg
 src/entrada.js
-src/cena.min.js
