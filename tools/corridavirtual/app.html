@@ -39,8 +39,22 @@
 @media(max-width:759px){#mapa{width:84px;height:100px}#pm{width:190px;padding:4px 9px}#pm .big{font-size:38px}#pm div{font-size:16px}#pm .est b{font-size:23px}#alt{height:58px}#pm,#ctl{bottom:calc(128px + var(--sa-b))}#call{top:calc(204px + var(--sa-t))!important;right:100px!important}#sim-v{bottom:auto;top:calc(144px + var(--sa-t));right:auto;left:calc(10px + var(--sa-l))}#sim-v button{padding:0 12px}#sim-v b{min-width:64px;font-size:17px}#board{top:calc(66px + var(--sa-t));left:calc(10px + var(--sa-l));width:auto}#board .row.v:not(:last-child){display:none}}
 @media(max-height:520px){#alt{height:44px}#pm,#ctl{bottom:calc(112px + var(--sa-b))}#pm .big{font-size:30px}#pm{border-width:4px}#sim-v{bottom:auto;top:calc(10px + var(--sa-t));left:calc(10px + var(--sa-l));right:auto}#mapa{display:none}#call{left:240px!important;right:0!important;top:calc(62px + var(--sa-t))!important}}
 body.pov #cams{display:flex}
+/* ===== tela limpa: o percurso e o corredor ocupam tudo ===== */
+#lp{top:calc(12px + var(--sa-t));left:calc(16px + var(--sa-l));font:600 18px/1.2 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 0 3px #000b,0 1px 10px #0009}
+#lp b{display:block;font-size:46px;line-height:.95;font-weight:700}#lp b em{font-style:normal;font-size:19px;font-weight:600;margin-left:3px}
+#lp span+span::before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:currentColor;margin:0 8px 4px;opacity:.7}#lp .man{color:#ffdf6b}
+body:not(.limpo) #lp,.limpo :is(#rel,#board,#pm){display:none}
+.limpo #mapa{top:calc(12px + var(--sa-t));right:calc(12px + var(--sa-r));width:68px;height:84px;background:none;display:block}
+.limpo #alt{left:0;right:0;bottom:0;width:100%;height:calc(30px + var(--sa-b));border-radius:0;background:none}
+.limpo #cams{bottom:calc(38px + var(--sa-b))}.limpo #ctl{bottom:calc(92px + var(--sa-b));flex-direction:row;flex-wrap:wrap;justify-content:flex-end;left:calc(10px + var(--sa-l))}
+.limpo #sim-v{top:auto;left:auto;right:calc(10px + var(--sa-r));bottom:calc(146px + var(--sa-b))}
+.limpo #sim-v{transition:opacity .3s}.limpo:not(.mexe) :is(#cams,#ctl,#sim-v):not(:has(:focus-visible)){opacity:0;pointer-events:none}.limpo:not(.mexe) :is(#cams,#ctl,#sim-v):not(:has(:focus-visible)) button{pointer-events:none!important}
+.limpo #call{top:calc(12px + var(--sa-t))!important;left:0!important;right:0!important}.limpo #call h2{font-size:28px;padding:4px 16px;background:#0a0f0d99}.limpo #call h2.on{background:#009e69cc}.limpo #call p{font-size:15px;margin-top:6px;padding:4px 12px}
+body.toca,body.toca #gl{cursor:none}
+@media(max-width:759px) and (orientation:portrait){.limpo #call{top:calc(110px + var(--sa-t))!important}.limpo #ctl button{padding-inline:12px}.limpo #sim-v{bottom:calc(196px + var(--sa-b))}}
+@media(max-height:520px){.limpo #ctl{left:auto;bottom:calc(90px + var(--sa-b))}.limpo #sim-v{bottom:calc(142px + var(--sa-b))}#lp b{font-size:38px}.limpo #mapa{width:58px;height:70px}}
 </style>
-<!-- Motor gráfico e interface: os mesmos do Raia Virtual. Corpos: MakeHuman (CC0). Céu: @pmndrs/assets (CC0). Motor: three.js (MIT). Mapa: © colaboradores do OpenStreetMap (ODbL). -->
+<!-- Árvores: EZ-Tree (MIT). Texturas: Poly Haven e ambientCG (CC0). Motor gráfico e interface: os mesmos do Raia Virtual. Corpos: MakeHuman (CC0). Motor: three.js (MIT). Mapa: © colaboradores do OpenStreetMap (ODbL). -->
 </head>
 <body>
 <canvas id="gl" aria-label="Corrida em 3D no Parque Olímpico"></canvas>
@@ -78,18 +92,19 @@ body.pov #cams{display:flex}
 
 <div id="hud" hidden>
   <div id="rel" class="n vd"><div id="clock">00:00</div><div id="left"></div></div>
+  <div id="lp"></div>
   <div id="board" class="n vd"></div>
   <canvas id="mapa" class="vd" role="img" aria-label="Mapa do circuito"></canvas>
   <div id="sim-v" class="n" hidden><button id="v-" aria-label="Diminuir velocidade">−</button><b class="vd" id="sv"></b><button id="vm" aria-label="Aumentar velocidade">+</button><button id="x10" aria-pressed="false">10×</button></div>
   <div id="pm" class="n"></div>
-  <div id="ctl"><button id="b-auto">Automático</button><button id="b-fs" hidden>Tela cheia</button><button id="b-pausa">Pausar</button><button id="b-fim">Encerrar</button></div>
+  <div id="ctl"><button id="b-auto">Automático</button><button id="b-tela"></button><button id="b-fs" hidden>Tela cheia</button><button id="b-pausa">Pausar</button><button id="b-fim">Encerrar</button></div>
   <canvas id="alt" class="vd" role="img" aria-label="Altimetria do percurso"></canvas>
   <div id="cams" role="group" aria-label="Câmeras"></div>
   <div id="call" aria-live="polite" hidden><h2></h2><p></p></div>
 </div>
 
 <section id="final" hidden><div><h1>Resultado</h1><p id="ressub"></p><ol id="list"></ol><div class="ac"><button id="again" class="go">Nova corrida</button><button id="inicio">Início</button></div></div></section>
-<dialog id="cred"><h2>Créditos</h2><p>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>.</p><p>Passada: dados de mocap.cs.cmu.edu, base criada com recursos da NSF EIA-0196217.</p><p>Corpos: MakeHuman. Motor 3D: three.js. Mesmo motor gráfico do <a href="../raiavirtual/">Raia Virtual</a>.</p><form method="dialog"><button>Fechar</button></form></dialog>
+<dialog id="cred"><h2>Créditos</h2><p>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>.</p><p>Passada: dados de mocap.cs.cmu.edu, base criada com recursos da NSF EIA-0196217.</p><p>Corpos: MakeHuman. Árvores: EZ-Tree (MIT). Texturas: Poly Haven e ambientCG (CC0). Motor 3D: three.js. Mesmo motor gráfico do <a href="../raiavirtual/">Raia Virtual</a>.</p><form method="dialog"><button>Fechar</button></form></dialog>
 <div id="load"><h2>Montando o parque</h2><p id="loadp">Carregando o motor 3D…</p></div>
 <script>addEventListener('error',e=>{const p=document.getElementById('loadp');if(p&&!window.ready3d)p.textContent='Não foi possível abrir o 3D neste aparelho. Tente no Chrome atualizado. ('+(e.message||'falha ao carregar')+')'},true)</script>
 <script src="./cena.js?v=VERSAO"></script>

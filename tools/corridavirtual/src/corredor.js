@@ -48,15 +48,15 @@ function matRoupa(tipo,U,map){const m=std('#fff',.72,0,{side:T.DoubleSide,envMap
    .replace('#include <color_fragment>',tipo==='camisa'?`
     if(vf.x<.10||rp.y<cint-.085)discard;
     float lado=smoothstep(lar-.045,lar-.035,abs(rp.z)+max(0.,rp.y-cint-.22)*-.25);vec3 c=mix(c1,c2,st(abs(rp.z)-(lar-.040)-max(0.,rp.y-cint-.20)*.25));
-    c=mix(c,c3,st(.0035-abs(abs(rp.z)-(lar-.043)-max(0.,rp.y-cint-.20)*.25)));
+    c=mix(c,c3,st(.0022-abs(abs(rp.z)-(lar-.043)-max(0.,rp.y-cint-.20)*.25)));
     float cos_=step(0.,rn.x);vec2 a=vec2(mix(rp.z,-rp.z,cos_)/.44+.5,(rp.y-cint+.085)/.50);if(a.x>0.&&a.x<1.&&a.y>0.&&a.y<1.){vec4 t=texture2D(arte,vec2(a.x*.5+.5*(1.-cos_),a.y));c=mix(c,t.rgb,t.a);}
     c=mix(c,c3*.9,st(.010-(vf.x-.10)*.05)*.0);float vies=st(.20-vf.x);c=mix(c,c2,vies*step(cint+.1,rp.y));
-    vec2 w=rp.yz*900.;float tr=mix(1.,.86+.14*sin(w.x)*sin(w.y),smoothstep(2.6,.8,length(vViewPosition)));c*=tr*(.94+.10*fbm(rp.zy*18.));if(!gl_FrontFacing)c*=.45;diffuseColor.rgb=c;fr=.7;`
+    vec2 w=rp.yz*900.;float tr=mix(1.,.86+.14*sin(w.x)*sin(w.y),smoothstep(2.6,.8,length(vViewPosition)));c*=tr*(.94+.10*fbm(rp.zy*18.));if(!gl_FrontFacing)c*=.45;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.84)*.90;{float h_=(rp.y-cint)/.45,su=smoothstep(.52,.78,fbm(rp.zy*vec2(9.,6.)+7.)*.55+.55*exp(-pow(rp.z/.07,2.))*smoothstep(-.1,.5,h_)*smoothstep(1.1,.7,h_));c*=1.-.15*su;fr=mix(.78,.52,su);}diffuseColor.rgb=c;`
    :`if(rp.y>cint+.012||rp.y<barra+.05*smoothstep(.72,.99,abs(rn.z))||abs(rp.z)>.30)discard;
-    vec3 c=c2;c=mix(c,c1,st(abs(rn.z)-.80)*step(rp.y,cint-.05));c=mix(c,c3,st(.0045-abs(rp.y-barra-.012-.05*smoothstep(.72,.99,abs(rn.z)))));c*=(.92+.14*fbm(rp.zy*16.));if(!gl_FrontFacing)c*=.4;diffuseColor.rgb=c;fr=.62;`)
+    vec3 c=c2;c=mix(c,c1,st(abs(rn.z)-.80)*step(rp.y,cint-.05));c=mix(c,c3,st(.0030-abs(rp.y-barra-.012-.05*smoothstep(.72,.99,abs(rn.z)))));c*=(.92+.14*fbm(rp.zy*16.));if(!gl_FrontFacing)c*=.4;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.84)*.90+.010;diffuseColor.rgb=c;fr=.70;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=fr;')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    {float q=smoothstep(cint+.34,cint-.05,rp.y);vec2 d=vec2(rp.y*(${tipo==='camisa'?'7.':'10.'})+abs(rp.z)*6.,rp.z*16.+rp.x*13.);float fo=fbm(d+fas*.05)*.7+vn(d*2.3+vec2(0.,fas*.12))*.3;normal=amassa(normal,fo*(${tipo==='camisa'?'.006+.016*q':'.016'}));}`)};
+    {float q=smoothstep(cint+.34,cint-.05,rp.y);vec2 d=vec2(rp.y*(${tipo==='camisa'?'7.':'10.'})+abs(rp.z)*6.,rp.z*16.+rp.x*13.);float fo=fbm(d+fas*.05)*.7+vn(d*2.3+vec2(0.,fas*.12))*.3;fo+=.5*(1.-abs(2.*vn(vec2(rp.y*13.-abs(rp.z)*22.+fas*.16,rp.x*9.+rp.z*4.))-1.))*(.35+.65*q);normal=amassa(normal,fo*(${tipo==='camisa'?'.006+.016*q':'.016'}));}`)};
   m.customProgramCacheKey=()=>'roupa-'+tipo;return m}
 /* recorta do corpo só os triângulos cobertos pela peça */
 function casca(g,usa){const ix=g.index.array,o=[];for(let i=0;i<ix.length;i+=3)if(usa(ix[i])||usa(ix[i+1])||usa(ix[i+2]))o.push(ix[i],ix[i+1],ix[i+2]);const n=new T.BufferGeometry();for(const a of['position','normal','skinIndex','skinWeight','fld'])n.setAttribute(a,g.attributes[a]);n.setIndex(o);return n}

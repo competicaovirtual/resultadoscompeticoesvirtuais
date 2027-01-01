@@ -16,5 +16,5 @@ if __name__=='__main__':
         elif a=='ind':g.evaluate("abre(true);for(let k=0;k<2;k++)cena.quadro(20+k,9.8,.1,.05)")
         else:
             d,m,v=a.split(',');g.evaluate("""([d,m,v])=>{if(telaA!=='hud'){abre(true);$('b-larga').click();avisa('')}poeCam(m);est.v=+v;est.i=1.5;C.t=d/2.9;C.parc=[];for(let k=0;k<4;k++){C.d=+d+k*.35;cena.quadro(C.d,+v,k?.12:0,.03)}hud()}""",[float(d),m,v])
-        g.screenshot(path=f'/tmp/f{i}.jpg',type='jpeg',quality=85,timeout=120000)
+        g.wait_for_timeout(400);g.screenshot(path=f"/tmp/f{i}.jpg",type='jpeg',quality=85,timeout=120000)
     print(g.evaluate('cena.info()'),g.er[:5])
