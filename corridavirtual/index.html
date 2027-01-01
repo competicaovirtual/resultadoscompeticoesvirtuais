@@ -47,7 +47,7 @@ details{margin-top:12px}summary{font-weight:600;min-height:44px;display:flex;ali
 .meio{position:relative;min-height:0}
 #c3{position:absolute;inset:0;width:100%;height:100%;display:block}
 #prova.v3d>div{position:relative}#prova.v3d .nums{background:#0a0f0dcc;border-radius:8px;padding:8px 12px}#prova.v3d .inc{background:#0a0f0dd9}
-#prova.v3d .nums.cinco{grid-template-columns:1.1fr 1.2fr .8fr 1fr .8fr}.nums.cinco b{font-size:clamp(22px,6.2vw,44px)}
+#prova .nums.cinco{grid-template-columns:1.1fr 1.2fr .8fr 1fr .8fr}.nums.cinco b{font-size:clamp(22px,6.2vw,44px)}
 #prova.v3d #perfil{position:absolute;left:0;bottom:0;height:76px;background:#0a0f0dcc}
 #mapa{position:absolute;right:0;top:0;width:96px;height:116px;background:#0a0f0d99;border-radius:8px}
 #prova #b-cam{position:absolute;left:0;bottom:84px;background:#0a0f0dcc;font-size:16px}
@@ -87,9 +87,11 @@ details{margin-top:12px}summary{font-weight:600;min-height:44px;display:flex;ali
 
   <h2>2. Percurso</h2>
   <div id="lista"></div>
-  <div id="q-voltas"><span class="rot">Voltas no circuito de 5 km</span>
-  <div class="passo" style="margin-bottom:12px"><button id="vt-" aria-label="Menos voltas">−</button><b class="n" id="vt"></b><button id="vtm" aria-label="Mais voltas">+</button></div>
-  <span class="rot">Corredor</span><div class="dois" id="gen" style="margin-bottom:12px"><button data-g="m">Masculino</button><button data-g="f">Feminino</button></div></div>
+  <div id="q-voltas"><span class="rot">Voltas</span>
+  <div class="dois" id="modo" style="margin-bottom:8px"><button data-l="1">Sem limite</button><button data-l="0">Definir voltas</button></div>
+  <p id="t-livre">O percurso se repete sozinho até você tocar em Encerrar.</p>
+  <div class="passo" id="q-vt" style="margin-bottom:12px"><button id="vt-" aria-label="Menos voltas">−</button><b class="n" id="vt"></b><button id="vtm" aria-label="Mais voltas">+</button></div>
+  </div><div id="q-gen"><span class="rot">Corredor</span><div class="dois" id="gen" style="margin-bottom:12px"><button data-g="m">Masculino</button><button data-g="f">Feminino</button></div></div>
   <label class="arq">Importar percurso real (GPX)<input id="gpx" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
   <div id="r-gpx" aria-live="polite"></div>
 
@@ -111,7 +113,7 @@ details{margin-top:12px}summary{font-weight:600;min-height:44px;display:flex;ali
     <div><span>Tempo</span><b id="h-t">0:00</b></div>
     <div><span>min/km</span><b id="h-r">–</b></div>
     <div><span>km/h</span><b id="h-v">0,0</b></div>
-    <div id="q-h" hidden><span>Volta</span><b id="h-vt">1/1</b></div>
+    <div id="q-h" hidden><span>Volta</span><b id="h-vt">1</b></div>
   </div>
   <div class="meio"><canvas id="perfil" role="img" aria-label="Altimetria do percurso com a posição do corredor"></canvas><div id="msg" class="avis" aria-live="polite" hidden></div><canvas id="mapa" hidden role="img" aria-label="Mapa do circuito"></canvas><button id="b-cam" hidden>Câmera: atrás</button></div>
   <div class="rod">
@@ -4040,11 +4042,11 @@ function monta(nome,D,ele,info){
   let sobe=0;for(let i=1;i<ele.length;i++)sobe+=Math.max(0,ele[i]-ele[i-1]);
   return{nome,D,ele,incl,sobe,info,max:Math.max(...incl),min:Math.min(...incl)};
 }
-function circuito(nome,info,ele,volta){
-  const n=ele.length,incl=ele.map((_,i)=>(ele[(i+1)%n]-ele[(i+n-1)%n])/(2*DX)*100);let sobe=0;for(let i=0;i<n;i++)sobe+=Math.max(0,ele[(i+1)%n]-ele[i]);
-  return{nome,info,volta,voltas:1,D:volta,ele,incl,sobe,max:Math.max(...incl),min:Math.min(...incl),tres:true};
+function circuito(nome,info,ele,volta,tres){
+  const n=ele.length,incl=ele.map((_,i)=>(ele[(i+1)%n]-ele[(i+n-1)%n])/(2*volta/n)*100);let sobe=0;for(let i=0;i<n;i++)sobe+=Math.max(0,ele[(i+1)%n]-ele[i]);
+  return{nome,info,volta,voltas:0,D:Infinity,ele,incl,sobe,max:Math.max(...incl),min:Math.min(...incl),tres};
 }
-const idx=(p,d,n)=>p.volta?((d%p.volta)+p.volta)%p.volta/DX:lim(d/DX,0,n-1),prox=(p,a,i)=>p.volta?a[(i+1)%a.length]:a[i+1]??a[i];
+const idx=(p,d,n)=>p.volta?((d%p.volta)+p.volta)%p.volta/p.volta*n%n:lim(d/DX,0,n-1),prox=(p,a,i)=>p.volta?a[(i+1)%a.length]:a[i+1]??a[i];
 function deTrechos(nome,tr,info){
   const g=[];for(const[m,i]of tr)for(let k=0;k<m/DX;k++)g.push(i);
   const s=media(g,3),e=[20];for(const i of s)e.push(e[e.length-1]+i/100*DX);
@@ -4063,12 +4065,16 @@ function deGPX(txt,arq){
   if(D>100000)throw new Error('Percurso longo demais: o máximo é 100 km.');
   const e=[];let j=0;for(let i=0;i<=Math.floor(D/DX);i++){const q=i*DX;while(j<d.length-2&&d[j+1]<q)j++;const L=d[j+1]-d[j];e.push(L>0?pts[j].e+(pts[j+1].e-pts[j].e)*lim((q-d[j])/L,0,1):pts[j].e)}
   const nome=(tag('name')[0]?.textContent||arq.replace(/\.gpx$/i,'')).trim().slice(0,60)||'Percurso importado';
-  return monta(nome,D,media(media(e,3),3),'GPX importado');   // duas médias de 70 m tiram o ruído do GPS
+  const sai=pts[0],fim=pts[pts.length-1],vao=Math.hypot((fim.la-sai.la)*111000,(fim.lo-sai.lo)*111000*Math.cos(sai.la*k));
+  // largada e chegada no mesmo lugar: é circuito e pode repetir. A pequena diferença de altitude do GPS é distribuída pela volta
+  if(D>=300&&vao<=Math.min(60,D*.05)){const n=Math.round(D/DX),z=Array.from({length:n},(_,i)=>{const q=i/n*(e.length-1),a=Math.floor(q);return e[a]*(1-q+a)+(e[a+1]??e[a])*(q-a)}),df=e[e.length-1]-e[0];
+    const m=a=>a.map((_,i)=>{let t=0;for(let j=-3;j<=3;j++)t+=a[(i+j+n)%n];return t/7});return circuito(nome,'GPX importado, percurso fechado',m(m(z.map((v,i)=>v-df*i/n))),D)}
+  return monta(nome,D,media(media(e,3),3),'GPX importado, percurso aberto');   // duas médias de 70 m tiram o ruído do GPS
 }
 const inclEm=(p,d)=>{const q=idx(p,d,p.incl.length),i=Math.floor(q),f=q-i;return p.incl[i]*(1-f)+prox(p,p.incl,i)*f};
 const eleEm=(p,d)=>{const q=idx(p,d,p.ele.length),i=Math.floor(q),f=q-i;return p.ele[i]*(1-f)+prox(p,p.ele,i)*f};
 const percursos=[
-  circuito('PARQUE OLÍMPICO','Rio de Janeiro/RJ, em 3D',window.Parque?Parque.z.filter((_,i)=>i%2===0):[0,0],5000),
+  circuito('PARQUE OLÍMPICO','Rio de Janeiro/RJ, em 3D',window.Parque?Parque.z.filter((_,i)=>i%2===0):[0,0],5000,true),
   deTrechos('Teste rápido',[[150,0],[200,3],[150,0],[200,6],[150,1],[150,0]],'Para conferir o controle'),
   deTrechos('Morros',[[500,0],[400,3],[300,-2],[400,5],[300,0],[300,-3],[500,2],[350,7],[450,-2],[500,1],[400,4],[600,0]],'Sobe e desce'),
   deTrechos('Subida da serra',[[300,1],[500,3],[600,5],[300,2],[500,7],[400,9],[200,4],[200,0]],'Quase só subida'),
@@ -4216,10 +4222,11 @@ function pintaPerc(){
   percursos.forEach(p=>{const b=document.createElement('button');b.className='perc';b.setAttribute('aria-pressed',p===perc);
     b.innerHTML=`<b>${esc(p.nome)}</b><small>${num((p.volta||p.D)/1000,2)} km${p.volta?' por volta':''}, sobe ${Math.round(p.sobe)} m, máx. ${pct(p.max)}. ${esc(p.info)}.</small><canvas></canvas>`;
     b.onclick=()=>{perc=p;pintaPerc()};$('lista').append(b);mini(b.querySelector('canvas'),p)});
-  $('q-voltas').hidden=!perc.volta;if(perc.volta)$('vt').textContent=(perc.voltas===1?'1 volta':perc.voltas+' voltas')+' = '+num(perc.D/1000,0)+' km';
+  $('q-voltas').hidden=!perc.volta;$('q-gen').hidden=!perc.tres;
+  if(perc.volta){const L=!perc.voltas;$('q-vt').hidden=L;$('t-livre').hidden=!L;document.querySelectorAll('#modo button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='1')===L));if(!L)$('vt').textContent=(perc.voltas===1?'1 volta':perc.voltas+' voltas')+' = '+num(perc.D/1000,perc.D%1000?2:0)+' km'}
   document.querySelectorAll('#gen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(aj.gen||'m')));
 }
-const poeVoltas=n=>{perc.voltas=lim(n,1,20);perc.D=perc.voltas*perc.volta;pintaPerc()};$('vt-').onclick=()=>poeVoltas(perc.voltas-1);$('vtm').onclick=()=>poeVoltas(perc.voltas+1);
+const poeVoltas=n=>{perc.voltas=Math.max(0,n);perc.D=n>0?n*perc.volta:Infinity;pintaPerc()};$('modo').onclick=e=>{const l=e.target.dataset?.l;if(l)poeVoltas(l==='1'?0:perc.voltas||1)};$('vt-').onclick=()=>poeVoltas(Math.max(1,perc.voltas-1));$('vtm').onclick=()=>poeVoltas(perc.voltas+1);
 $('gen').onclick=e=>{const g=e.target.dataset?.g;if(g){aj.gen=g;guarda();pintaPerc()}};
 $('gpx').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=deGPX(await f.text(),f.name);percursos.push(p);perc=p;pintaPerc();$('r-gpx').innerHTML=`<div class="avis bom">${esc(p.nome)} importado.</div>`}catch(x){$('r-gpx').innerHTML=`<div class="avis erro">${esc(x.message)}</div>`}e.target.value=''};
 function pintaAj(){document.querySelectorAll('#intens button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===aj.intens));$('mx').textContent=pct(aj.max);guarda()}
@@ -4286,7 +4293,7 @@ function avanca(dt){
   if(c.fase==='espera'&&est.v>=.5){c.fase='corre';if(!est.sim||!msgAte)avisa('')}
   if(c.fase!=='corre')return;
   const a=c.d;c.t+=dt;c.d=Math.min(c.p.D,c.d+est.v/3.6*dt);c.sobe+=Math.max(0,eleEm(c.p,c.d)-eleEm(c.p,a));
-  if(c.p.volta&&Math.floor(c.d/c.p.volta)>c.parc.length){const q=c.t-c.tv;c.tv=c.t;c.parc.push(q);if(c.d<c.p.D)avisa(`Volta ${c.parc.length} completa em ${tempo(q)}. ${c.parc.length+1===c.p.voltas?'Última volta!':'Faltam '+(c.p.voltas-c.parc.length)+'.'}`,'bom',7)}
+  if(c.p.volta&&Math.floor(c.d/c.p.volta+1e-9)>c.parc.length){const q=c.t-c.tv;c.tv=c.t;c.parc.push(q);if(c.d<c.p.D)avisa(`Volta ${c.parc.length} completa em ${tempo(q)}. ${!c.p.voltas?'':c.parc.length+1===c.p.voltas?'Última volta!':'Faltam '+(c.p.voltas-c.parc.length)+'.'}`,'bom',7)}
   if(c.d>=c.p.D)return termina(true);
   if(c.auto&&est.ligado&&est.v>=.5&&!c.ocup){
     const x=alvoIncl(c.p,c.d,est.v,aj,est.faixa);
@@ -4305,7 +4312,7 @@ function quadro(agora){
   const x=alvoIncl(c.p,c.d,est.v,aj,est.faixa);
   $('h-i').textContent=pct(est.i);$('h-p').textContent=pct(inclEm(c.p,c.d));$('h-cl').textContent=c.auto?'Comando':'Ajuste no painel';$('h-c').textContent=pct(c.auto&&c.env!=null?c.env:x);
   $('b-auto').className=c.auto?'ativo':'';$('b-auto').textContent=c.auto?'Automático':'Manual';if(est.sim)$('sv').textContent=num(est.vq,0)+' km/h';
-  if(c.p.volta)$('h-vt').textContent=Math.min(c.p.voltas,Math.floor(c.d/c.p.volta)+1)+'/'+c.p.voltas;
+  if(c.p.volta){const n=Math.floor(c.d/c.p.volta+1e-9)+1;$('h-vt').textContent=c.p.voltas?Math.min(c.p.voltas,n)+'/'+c.p.voltas:n}
   if(c.tres){tira();cena.quadro(c.d,c.fase==='corre'?est.v:0,Math.min(.5,real),real)}else desenha();requestAnimationFrame(quadro);
 }
 function desenha(){
@@ -4318,9 +4325,9 @@ function desenha(){
   for(let q=Math.ceil(Math.max(0,a)/100)*100;q<Math.min(p.D,b);q+=100){const g=inclEm(p,q);x.fillStyle='#0a0f0d';if(Y(eleEm(p,q))<H-26)x.fillText(pct(g),X(q),H-9)}
   if(b>p.D){x.fillStyle='#fff';x.fillRect(X(p.D)-2,Y(eleEm(p,p.D))-54,3,54);x.textAlign='right';x.fillText('CHEGADA',X(p.D)-8,Y(eleEm(p,p.D))-42)}
   const cx=X(d),cy=Y(eleEm(p,d)),f=C.fase==='corre'?C.t*est.v*.9:0;corredor(x,cx,cy,f);x.restore();
-  const l2=Math.min(...(C.mm??=[Math.min(...p.ele),Math.max(...p.ele)])),h2=C.mm[1],base=h-16,Z=q=>q/p.D*w;
-  faixaPerfil(x,p,0,p.D,Z,e=>base-3-(e-l2)/Math.max(25,h2-l2)*(tira-6),base);x.fillStyle='#16211e99';x.fillRect(0,base-tira,Z(d),tira);x.fillStyle='#fff';x.fillRect(Z(d)-1,base-tira-2,3,tira+2);
-  x.font='500 12px Barlow,sans-serif';x.fillStyle='#b9c9c6';x.textAlign='left';x.fillText('Largada',4,h-3);x.textAlign='right';x.fillText(num(p.D/1000,2)+' km',w-4,h-3);
+  const l2=Math.min(...(C.mm??=[Math.min(...p.ele),Math.max(...p.ele)])),h2=C.mm[1],base=h-16,V=p.volta||p.D,dv=p.volta?d%V:d,Z=q=>q/V*w;
+  faixaPerfil(x,p,0,V,Z,e=>base-3-(e-l2)/Math.max(25,h2-l2)*(tira-6),base);x.fillStyle='#16211e99';x.fillRect(0,base-tira,Z(dv),tira);x.fillStyle='#fff';x.fillRect(Z(dv)-1,base-tira-2,3,tira+2);
+  x.font='500 12px Barlow,sans-serif';x.fillStyle='#b9c9c6';x.textAlign='left';x.fillText('Largada',4,h-3);x.textAlign='right';x.fillText(num(V/1000,2)+' km',w-4,h-3);
 }
 /* o corredor fica centrado na parte da tela que os painéis não cobrem */
 const enquadra=()=>cena.tam([document.querySelector('.nums').getBoundingClientRect().bottom,$('perfil').getBoundingClientRect().top]);
