@@ -63,4 +63,4 @@ function makeBody(i,g,gen){const kd=KIND[gen],j=kd.j,bones=CORPO.bones.map(()=>{
 const pessoaGeo=c=>{const u=t=>new Uint16Array(b64(t).buffer),p=u(c.pos),P=new Float32Array(c.n*3),q=b64(c.cor),cl=new Float32Array(c.n*3),tg=new Float32Array(c.n),C=new T.Color();for(let i=0;i<P.length;i++)P[i]=c.lo[i%3]+p[i]/65535*(c.hi[i%3]-c.lo[i%3]);
   for(let i=0;i<c.n;i++){C.setRGB(q[i*4]/255,q[i*4+1]/255,q[i*4+2]/255,T.SRGBColorSpace);cl.set([C.r,C.g,C.b],i*3);tg[i]=q[i*4+3]?1:0}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(cl,3));g.setAttribute('tg',new T.BufferAttribute(tg,1));g.setIndex(new T.BufferAttribute(u(c.idx),1));g.computeVertexNormals();return g};
-export{T,CORPO,NOISE,b64,std,mesh,clamp,ik,FM,sub,ZAX,BI,KIND,makeBody,pessoaGeo,between,cyl};
+export{CORPO,NOISE,b64,std,mesh,clamp,ik,FM,sub,ZAX,BI,KIND,makeBody,pessoaGeo,between,cyl};

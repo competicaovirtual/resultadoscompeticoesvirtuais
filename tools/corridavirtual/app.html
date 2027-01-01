@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Corrida Virtual</title>
+<meta name="description" content="Corrida na esteira em 3D: a inclinação acompanha a altimetria do percurso, com esteiras ligadas por Bluetooth.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f0d">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="icon" href="./icones/192.png">
+<link rel="apple-touch-icon" href="./icones/192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/*CSS-RAIA*/
+/* ===== próprio da corrida ===== */
+#dois{position:fixed;inset:0;width:100%;height:100%;background:#16211e}
+@media(min-width:760px) and (min-aspect-ratio:1/1){#marca{max-height:74vh}}
+.mn #m-cred{border:0;min-height:36px;margin-top:0}
+.perc{display:block;width:100%;height:auto;text-align:left;padding:10px 12px;margin-bottom:8px;white-space:normal;line-height:1.2}
+.perc b{font-size:21px;display:block}.perc small{display:block;font:500 14px/1.35 Barlow,sans-serif;color:var(--mute)}.pn .perc[aria-pressed=true] small{color:#3b4a45}
+.perc canvas{width:100%;height:40px;display:block;margin-top:6px}
+.arq{display:grid;place-items:center;min-height:46px;border-radius:6px;border:1px solid #9fc4b34d;background:var(--soft);font:600 18px "Barlow Condensed",sans-serif;cursor:pointer;position:relative}.arq:focus-within{outline:3px solid #c3b422;outline-offset:2px}.arq input{position:absolute;opacity:0;width:1px;height:1px}
+.passo{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;font:600 23px "Barlow Condensed",sans-serif;margin-bottom:10px}
+.pn details{margin-top:14px}.pn summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+#log{font:12px/1.5 ui-monospace,monospace;background:#0008;border-radius:6px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin-top:8px}
+#board{height:auto;padding:4px 0}#board .row{position:static}#board .row.v{grid-template-columns:27px minmax(0,1fr) auto;height:26px;font-size:17px;cursor:default}
+#mapa{top:calc(84px + var(--sa-t));right:calc(10px + var(--sa-r));width:104px;height:124px;border-radius:6px}
+#alt{left:calc(10px + var(--sa-l));right:calc(10px + var(--sa-r));bottom:calc(62px + var(--sa-b));width:calc(100% - 20px - var(--sa-l) - var(--sa-r));height:70px;border-radius:6px}
+#pm{bottom:calc(140px + var(--sa-b))}#ctl{bottom:calc(140px + var(--sa-b))}
+#pm .est b{font-size:27px}#pm.man{background:#e3d68aeb}
+#ctl button.ativo{background:#c3b422;color:var(--ink)}
+#sim-v{display:flex;align-items:center;gap:6px;pointer-events:auto}#sim-v button{background:#0a0f0da6;color:#fff}#sim-v button[aria-pressed=true]{background:#fff;color:var(--ink)}#sim-v b{min-width:78px;text-align:center;font-size:20px;border-radius:6px;padding:8px 4px}
+#sim-v{bottom:calc(192px + var(--sa-b));right:calc(10px + var(--sa-r))}
+#call p{font-size:16px}#call p.erro{background:#7d1a08;color:#fff}#call p.bom{background:var(--go);color:#fff}
+#final ol.par{grid-template-columns:1fr}#list li.v{grid-template-columns:46px minmax(0,1fr) auto!important;height:auto!important;min-height:0!important;padding-block:6px!important}
+@media(min-width:1180px){#mapa{top:calc(92px + var(--sa-t))}#alt{left:248px;right:390px;width:auto;width:calc(100% - 638px)}#pm,#ctl{bottom:calc(62px + var(--sa-b))}#sim-v{bottom:calc(114px + var(--sa-b))}}
+@media(max-width:1179px){#mapa{top:calc(144px + var(--sa-t))}}
+@media(max-width:759px){#mapa{width:84px;height:100px}#pm{width:190px;padding:4px 9px}#pm .big{font-size:38px}#pm div{font-size:16px}#pm .est b{font-size:23px}#alt{height:58px}#pm,#ctl{bottom:calc(128px + var(--sa-b))}#call{top:calc(204px + var(--sa-t))!important;right:100px!important}#sim-v{bottom:auto;top:calc(144px + var(--sa-t));right:auto;left:calc(10px + var(--sa-l))}#sim-v button{padding:0 12px}#sim-v b{min-width:64px;font-size:17px}#board{top:calc(66px + var(--sa-t));left:calc(10px + var(--sa-l));width:auto}#board .row.v:not(:last-child){display:none}}
+@media(max-height:520px){#alt{height:44px}#pm,#ctl{bottom:calc(112px + var(--sa-b))}#pm .big{font-size:30px}#pm{border-width:4px}#sim-v{bottom:auto;top:calc(10px + var(--sa-t));left:calc(10px + var(--sa-l));right:auto}#mapa{display:none}#call{left:240px!important;right:0!important;top:calc(62px + var(--sa-t))!important}}
+body.pov #cams{display:flex}
+</style>
+<!-- Motor gráfico e interface: os mesmos do Raia Virtual. Corpos: MakeHuman (CC0). Céu: @pmndrs/assets (CC0). Motor: three.js (MIT). Mapa: © colaboradores do OpenStreetMap (ODbL). -->
+</head>
+<body>
+<canvas id="gl" aria-label="Corrida em 3D no Parque Olímpico"></canvas>
+<canvas id="dois" aria-label="Altimetria do percurso com a posição do corredor" hidden></canvas>
+
+<section id="menu" hidden>
+  <img id="marca" src="./marca.webp" alt="Corrida Virtual" width="900" height="834">
+  <nav class="mn" id="mn0" aria-label="Início"><button id="m-ind" class="go">CORRER</button><button id="m-demo">DEMONSTRAÇÃO</button><button id="m-cred">Créditos</button></nav>
+</section>
+
+<section class="pn" id="ind" hidden>
+  <div class="cab"><button class="volta">Voltar</button><h1><span id="t-ind">CORRER</span><small class="qual" id="q-ind"></small></h1></div>
+  <div id="q-est"><h2>Sua esteira</h2><div id="est" aria-live="polite"></div>
+    <button class="go" id="b-con">CONECTAR</button>
+    <p style="margin-top:8px">Funciona com esteiras de Bluetooth padrão (FTMS). Ligue a esteira e escolha o aparelho na lista.</p>
+    <div id="teste" hidden><button id="b-teste" style="width:100%">Testar inclinação</button><p style="margin-top:6px">Com a lona parada e ninguém em cima: o app pede 2% e volta para 0%.</p><div id="r-teste" aria-live="polite"></div></div>
+    <button id="b-sim" style="background:none;border:0;padding:6px 0;height:auto;min-height:0;font:inherit;text-decoration:underline">Testar sem esteira</button></div>
+  <h2>Atleta</h2>
+  <div class="par"><label class="f" for="i-nome">Nome<input id="i-nome" maxlength="20" autocomplete="given-name"></label><label class="f" for="i-sobre">Sobrenome<input id="i-sobre" maxlength="24" autocomplete="family-name"></label></div>
+  <label class="f" for="i-uf">Estado<select id="i-uf"></select></label>
+  <p class="rot">Gênero</p><div class="seg" id="gen" role="group" aria-label="Gênero"><button data-g="m">Masculino</button><button data-g="f">Feminino</button></div>
+  <h2>Percurso</h2><div id="lista"></div>
+  <label class="arq">Importar percurso real (GPX)<input id="gpx" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label><div id="r-gpx" aria-live="polite"></div>
+  <div id="q-voltas"><h2>Voltas</h2><div class="seg" id="modo"><button data-l="1">Sem limite</button><button data-l="0">Definir voltas</button></div><p id="t-livre">O percurso se repete sozinho até você tocar em Encerrar.</p><div class="passo" id="q-vt"><button id="vt-" aria-label="Menos voltas">−</button><b id="vt"></b><button id="vtm" aria-label="Mais voltas">+</button></div></div>
+  <h2>Inclinação</h2><p class="rot">Intensidade das subidas</p><div class="seg" id="intens"><button data-v="50">50%</button><button data-v="75">75%</button><button data-v="100">100% real</button></div>
+  <p class="rot">Máxima permitida</p><div class="passo"><button id="mx-" aria-label="Diminuir inclinação máxima">−</button><b id="mx"></b><button id="mxm" aria-label="Aumentar inclinação máxima">+</button></div>
+  <div class="avis">O app só mexe na inclinação. Ligar, parar e mudar a velocidade é sempre no painel da esteira. Use a presilha de segurança.</div>
+  <h2>Visual</h2><div class="seg" id="hora"><button data-h="dia">Dia</button><button data-h="tarde">Fim de tarde</button></div><p class="rot">Gráficos</p><div class="seg" id="graf"><button data-q="false">Leve</button><button data-q="true">Alto</button><button data-q="ultra">Ultra</button></div>
+  <details><summary>Diagnóstico da conexão</summary><p>Registro do que a esteira enviou e respondeu. Copie e me mande se algo não funcionar.</p><button id="b-copia">Copiar registro</button><div id="log"></div></details>
+  <div class="pe"><div id="iav" role="alert"></div><button class="go" id="b-larga">Largar</button></div>
+</section>
+
+<div id="hud" hidden>
+  <div id="rel" class="n vd"><div id="clock">00:00</div><div id="left"></div></div>
+  <div id="board" class="n vd"></div>
+  <canvas id="mapa" class="vd" role="img" aria-label="Mapa do circuito"></canvas>
+  <div id="sim-v" class="n" hidden><button id="v-" aria-label="Diminuir velocidade">−</button><b class="vd" id="sv"></b><button id="vm" aria-label="Aumentar velocidade">+</button><button id="x10" aria-pressed="false">10×</button></div>
+  <div id="pm" class="n"></div>
+  <div id="ctl"><button id="b-auto">Automático</button><button id="b-fs" hidden>Tela cheia</button><button id="b-pausa">Pausar</button><button id="b-fim">Encerrar</button></div>
+  <canvas id="alt" class="vd" role="img" aria-label="Altimetria do percurso"></canvas>
+  <div id="cams" role="group" aria-label="Câmeras"></div>
+  <div id="call" aria-live="polite" hidden><h2></h2><p></p></div>
+</div>
+
+<section id="final" hidden><div><h1>Resultado</h1><p id="ressub"></p><ol id="list"></ol><div class="ac"><button id="again" class="go">Nova corrida</button><button id="inicio">Início</button></div></div></section>
+<dialog id="cred"><h2>Créditos</h2><p>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>.</p><p>Corpos: MakeHuman. Motor 3D: three.js. Mesmo motor gráfico do <a href="../raiavirtual/">Raia Virtual</a>.</p><form method="dialog"><button>Fechar</button></form></dialog>
+<div id="load"><h2>Montando o parque</h2><p id="loadp">Carregando o motor 3D…</p></div>
+<script>addEventListener('error',e=>{const p=document.getElementById('loadp');if(p&&!window.ready3d)p.textContent='Não foi possível abrir o 3D neste aparelho. Tente no Chrome atualizado. ('+(e.message||'falha ao carregar')+')'},true)</script>
+<script src="./cena.js?v=VERSAO"></script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

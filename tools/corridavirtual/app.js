@@ -1,144 +1,3 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<title>Corrida Virtual</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0f0d">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
-<style>
-:root{--ink:#0a0f0d;--paper:#fff;--soft:#e4eef0;--mute:#4b6572;--go:#00794f;--sa-t:env(safe-area-inset-top,0px);--sa-b:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;color-scheme:light;background:#f3f7f8;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
-h1,h2,.n,button{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
-h1,h2{margin:0;line-height:1.05;font-weight:700}
-h1{font-size:34px}h2{font-size:23px;margin:26px 0 8px}
-p{margin:4px 0 10px;color:var(--mute);font-size:15px}
-.n{font-variant-numeric:tabular-nums;font-weight:600}
-button{font-size:18px;font-weight:600;min-height:46px;padding:0 14px;border:0;border-radius:6px;background:var(--soft);color:var(--ink);cursor:pointer}
-button[aria-pressed=true]{background:var(--ink);color:#fff}
-button.go{background:var(--go);color:#fff;font-size:22px;min-height:54px;width:100%}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid #c3b422;outline-offset:2px}
-.avis{border-radius:6px;padding:10px 12px;font-size:15px;margin:8px 0;background:#fff1c4;color:#4a3700}
-.avis.erro{background:#ffe1da;color:#7d1a08}.avis.bom{background:#d6f1e0;color:#0a4d2b}
-#menu{max-width:620px;margin:0 auto;padding:calc(18px + var(--sa-t)) 16px calc(24px + var(--sa-b))}
-.dois{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.perc{display:block;width:100%;text-align:left;background:#fff;box-shadow:inset 0 0 0 1px #cfdde1;padding:10px 12px;margin-bottom:8px}
-.perc[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
-.perc b{font-size:20px;display:block}.perc small{font:500 14px Barlow,sans-serif;color:var(--mute)}
-.perc canvas{width:100%;height:44px;display:block;margin-top:6px}
-.arq{display:grid;place-items:center;min-height:46px;border-radius:6px;background:var(--soft);font:600 18px "Barlow Condensed",sans-serif;cursor:pointer}
-.arq:focus-within{outline:3px solid #c3b422;outline-offset:2px}
-.arq input{position:absolute;opacity:0;width:1px;height:1px}
-.rot{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
-.passo{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;font-size:22px}
-details{margin-top:12px}summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
-#log{font:12px/1.5 ui-monospace,monospace;background:var(--ink);color:#d9e6e2;border-radius:6px;padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-
-#prova{position:fixed;inset:0;background:var(--ink);color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(10px + var(--sa-t)) 12px calc(12px + var(--sa-b));gap:10px}
-.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.nums div span,.inc span{display:block;font-size:13px;color:#b9c9c6}
-.nums b{font:600 clamp(25px,7.4vw,46px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-#perfil{width:100%;height:100%;display:block;border-radius:8px;background:#16211e}
-.meio{position:relative;min-height:0}
-#c3{position:absolute;inset:0;width:100%;height:100%;display:block}
-#prova.v3d>div{position:relative}#prova.v3d .nums{background:#0a0f0dcc;border-radius:8px;padding:8px 12px}#prova.v3d .inc{background:#0a0f0dd9}
-#prova .nums.cinco{grid-template-columns:1.1fr 1.2fr .8fr 1fr .8fr}.nums.cinco b{font-size:clamp(22px,6.2vw,44px)}
-#prova.v3d #perfil{position:absolute;left:0;bottom:0;height:76px;background:#0a0f0dcc}
-#mapa{position:absolute;right:0;top:0;width:96px;height:116px;background:#0a0f0d99;border-radius:8px}
-#prova #b-cam{position:absolute;left:0;bottom:84px;background:#0a0f0dcc;font-size:16px}
-#prova.v3d #msg{right:106px;left:0;top:0}
-#prova.v3d #sv{background:#0a0f0dcc;border-radius:6px;padding:10px 0}#prova.v3d .simu span{background:#0a0f0dcc;border-radius:6px;padding:11px 8px}
-@media(min-width:640px){#prova.v3d .simu{grid-column:2;grid-row:1;grid-template-columns:50px 1fr 50px 60px}#prova.v3d .simu span{display:none}#prova.v3d .simu+.inc{grid-column:1;grid-row:1/3}#prova.v3d .simu[hidden]+.inc{grid-row:1}#prova.v3d .simu:not([hidden])~.bts button{min-height:48px}#prova.v3d .bts{grid-column:2}}
-@media(max-height:480px){#mapa{width:70px;height:84px}#prova.v3d #perfil{height:52px}#prova #b-cam{bottom:58px}}
-#msg{position:absolute;left:10px;right:10px;top:10px;margin:0}
-.inc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:#1d2b27;border-radius:8px;padding:10px 12px;align-items:end}
-.inc b{font:600 clamp(32px,9.5vw,54px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.bts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-#prova .bts button{padding:0 6px}#prova button{background:#2b3d38;color:#fff}#prova button.ativo{background:#c3b422;color:var(--ink)}
-.simu{display:grid;grid-template-columns:auto 50px 1fr 50px 70px;gap:8px;align-items:center;margin-bottom:8px;font-size:14px;text-align:center}
-.simu b{font:600 20px "Barlow Condensed",sans-serif}
-#fim{max-width:620px;margin:0 auto;padding:calc(28px + var(--sa-t)) 16px 24px}
-#fim dl{display:grid;grid-template-columns:1fr auto;gap:10px 16px;font-size:18px;margin:18px 0 24px}#fim dd{margin:0;font:600 24px "Barlow Condensed",sans-serif;text-align:right}
-@media(min-width:640px){.rod{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;align-items:end}.rod .simu{grid-column:1/3;margin:0}.bts{margin:0}#prova .bts button{min-height:76px}}
-@media(max-height:480px){#prova{gap:6px}.inc{padding:4px 12px}.inc b{font-size:28px}.nums b{font-size:26px}#prova .bts button{min-height:52px}.simu button{min-height:40px}}
-</style>
-</head>
-<body>
-<main id="menu">
-  <h1>Corrida Virtual</h1>
-  <p>A inclinação da esteira acompanha a altimetria do percurso.</p>
-
-  <h2>1. Esteira</h2>
-  <div id="est" aria-live="polite"></div>
-  <div class="dois">
-    <button id="b-con">Conectar esteira</button>
-    <button id="b-sim">Usar simulador</button>
-  </div>
-  <div id="teste" hidden>
-    <p style="margin-top:12px">Teste sem ninguém na lona. O app pede 2% e depois volta para 0%.</p>
-    <button id="b-teste" style="width:100%">Testar inclinação</button>
-    <div id="r-teste" aria-live="polite"></div>
-  </div>
-
-  <h2>2. Percurso</h2>
-  <div id="lista"></div>
-  <div id="q-voltas"><span class="rot">Voltas</span>
-  <div class="dois" id="modo" style="margin-bottom:8px"><button data-l="1">Sem limite</button><button data-l="0">Definir voltas</button></div>
-  <p id="t-livre">O percurso se repete sozinho até você tocar em Encerrar.</p>
-  <div class="passo" id="q-vt" style="margin-bottom:12px"><button id="vt-" aria-label="Menos voltas">−</button><b class="n" id="vt"></b><button id="vtm" aria-label="Mais voltas">+</button></div>
-  </div><div id="q-gen"><span class="rot">Corredor</span><div class="dois" id="gen" style="margin-bottom:12px"><button data-g="m">Masculino</button><button data-g="f">Feminino</button></div></div>
-  <label class="arq">Importar percurso real (GPX)<input id="gpx" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
-  <div id="r-gpx" aria-live="polite"></div>
-
-  <h2>3. Ajustes</h2>
-  <span class="rot">Intensidade das subidas</span>
-  <div class="tres" id="intens"><button data-v="50">50%</button><button data-v="75">75%</button><button data-v="100">100% real</button></div>
-  <span class="rot">Inclinação máxima permitida</span>
-  <div class="passo"><button id="mx-" aria-label="Diminuir inclinação máxima">−</button><b class="n" id="mx"></b><button id="mxm" aria-label="Aumentar inclinação máxima">+</button></div>
-  <div class="avis" style="margin-top:16px">O app só mexe na inclinação. Ligar, parar e mudar a velocidade é sempre no painel. Use a presilha de segurança.</div>
-  <button class="go" id="b-larga">Ir para a largada</button>
-  <p style="margin-top:14px;font-size:13px">Mapa do Parque Olímpico: © colaboradores do OpenStreetMap (ODbL). Corredor e público: MakeHuman (CC0).</p>
-  <details><summary>Diagnóstico da conexão</summary><p>Registro do que a esteira enviou e respondeu. Copie e me mande se algo não funcionar.</p><button id="b-copia">Copiar registro</button><div id="log" style="margin-top:8px"></div></details>
-</main>
-
-<section id="prova" hidden>
-  <canvas id="c3" hidden role="img" aria-label="Corrida em 3D no Parque Olímpico"></canvas>
-  <div class="nums">
-    <div><span>Distância</span><b id="h-d">0,00</b></div>
-    <div><span>Tempo</span><b id="h-t">0:00</b></div>
-    <div><span>min/km</span><b id="h-r">–</b></div>
-    <div><span>km/h</span><b id="h-v">0,0</b></div>
-    <div id="q-h" hidden><span>Volta</span><b id="h-vt">1</b></div>
-  </div>
-  <div class="meio"><canvas id="perfil" role="img" aria-label="Altimetria do percurso com a posição do corredor"></canvas><div id="msg" class="avis" aria-live="polite" hidden></div><canvas id="mapa" hidden role="img" aria-label="Mapa do circuito"></canvas><button id="b-cam" hidden>Câmera: atrás</button></div>
-  <div class="rod">
-    <div class="simu" id="simu" hidden><span>Simulador</span><button id="v-" aria-label="Diminuir velocidade">−</button><b class="n" id="sv"></b><button id="vm" aria-label="Aumentar velocidade">+</button><button id="x10" aria-pressed="false">10×</button></div>
-    <div class="inc">
-      <div><span>Esteira</span><b id="h-i">–</b></div>
-      <div><span>Percurso agora</span><b id="h-p">0,0%</b></div>
-      <div><span id="h-cl">Comando</span><b id="h-c">–</b></div>
-    </div>
-    <div class="bts">
-      <button id="b-auto">Automático</button>
-      <button id="b-pausa">Pausar</button>
-      <button id="b-fim">Encerrar</button>
-    </div>
-  </div>
-</section>
-
-<section id="fim" hidden>
-  <h1 id="f-tit">Percurso concluído</h1>
-  <dl id="f-dl"></dl>
-  <button class="go" id="b-volta">Voltar ao início</button>
-</section>
-
-<script>/*CENA*/</script>
-<script>
 'use strict';
 const $=i=>document.getElementById(i),lim=(x,a,b)=>Math.min(b,Math.max(a,x));
 const num=(x,c=1)=>{const s=x.toFixed(c);return(+s===0?(0).toFixed(c):s).replace('.',',')};
@@ -189,7 +48,7 @@ function deGPX(txt,arq){
 const inclEm=(p,d)=>{const q=idx(p,d,p.incl.length),i=Math.floor(q),f=q-i;return p.incl[i]*(1-f)+prox(p,p.incl,i)*f};
 const eleEm=(p,d)=>{const q=idx(p,d,p.ele.length),i=Math.floor(q),f=q-i;return p.ele[i]*(1-f)+prox(p,p.ele,i)*f};
 const percursos=[
-  circuito('PARQUE OLÍMPICO','Rio de Janeiro/RJ, em 3D',window.Parque?Parque.z.filter((_,i)=>i%2===0):[0,0],5000,true),
+  circuito('PARQUE OLÍMPICO','Rio de Janeiro/RJ, em 3D',Parque.z.filter((_,i)=>i%2===0),5000,true),
   deTrechos('Teste rápido',[[150,0],[200,3],[150,0],[200,6],[150,1],[150,0]],'Para conferir o controle'),
   deTrechos('Morros',[[500,0],[400,3],[300,-2],[400,5],[300,0],[300,-3],[500,2],[350,7],[450,-2],[500,1],[400,4],[600,0]],'Sobe e desce'),
   deTrechos('Subida da serra',[[300,1],[500,3],[600,5],[300,2],[500,7],[400,9],[200,4],[200,0]],'Quase só subida'),
@@ -291,10 +150,16 @@ class Simulada extends Esteira{
   fecha(){this.ligado=false}
 }
 
-/* ---------- Estado e menu ---------- */
-const aj={intens:100,max:10};try{const g=JSON.parse(localStorage.corrida||'{}');if([50,75,100].includes(g.intens))aj.intens=g.intens;if(g.max>=1&&g.max<=20)aj.max=g.max;if(g.gen==='f')aj.gen='f'}catch{}
-const guarda=()=>{try{localStorage.corrida=JSON.stringify(aj)}catch{}};
-let est=null,perc=percursos[0],tudo=false,C=null,trava=null,testando=false;
+/* ---------- Estado e preferências ---------- */
+const KEY='corrida-virtual-1',UF=Parque.bandeiras.uf,UFN={ac:'Acre',al:'Alagoas',am:'Amazonas',ap:'Amapá',ba:'Bahia',ce:'Ceará',df:'Distrito Federal',es:'Espírito Santo',go:'Goiás',ma:'Maranhão',mg:'Minas Gerais',ms:'Mato Grosso do Sul',mt:'Mato Grosso',pa:'Pará',pb:'Paraíba',pe:'Pernambuco',pi:'Piauí',pr:'Paraná',rj:'Rio de Janeiro',rn:'Rio Grande do Norte',ro:'Rondônia',rr:'Roraima',rs:'Rio Grande do Sul',sc:'Santa Catarina',se:'Sergipe',sp:'São Paulo',to:'Tocantins'};
+const aj={intens:100,max:10,gen:'m',nome:'',sobre:'',uf:'',hora:'dia',hi:null};
+try{const g=JSON.parse(localStorage[KEY]||'{}');if([50,75,100].includes(g.intens))aj.intens=g.intens;if(g.max>=1&&g.max<=20)aj.max=g.max;if(g.gen==='f')aj.gen='f';for(const k of['nome','sobre'])if(typeof g[k]==='string')aj[k]=g[k].slice(0,24);if(g.uf in UFN)aj.uf=g.uf;if(g.hora==='tarde')aj.hora='tarde';if([true,false,'ultra'].includes(g.hi))aj.hi=g.hi}catch{}
+const guarda=()=>{try{localStorage[KEY]=JSON.stringify(aj)}catch{}};
+const nomeA=()=>(aj.nome+' '+aj.sobre).trim()||(demo?'Demonstração':'Atleta');
+const flag=w=>{const i=UF[aj.uf];return i===undefined?'':`<em class="fl" style="background-position:${-(i%17)*w}px ${-Math.floor(i/17)*w*.7}px"></em>`};
+let est=null,perc=percursos[0],tudo=false,C=null,trava=null,testando=false,demo=false,cena=null;
+
+/* ---------- Painel da corrida ---------- */
 function pintaEst(av){
   let h=av?`<div class="avis erro">${esc(av)}</div>`:'';
   if(est){const f=est.faixa;
@@ -302,9 +167,9 @@ function pintaEst(av){
     if(est.ligado&&!est.controla)h+='<div class="avis">Esta esteira não liberou o controle pelo app. Dá para correr, e o app mostra a inclinação para você ajustar no painel.</div>';
     else if(est.ligado&&est.declara===false)h+='<div class="avis">A esteira não informa que aceita comando de inclinação. Faça o teste abaixo antes de correr.</div>'}
   $('est').innerHTML=h;$('teste').hidden=!(est?.ligado&&est.controla&&!est.sim);
-  $('b-larga').disabled=!est?.ligado||testando;$('b-con').textContent=tudo?'Ver todos os aparelhos':est&&!est.sim?'Trocar esteira':'Conectar esteira';
+  $('b-larga').disabled=!est?.ligado||testando;$('b-larga').textContent=est?.ligado?'Largar':'Conecte a esteira para largar';$('b-con').textContent=tudo?'VER TODOS OS APARELHOS':est&&!est.sim?'TROCAR ESTEIRA':'CONECTAR';
 }
-function usa(e){if(est&&est!==e)est.fecha();est=e;est.aoMudar=()=>{pintaEst();if(C)C.env=null};est.aoParar=seg=>{if(C&&C.fase==='corre'){pausa(true,seg?'Chave de segurança acionada.':'A esteira foi parada.')}};est.aoIncl=i=>{if(C)vigia(i)};$('r-teste').innerHTML='';pintaEst()}
+function usa(e){if(est&&est!==e)est.fecha();est=e;est.aoMudar=()=>{pintaEst();if(C)C.env=null};est.aoParar=seg=>{if(C&&C.fase==='corre')pausa(true,seg?'Chave de segurança acionada.':'A esteira foi parada.')};est.aoIncl=i=>{if(C)vigia(i)};$('r-teste').innerHTML='';pintaEst()}
 $('b-con').onclick=async()=>{
   const e=new Esteira();$('b-con').disabled=true;
   try{await e.escolhe(tudo);tudo=false;usa(e)}
@@ -325,49 +190,50 @@ $('b-teste').onclick=async()=>{
   }catch(x){diz('erro','O comando não passou: '+esc(x.message)+'. Algumas esteiras só aceitam com a lona em movimento. Copie o registro do diagnóstico.')}
   testando=false;$('b-teste').disabled=false;pintaEst();
 };
-function cor(g){return g<-.75?'#4f9fd6':g<1.5?'#3fae7a':g<4?'#d3c02f':g<7?'#ea8a2c':'#e0492f'}
-function tela(c){const r=c.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*k),h=Math.round(r.height*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,r.width,r.height);return[x,r.width,r.height]}
-function faixaPerfil(x,p,a,b,X,Y,base){
-  const n=Math.max(40,Math.min(240,(b-a)/DX|0)),s=(b-a)/n;
-  for(let i=0;i<n;i++){const d=a+i*s,e=d+s;if(e<=0||d>=p.D)continue;const d1=Math.max(0,d),d2=Math.min(p.D,e);x.fillStyle=cor(inclEm(p,(d1+d2)/2));x.beginPath();x.moveTo(X(d1),base);x.lineTo(X(d1),Y(eleEm(p,d1)));x.lineTo(X(d2)+.6,Y(eleEm(p,d2)));x.lineTo(X(d2)+.6,base);x.fill()}
-}
-function mini(c,p){const[x,w,h]=tela(c),L=p.volta||p.D,lo=Math.min(...p.ele),hi=Math.max(...p.ele),a=Math.max(p.volta?12:25,hi-lo);faixaPerfil(x,p,0,L,d=>d/L*w,e=>h-4-(e-lo)/a*(h-8),h)}
 function pintaPerc(){
   $('lista').innerHTML='';
   percursos.forEach(p=>{const b=document.createElement('button');b.className='perc';b.setAttribute('aria-pressed',p===perc);
-    b.innerHTML=`<b>${esc(p.nome)}</b><small>${num((p.volta||p.D)/1000,2)} km${p.volta?' por volta':''}, sobe ${Math.round(p.sobe)} m, máx. ${pct(p.max)}. ${esc(p.info)}.</small><canvas></canvas>`;
+    b.innerHTML=`<b>${esc(p.nome)}</b><small>${esc(p.info)}. ${num((p.volta||p.D)/1000,2)} km${p.volta?' por volta':''}, sobe ${Math.round(p.sobe)} m, máx. ${pct(p.max)}.</small><canvas></canvas>`;
     b.onclick=()=>{perc=p;pintaPerc()};$('lista').append(b);mini(b.querySelector('canvas'),p)});
-  $('q-voltas').hidden=!perc.volta;$('q-gen').hidden=!perc.tres;
+  $('q-voltas').hidden=!perc.volta;
   if(perc.volta){const L=!perc.voltas;$('q-vt').hidden=L;$('t-livre').hidden=!L;document.querySelectorAll('#modo button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='1')===L));if(!L)$('vt').textContent=(perc.voltas===1?'1 volta':perc.voltas+' voltas')+' = '+num(perc.D/1000,perc.D%1000?2:0)+' km'}
-  document.querySelectorAll('#gen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(aj.gen||'m')));
+  $('q-ind').textContent=perc.nome;
 }
-const poeVoltas=n=>{perc.voltas=Math.max(0,n);perc.D=n>0?n*perc.volta:Infinity;pintaPerc()};$('modo').onclick=e=>{const l=e.target.dataset?.l;if(l)poeVoltas(l==='1'?0:perc.voltas||1)};$('vt-').onclick=()=>poeVoltas(Math.max(1,perc.voltas-1));$('vtm').onclick=()=>poeVoltas(perc.voltas+1);
-$('gen').onclick=e=>{const g=e.target.dataset?.g;if(g){aj.gen=g;guarda();pintaPerc()}};
-$('gpx').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=deGPX(await f.text(),f.name);percursos.push(p);perc=p;pintaPerc();$('r-gpx').innerHTML=`<div class="avis bom">${esc(p.nome)} importado.</div>`}catch(x){$('r-gpx').innerHTML=`<div class="avis erro">${esc(x.message)}</div>`}e.target.value=''};
-function pintaAj(){document.querySelectorAll('#intens button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===aj.intens));$('mx').textContent=pct(aj.max);guarda()}
-$('intens').onclick=e=>{const v=+e.target.dataset?.v;if(v){aj.intens=v;pintaAj()}};
+const poeVoltas=n=>{perc.voltas=Math.max(0,n);perc.D=n>0?n*perc.volta:Infinity;pintaPerc()};
+$('modo').onclick=e=>{const l=e.target.dataset?.l;if(l)poeVoltas(l==='1'?0:perc.voltas||1)};$('vt-').onclick=()=>poeVoltas(Math.max(1,perc.voltas-1));$('vtm').onclick=()=>poeVoltas(perc.voltas+1);
+$('gpx').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=deGPX(await f.text(),f.name);percursos.push(p);perc=p;pintaPerc();$('r-gpx').innerHTML=`<div class="avis bom">${esc(p.nome)} importado.${p.volta?' É um percurso fechado: pode repetir em voltas.':''} A corrida usa a altimetria em 2D.</div>`}catch(x){$('r-gpx').innerHTML=`<div class="avis erro">${esc(x.message)}</div>`}e.target.value=''};
+const marcaSeg=(id,k,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v)));
+function pintaAj(){marcaSeg('intens','v',aj.intens);marcaSeg('gen','g',aj.gen);marcaSeg('hora','h',aj.hora);if(cena)marcaSeg('graf','q',cena.leGraf());$('mx').textContent=pct(aj.max);guarda()}
+const seg=(id,k,f)=>$(id).onclick=e=>{const v=e.target.dataset?.[k];if(v!==undefined){f(v);pintaAj()}};
+seg('intens','v',v=>aj.intens=+v);seg('gen','g',v=>{aj.gen=v;cena.genero(v)});seg('hora','h',v=>{aj.hora=v;cena.hora(v)});seg('graf','q',v=>{aj.hi=v==='ultra'?v:v==='true';cena.graficos(aj.hi)});
 $('mx-').onclick=()=>{aj.max=Math.max(1,aj.max-1);pintaAj()};$('mxm').onclick=()=>{aj.max=Math.min(20,aj.max+1);pintaAj()};
+$('i-uf').innerHTML='<option value="">Sem bandeira</option>'+Object.entries(UFN).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+for(const[i,k]of[['i-nome','nome'],['i-sobre','sobre'],['i-uf','uf']]){$(i).value=aj[k];$(i).oninput=()=>{aj[k]=$(i).value;guarda()}}
 $('b-copia').onclick=async()=>{const b=$('b-copia');try{await navigator.clipboard.writeText(regs.join('\n'));b.textContent='Copiado'}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents($('log'));s.removeAllRanges();s.addRange(r);b.textContent='Texto selecionado: copie'}setTimeout(()=>b.textContent='Copiar registro',2500)};
+
+/* ---------- Telas ---------- */
+let telaA='menu';
+function tela_(t){telaA=t;for(const i of['menu','ind','hud','final'])$(i).hidden=i!==t;if(t!=='hud'){$('dois').hidden=true;$('gl').hidden=false}if(cena&&t!=='hud'){cena.camera('menu');cena.genero(aj.gen);cena.tam([0,innerHeight])}if(t==='ind'){pintaEst();pintaPerc();pintaAj()}}
+const abre=d=>{demo=d;$('t-ind').textContent=d?'DEMONSTRAÇÃO':'CORRER';$('q-est').hidden=d;if(d)usa(new Simulada());else if(est?.sim){est.fecha();est=null}tela_('ind');$('ind').scrollTop=0};
+$('m-ind').onclick=()=>abre(false);$('m-demo').onclick=()=>abre(true);document.querySelector('#ind .volta').onclick=()=>tela_('menu');$('m-cred').onclick=()=>$('cred').showModal();$('again').onclick=()=>{C=null;tela_('ind')};$('inicio').onclick=()=>{C=null;tela_('menu')};
+if(document.documentElement.requestFullscreen){$('b-fs').hidden=false;$('b-fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+const CAMS=[['atras','Atrás'],['lado','Lado'],['frente','Frente'],['drone','Drone'],['olhos','Olhos']];
+$('cams').innerHTML=CAMS.map(([k,n],i)=>`<button data-c="${k}" aria-pressed="${!i}">${n}<kbd>${i+1}</kbd></button>`).join('');
+const poeCam=k=>{cena.camera(k);marcaSeg('cams','c',k)};$('cams').onclick=e=>{const k=e.target.closest('button')?.dataset.c;if(k)poeCam(k)};
+addEventListener('keydown',e=>{if(telaA==='hud'&&C?.tres&&CAMS[e.key-1])poeCam(CAMS[e.key-1][0])});
 
 /* ---------- Corrida ---------- */
 let msgAte=0;
-function avisa(t,c='',s=0){const m=$('msg');m.hidden=!t;m.className='avis '+c;m.textContent=t||'';msgAte=s?performance.now()+s*1000:0}
-let cena=null,cenaErro=false;
+function avisa(t,c='',s=0){const m=$('call');m.hidden=!t;if(t){const[a,b]=Array.isArray(t)?t:['',t];m.children[0].hidden=!a;m.children[0].textContent=a;m.children[0].className=c==='bom'?'on':'';m.children[1].hidden=!b;m.children[1].textContent=b||'';m.children[1].className=a?'':c}msgAte=s?performance.now()+s*1000:0}
+const enquadra=()=>{if(C?.tres)cena.tam([$('rel').getBoundingClientRect().bottom,$(innerWidth<760&&innerHeight>innerWidth?'pm':'alt').getBoundingClientRect().top])};
 $('b-larga').onclick=()=>{
-  if(!perc.tres||cena||cenaErro)return larga();
-  const b=$('b-larga');b.disabled=true;b.textContent='Montando o Parque Olímpico…';
-  setTimeout(()=>{$('menu').hidden=true;$('prova').hidden=false;$('c3').hidden=false;try{cena=Parque.cria($('c3'))}catch(e){cenaErro=true;log('3D indisponível: '+e.message)}b.textContent='Ir para a largada';b.disabled=false;larga()},60);
-};
-function larga(){
-  const tres=!!(perc.tres&&cena);$('prova').classList.toggle('v3d',tres);$('c3').hidden=$('mapa').hidden=$('b-cam').hidden=!tres;$('q-h').hidden=!perc.volta;document.querySelector('.nums').classList.toggle('cinco',!!perc.volta);
+  const tres=!!perc.tres;
   C={tres,parc:[],tv:0,p:perc,d:0,t:0,clk:0,sobe:0,fase:'espera',auto:est.controla,env:null,tEnv:-99,tTroca:-99,ocup:false,assent:false,falhas:0,fator:1,ult:performance.now()};
-  $('menu').hidden=true;$('prova').hidden=false;$('simu').hidden=!est.sim;$('x10').setAttribute('aria-pressed',false);if(est.sim){est.anda=true;est.quer=0}
-  if(tres){cena.genero(aj.gen);cena.zera();enquadra()}
-  avisa(est.sim?'Simulador em movimento.':'Ligue a lona no painel. O tempo começa quando ela andar.');
+  tela_('hud');hud();$('gl').hidden=!tres;$('dois').hidden=tres;$('mapa').hidden=$('cams').hidden=!tres;$('sim-v').hidden=!est.sim;$('x10').setAttribute('aria-pressed',false);$('b-pausa').textContent='Pausar';if(est.sim){est.anda=true;est.quer=0}
+  if(tres){cena.genero(aj.gen);cena.zera();poeCam('atras')}enquadra();
+  avisa(est.sim?['Vai!','Corrida simulada']:['Ligue a lona','O tempo começa quando ela andar'],est.sim?'bom':'',est.sim?2.5:0);
   try{navigator.wakeLock?.request('screen').then(w=>trava=w,()=>{})}catch{}
-  requestAnimationFrame(quadro);
-}
-$('b-cam').onclick=()=>$('b-cam').textContent='Câmera: '+cena.camera().toLowerCase();
+};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C&&C.fase!=='fim')try{navigator.wakeLock?.request('screen').then(w=>trava=w,()=>{})}catch{}});
 /* o corredor mexeu na inclinação pelo painel: o app solta o comando até ele pedir de volta */
 function vigia(i){
@@ -381,10 +247,11 @@ async function manda(x){
   catch(e){log('Inclinação não enviada: '+e.message);c.env=novo;if(++c.falhas>=3&&c.auto){c.auto=false;avisa('A esteira não está aceitando o comando ('+e.message+'). Ajuste no painel pelo valor do percurso.','erro')}}
   c.ocup=false;
 }
+
 function pausa(sim,porque){
   if(!C||C.fase==='fim')return;
-  if(sim){C.fase='pausa';if(est.sim)est.anda=false;avisa((porque?porque+' ':'')+'Corrida pausada. A inclinação não muda durante a pausa.')}
-  else{C.fase='espera';if(est.sim)est.anda=true;C.env=null;avisa('Ligue a lona no painel para continuar.')}
+  if(sim){C.fase='pausa';if(est.sim)est.anda=false;avisa(['Pausa',(porque?porque+' ':'')+'A inclinação não muda durante a pausa.'])}
+  else{C.fase='espera';if(est.sim)est.anda=true;C.env=null;avisa(est.sim?'':'Ligue a lona no painel para continuar.')}
   $('b-pausa').textContent=sim?'Continuar':'Pausar';
 }
 $('b-pausa').onclick=()=>pausa(C.fase!=='pausa');
@@ -395,20 +262,18 @@ const muda=x=>{est.vq=lim(est.vq+x,0,20)};$('v-').onclick=()=>muda(-1);$('vm').o
 $('x10').onclick=()=>{C.fator=C.fator===1?10:1;$('x10').setAttribute('aria-pressed',C.fator===10)};
 async function termina(tudoCerto){
   const c=C;if(!c||c.fase==='fim')return;c.fase='fim';conf=0;const volta=c.auto&&est.ligado&&est.controla;
-  $('f-tit').textContent=tudoCerto?'Percurso concluído':'Corrida encerrada';
-  const r=c.d>20?tempo(c.t/(c.d/1000)):'–';
-  $('f-dl').innerHTML=[['Percurso',esc(c.p.nome)],['Distância',num(c.d/1000,2)+' km'],['Tempo',tempo(c.t)],['Ritmo médio',r+' /km'],['Subida no percurso',Math.round(c.sobe)+' m'],...(c.parc.length>1?c.parc.map((q,i)=>['Volta '+(i+1),tempo(q)]):[])].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
-  $('prova').hidden=true;$('fim').hidden=false;avisa('');$('b-pausa').textContent='Pausar';if(est.sim)est.anda=false;try{trava?.release()}catch{}
+  const r=c.d>20?tempo(c.t/(c.d/1000)):'–',hx=document.querySelector('#final h1');hx.textContent=tudoCerto?'Resultado':'Corrida encerrada';
+  $('ressub').textContent=`${c.p.nome} · ${num(c.d/1000,2)} km · subida de ${Math.round(c.sobe)} m${est.sim?' · corrida simulada':''}`;
+  $('list').innerHTML=`<li><span class="pos n">1</span><span class="chip" style="background:#009e69"></span>${flag(innerWidth<760?30:34)||'<span></span>'}<strong>${esc(nomeA())}<small>${r} por km</small></strong><span class="sp n"></span><span class="t n">${tempo(c.t)}</span></li>`+(c.parc.length>1||c.parc.length&&!tudoCerto?c.parc.map((q,i)=>`<li class="v"><span class="pos n">${i+1}</span><strong>Volta ${i+1}<small>${tempo(q/(c.p.volta/1000))} por km</small></strong><span class="t n">${tempo(q)}</span></li>`).join(''):'');
+  avisa('');if(est.sim)est.anda=false;try{trava?.release()}catch{}tela_('final');
   if(volta)try{await est.inclina(Math.max(0,est.faixa.min))}catch(e){log('Não voltou a 0%: '+e.message)}
 }
-$('b-volta').onclick=()=>{C=null;$('fim').hidden=true;$('menu').hidden=false;pintaEst();pintaPerc()};
-
 function avanca(dt){
   const c=C;c.clk+=dt;est.passo(dt);
   if(c.fase==='espera'&&est.v>=.5){c.fase='corre';if(!est.sim||!msgAte)avisa('')}
   if(c.fase!=='corre')return;
   const a=c.d;c.t+=dt;c.d=Math.min(c.p.D,c.d+est.v/3.6*dt);c.sobe+=Math.max(0,eleEm(c.p,c.d)-eleEm(c.p,a));
-  if(c.p.volta&&Math.floor(c.d/c.p.volta+1e-9)>c.parc.length){const q=c.t-c.tv;c.tv=c.t;c.parc.push(q);if(c.d<c.p.D)avisa(`Volta ${c.parc.length} completa em ${tempo(q)}. ${!c.p.voltas?'':c.parc.length+1===c.p.voltas?'Última volta!':'Faltam '+(c.p.voltas-c.parc.length)+'.'}`,'bom',7)}
+  if(c.p.volta&&Math.floor(c.d/c.p.volta+1e-9)>c.parc.length){const q=c.t-c.tv;c.tv=c.t;c.parc.push(q);if(c.d<c.p.D)avisa([c.p.voltas&&c.parc.length+1===c.p.voltas?'Última volta!':'Volta '+(c.parc.length+1),`Volta ${c.parc.length} em ${tempo(q)}`],'bom',6)}
   if(c.d>=c.p.D)return termina(true);
   if(c.auto&&est.ligado&&est.v>=.5&&!c.ocup){
     const x=alvoIncl(c.p,c.d,est.v,aj,est.faixa);
@@ -416,43 +281,47 @@ function avanca(dt){
     else if(!est.sim&&!c.assent&&!c.lento&&c.env!=null&&est.i!=null&&c.clk-c.tEnv>45){c.lento=true;avisa('A esteira aceitou o comando, mas ainda informa '+pct(est.i)+'. Confira no painel.','',10)}
   }
 }
+
+let hudT=0,ultQ=performance.now();
 function quadro(agora){
-  const c=C;if(!c||c.fase==='fim')return;
-  let dt=lim((agora-c.ult)/1000,0,est.sim?1:3);c.ult=agora;const real=lim(dt,0,.25);dt*=c.fator;
+  requestAnimationFrame(quadro);const c=C,bruto=(agora-ultQ)/1000;ultQ=agora;const real=lim(bruto,0,.25);
+  if(!c||c.fase==='fim'||telaA!=='hud'){menuD=(menuD+real*2.7)%5000;cena.quadro(menuD,9.8,Math.min(.2,real),real);return}
+  let dt=lim((agora-c.ult)/1000,0,est.sim?1:3);c.ult=agora;dt*=c.fator;
   for(;dt>0&&C.fase!=='fim';dt-=.1)avanca(Math.min(.1,dt));
   if(c.fase==='fim')return;
   if(msgAte&&agora>msgAte)avisa('');
   if(!est.ligado&&!c.queda){c.queda=true;c.eraAuto=c.auto;avisa('Conexão perdida. Tentando de novo. A esteira segue como está: use o painel.','erro')}else if(est.ligado&&c.queda){c.queda=false;c.auto=c.eraAuto&&est.controla;c.env=null;avisa('Esteira reconectada.','bom',4)}
-  $('h-d').textContent=num(c.d/1000,2);$('h-t').textContent=tempo(c.t);$('h-v').textContent=num(est.v);$('h-r').textContent=est.v>=1?tempo(3600/est.v):'–';
-  const x=alvoIncl(c.p,c.d,est.v,aj,est.faixa);
-  $('h-i').textContent=pct(est.i);$('h-p').textContent=pct(inclEm(c.p,c.d));$('h-cl').textContent=c.auto?'Comando':'Ajuste no painel';$('h-c').textContent=pct(c.auto&&c.env!=null?c.env:x);
-  $('b-auto').className=c.auto?'ativo':'';$('b-auto').textContent=c.auto?'Automático':'Manual';if(est.sim)$('sv').textContent=num(est.vq,0)+' km/h';
-  if(c.p.volta){const n=Math.floor(c.d/c.p.volta+1e-9)+1;$('h-vt').textContent=c.p.voltas?Math.min(c.p.voltas,n)+'/'+c.p.voltas:n}
-  if(c.tres){tira();cena.quadro(c.d,c.fase==='corre'?est.v:0,Math.min(.5,real),real)}else desenha();requestAnimationFrame(quadro);
+  if(agora-hudT>100){hudT=agora;hud()}
+  if(c.tres)cena.quadro(c.d,c.fase==='corre'?est.v:0,Math.min(.5,real),real);else desenha();
 }
+let menuD=8;
+function hud(){
+  const c=C,x=alvoIncl(c.p,c.d,est.v,aj,est.faixa),n=c.p.volta?Math.floor(c.d/c.p.volta+1e-9)+1:0;
+  $('clock').textContent=tempo(c.t);$('left').textContent=num(c.d/1000,2)+' km';
+  const vt=!n?'':c.p.voltas?`${Math.min(c.p.voltas,n)}/${c.p.voltas}`:String(n);
+  $('board').innerHTML=`<div class="row${flag(25)?'':' semfl'}"><i>1</i><span class="c" style="background:#009e69"></span>${flag(25)}<span class="nm">${esc(nomeA())}</span><u>${n?'Volta '+vt:est.v>=1?tempo(3600/est.v):''}</u></div>`+c.parc.slice(-3).map((q,i,a)=>{const k=c.parc.length-a.length+i+1;return`<div class="row v"><i>${k}</i><span class="nm">Volta ${k}</span><u>${tempo(q)}</u></div>`}).join('');
+  $('pm').className='n'+(c.auto?'':' man');$('pm').innerHTML=`<small>${esc(est.nome)}</small><div class="big">${est.v>=1?tempo(3600/est.v):'--:--'}<em>/km</em></div><div><span>${num(est.v)} km/h</span><span>${est.fc?est.fc+' bpm':''}</span></div><div class="est"><span>Inclinação</span><b>${pct(est.i)}</b></div><div><span>${c.auto?'Comando':'Ajuste para'}</span><span>${pct(c.auto&&c.env!=null?c.env:x)}</span></div>`;
+  $('b-auto').className=c.auto?'ativo':'';$('b-auto').textContent=c.auto?'Automático':'Manual';if(est.sim)$('sv').textContent=num(est.vq,0)+' km/h';
+  if(c.tres)cena.telao(tempo(c.t),(n?'VOLTA '+vt+'  ·  ':'')+num(c.d/1000,2)+' KM',nomeA().toUpperCase());tira();
+}
+function cor(g){return g<-.75?'#4f9fd6':g<1.5?'#3fae7a':g<4?'#d3c02f':g<7?'#ea8a2c':'#e0492f'}
+function tela(c){const r=c.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*k),h=Math.round(r.height*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,r.width,r.height);return[x,r.width,r.height]}
+function faixaPerfil(x,p,a,b,X,Y,base){
+  const n=Math.max(40,Math.min(240,(b-a)/DX|0)),s=(b-a)/n;
+  for(let i=0;i<n;i++){const d=a+i*s,e=d+s;if(e<=0||d>=p.D)continue;const d1=Math.max(0,d),d2=Math.min(p.D,e);x.fillStyle=cor(inclEm(p,(d1+d2)/2));x.beginPath();x.moveTo(X(d1),base);x.lineTo(X(d1),Y(eleEm(p,d1)));x.lineTo(X(d2)+.6,Y(eleEm(p,d2)));x.lineTo(X(d2)+.6,base);x.fill()}
+}
+function mini(c,p){const[x,w,h]=tela(c),L=p.volta||p.D,lo=Math.min(...p.ele),hi=Math.max(...p.ele),a=Math.max(p.volta?12:25,hi-lo);faixaPerfil(x,p,0,L,d=>d/L*w,e=>h-4-(e-lo)/a*(h-8),h)}
+
 function desenha(){
-  const[x,w,h]=tela($('perfil')),p=C.p,d=C.d,tira=34,H=h-tira-24,a=d-120,b=d+Math.max(420,w*.7),X=q=>(q-a)/(b-a)*w;
+  const[x,w,h]=tela($('dois')),p=C.p,d=C.d,H=h-Math.min(150,h*.3),a=d-120,b=d+Math.max(420,w*.7),X=q=>(q-a)/(b-a)*w;
   let lo=1e9,hi=-1e9;for(let q=Math.max(0,a);q<=Math.min(p.D,b);q+=DX){const e=eleEm(p,q);lo=Math.min(lo,e);hi=Math.max(hi,e)}
   const alt=Math.max(24,hi-lo),m=(hi+lo)/2;C.m=C.m==null?m:C.m+(m-C.m)*.06;C.a=C.a==null?alt:C.a+(alt-C.a)*.06;
-  const Y=e=>H*.58-(e-C.m)/C.a*H*.5;
+  const Y=e=>H*.66-(e-C.m)/C.a*H*.42;
   x.save();x.beginPath();x.rect(0,0,w,H);x.clip();faixaPerfil(x,p,a,b,X,Y,H);
   x.font='600 15px "Barlow Condensed",sans-serif';x.textAlign='center';
   for(let q=Math.ceil(Math.max(0,a)/100)*100;q<Math.min(p.D,b);q+=100){const g=inclEm(p,q);x.fillStyle='#0a0f0d';if(Y(eleEm(p,q))<H-26)x.fillText(pct(g),X(q),H-9)}
   if(b>p.D){x.fillStyle='#fff';x.fillRect(X(p.D)-2,Y(eleEm(p,p.D))-54,3,54);x.textAlign='right';x.fillText('CHEGADA',X(p.D)-8,Y(eleEm(p,p.D))-42)}
   const cx=X(d),cy=Y(eleEm(p,d)),f=C.fase==='corre'?C.t*est.v*.9:0;corredor(x,cx,cy,f);x.restore();
-  const l2=Math.min(...(C.mm??=[Math.min(...p.ele),Math.max(...p.ele)])),h2=C.mm[1],base=h-16,V=p.volta||p.D,dv=p.volta?d%V:d,Z=q=>q/V*w;
-  faixaPerfil(x,p,0,V,Z,e=>base-3-(e-l2)/Math.max(25,h2-l2)*(tira-6),base);x.fillStyle='#16211e99';x.fillRect(0,base-tira,Z(dv),tira);x.fillStyle='#fff';x.fillRect(Z(dv)-1,base-tira-2,3,tira+2);
-  x.font='500 12px Barlow,sans-serif';x.fillStyle='#b9c9c6';x.textAlign='left';x.fillText('Largada',4,h-3);x.textAlign='right';x.fillText(num(V/1000,2)+' km',w-4,h-3);
-}
-/* o corredor fica centrado na parte da tela que os painéis não cobrem */
-const enquadra=()=>cena.tam([document.querySelector('.nums').getBoundingClientRect().bottom,$('perfil').getBoundingClientRect().top]);
-/* tela 3D: altimetria da volta inteira e mapa */
-function tira(){
-  const p=C.p,L=p.volta,d=C.d>=p.D?L:C.d%L,[x,w,h]=tela($('perfil')),mm=C.mm??=[Math.min(...p.ele),Math.max(...p.ele)],X=q=>8+q/L*(w-16),b=h-18,Y=e=>b-5-(e-mm[0])/Math.max(8,mm[1]-mm[0])*(b-16);
-  faixaPerfil(x,p,0,L,X,Y,b);x.fillStyle='#0a0f0d80';x.fillRect(8,0,X(d)-8,b);x.fillStyle='#fff';x.fillRect(X(d)-1.5,2,3,b-2);x.beginPath();x.arc(X(d),Y(eleEm(p,d)),5,0,7);x.fill();
-  x.font='500 12px Barlow,sans-serif';x.fillStyle='#d5e0dd';for(let k=0;k<=5;k++){x.textAlign=k===0?'left':k===5?'right':'center';x.fillText(k+(k===5?' km':''),X(k*1000),h-5)}
-  const[m,W,H]=tela($('mapa')),T=C.map??=(()=>{const q=Parque.q,a=q.map(v=>v[0]),c=q.map(v=>v[1]);return[Math.min(...a),Math.max(...a),Math.min(...c),Math.max(...c)]})(),k=Math.min((W-16)/(T[1]-T[0]),(H-16)/(T[3]-T[2])),pt=q=>[W/2+(q[0]-(T[0]+T[1])/2)*k,H/2-(q[1]-(T[2]+T[3])/2)*k];
-  m.lineWidth=2.4;m.lineJoin='round';m.strokeStyle='#fff';m.beginPath();Parque.q.forEach((q,i)=>{const[a,b]=pt(q);i?m.lineTo(a,b):m.moveTo(a,b)});m.closePath();m.stroke();const[a,c]=pt(Parque.q[Math.floor(d/L*Parque.q.length)%Parque.q.length]);m.fillStyle='#ffd21f';m.strokeStyle='#0a0f0d';m.beginPath();m.arc(a,c,5,0,7);m.fill();m.stroke();
 }
 function corredor(x,cx,cy,f){
   const s=Math.sin(f),k=Math.cos(f);x.save();x.translate(cx,cy-3);x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=5;x.lineCap=x.lineJoin='round';
@@ -461,8 +330,19 @@ function corredor(x,cx,cy,f){
   L([0,-25],[4,-44]);for(const z of[1,-1]){const q=-s*z;L([4,-42],[q*8+1,-33],[q*11+7,-35])}
   x.beginPath();x.arc(7,-53,6,0,7);x.fill();x.restore();
 }
-addEventListener('resize',()=>{if(!$('menu').hidden)pintaPerc();else if(C?.tres)enquadra()});
-if(!window.Parque)percursos.shift();perc=percursos[0];pintaEst();pintaAj();pintaPerc();log('Bluetooth '+(navigator.bluetooth?'disponível':'indisponível')+' | '+navigator.userAgent);
-</script>
-</body>
-</html>
+
+/* altimetria da volta inteira e mapa do circuito */
+function tira(){
+  const p=C.p,L=p.volta||p.D,d=C.d>=p.D?L:C.d%L,[x,w,h]=tela($('alt')),mm=C.mm??=[Math.min(...p.ele),Math.max(...p.ele)],X=q=>10+q/L*(w-20),b=h-17,Y=e=>b-4-(e-mm[0])/Math.max(8,mm[1]-mm[0])*(b-14);
+  faixaPerfil(x,p,0,L,X,Y,b);x.fillStyle='#0a0f0d80';x.fillRect(10,0,X(d)-10,b);x.fillStyle='#fff';x.fillRect(X(d)-1.5,2,3,b-2);x.beginPath();x.arc(X(d),Y(eleEm(p,d)),5,0,7);x.fill();
+  x.font='600 13px Barlow,sans-serif';x.fillStyle='#fff';const km=L/1000,ps=km>40?10:km>16?5:km>6?2:km>1.5?1:.25;for(let k=0;k<km-ps*.6;k+=ps){x.textAlign=k?'center':'left';x.fillText(num(k,ps<1?2:0),X(k*1000),h-4)}x.textAlign='right';x.fillText(num(km,km%1?2:0)+' km',X(L),h-4);
+  if(!C.tres)return;
+  const[m,W,H]=tela($('mapa')),T=C.map??=(()=>{const q=Parque.q,a=q.map(v=>v[0]),c=q.map(v=>v[1]);return[Math.min(...a),Math.max(...a),Math.min(...c),Math.max(...c)]})(),k=Math.min((W-16)/(T[1]-T[0]),(H-16)/(T[3]-T[2])),pt=q=>[W/2+(q[0]-(T[0]+T[1])/2)*k,H/2-(q[1]-(T[2]+T[3])/2)*k];
+  m.lineWidth=2.4;m.lineJoin='round';m.strokeStyle='#fff';m.beginPath();Parque.q.forEach((q,i)=>{const[a,b]=pt(q);i?m.lineTo(a,b):m.moveTo(a,b)});m.closePath();m.stroke();const[a,c]=pt(Parque.q[Math.floor(d/L*Parque.q.length)%Parque.q.length]);m.fillStyle='#c3b422';m.strokeStyle='#0a0f0d';m.beginPath();m.arc(a,c,5.5,0,7);m.fill();m.stroke();
+}
+addEventListener('resize',()=>{if(telaA==='hud')enquadra();else cena.tam([0,innerHeight]);if(telaA==='ind')pintaPerc()});
+
+/* ---------- Início ---------- */
+if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('movel');
+$('loadp').textContent='Preparando pista, arenas e árvores…';log('Bluetooth '+(navigator.bluetooth?'disponível':'indisponível')+' | '+navigator.userAgent);
+setTimeout(()=>{cena=Parque.cria();cena.aoBaixar=()=>{if(telaA==='ind')pintaAj()};if(aj.hi!==null)cena.graficos(aj.hi);if(aj.hora==='tarde')cena.hora('tarde');tela_('menu');window.ready3d=true;cena.quadro(menuD,9.8,.05,.01);$('load').remove();requestAnimationFrame(quadro)},60);
