@@ -152,12 +152,15 @@ class Simulada extends Esteira{
 
 /* ---------- Estado e preferências ---------- */
 const KEY='corrida-virtual-1',UF=Parque.bandeiras.uf,UFN={ac:'Acre',al:'Alagoas',am:'Amazonas',ap:'Amapá',ba:'Bahia',ce:'Ceará',df:'Distrito Federal',es:'Espírito Santo',go:'Goiás',ma:'Maranhão',mg:'Minas Gerais',ms:'Mato Grosso do Sul',mt:'Mato Grosso',pa:'Pará',pb:'Paraíba',pe:'Pernambuco',pi:'Piauí',pr:'Paraná',rj:'Rio de Janeiro',rn:'Rio Grande do Norte',ro:'Rondônia',rr:'Roraima',rs:'Rio Grande do Sul',sc:'Santa Catarina',se:'Sergipe',sp:'São Paulo',to:'Tocantins'};
-const aj={intens:100,max:10,gen:'m',nome:'',sobre:'',uf:'',hora:'dia',hi:null};
-try{const g=JSON.parse(localStorage[KEY]||'{}');if([50,75,100].includes(g.intens))aj.intens=g.intens;if(g.max>=1&&g.max<=20)aj.max=g.max;if(g.gen==='f')aj.gen='f';for(const k of['nome','sobre'])if(typeof g[k]==='string')aj[k]=g[k].slice(0,24);if(g.uf in UFN)aj.uf=g.uf;if(g.hora==='tarde')aj.hora='tarde';if([true,false,'ultra'].includes(g.hi))aj.hi=g.hi}catch{}
+const aj={intens:100,max:10,gen:'m',nome:'',sobre:'',uf:'',hora:'dia',hi:null,tom:1,kit:0,num:'1',bone:true};
+const KITS=[['Verde','#009e69','#10201b','#f2c230','#fff'],['Azul','#1c62d1','#0e1a30','#f2c230','#fff'],['Vermelho','#d22f27','#1a1214','#f4f4f0','#fff'],['Amarelo','#f2c230','#0d3b2a','#009e69','#10201b'],['Laranja','#f07a13','#1b1b1e','#f4f4f0','#fff'],['Roxo','#7a35c4','#1a1228','#f2c230','#fff'],['Branco','#eef1f0','#1d2b3a','#d22f27','#14202c'],['Preto','#1b2024','#0c0e10','#39d99a','#fff']],TONS=['#eec3a2','#cf9468','#94603f','#553322'];
+try{const g=JSON.parse(localStorage[KEY]||'{}');if([50,75,100].includes(g.intens))aj.intens=g.intens;if(g.max>=1&&g.max<=20)aj.max=g.max;if(g.gen==='f')aj.gen='f';for(const k of['nome','sobre'])if(typeof g[k]==='string')aj[k]=g[k].slice(0,24);if(g.uf in UFN)aj.uf=g.uf;if(g.tom>=0&&g.tom<4)aj.tom=g.tom|0;if(KITS[g.kit])aj.kit=g.kit;if(/^\d{1,4}$/.test(g.num))aj.num=g.num;if(g.bone===false)aj.bone=false;if(g.hora==='tarde')aj.hora='tarde';if([true,false,'ultra'].includes(g.hi))aj.hi=g.hi}catch{}
 const guarda=()=>{try{localStorage[KEY]=JSON.stringify(aj)}catch{}};
 const nomeA=()=>(aj.nome+' '+aj.sobre).trim()||(demo?'Demonstração':'Atleta');
 const flag=w=>{const i=UF[aj.uf];return i===undefined?'':`<em class="fl" style="background-position:${-(i%17)*w}px ${-Math.floor(i/17)*w*.7}px"></em>`};
 let est=null,perc=percursos[0],tudo=false,C=null,trava=null,testando=false,demo=false,cena=null;
+
+const veste=()=>{const[,kit,kit2,det,fg]=KITS[aj.kit];cena.aparencia({tom:aj.tom,kit,kit2,det,fg,nome:(aj.sobre||aj.nome).trim(),num:aj.num||'1',uf:aj.uf.toUpperCase(),bone:aj.bone})};
 
 /* ---------- Painel da corrida ---------- */
 function pintaEst(av){
@@ -203,12 +206,14 @@ const poeVoltas=n=>{perc.voltas=Math.max(0,n);perc.D=n>0?n*perc.volta:Infinity;p
 $('modo').onclick=e=>{const l=e.target.dataset?.l;if(l)poeVoltas(l==='1'?0:perc.voltas||1)};$('vt-').onclick=()=>poeVoltas(Math.max(1,perc.voltas-1));$('vtm').onclick=()=>poeVoltas(perc.voltas+1);
 $('gpx').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=deGPX(await f.text(),f.name);percursos.push(p);perc=p;pintaPerc();$('r-gpx').innerHTML=`<div class="avis bom">${esc(p.nome)} importado.${p.volta?' É um percurso fechado: pode repetir em voltas.':''} A corrida usa a altimetria em 2D.</div>`}catch(x){$('r-gpx').innerHTML=`<div class="avis erro">${esc(x.message)}</div>`}e.target.value=''};
 const marcaSeg=(id,k,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v)));
-function pintaAj(){marcaSeg('intens','v',aj.intens);marcaSeg('gen','g',aj.gen);marcaSeg('hora','h',aj.hora);if(cena)marcaSeg('graf','q',cena.leGraf());$('mx').textContent=pct(aj.max);guarda()}
+function pintaAj(){marcaSeg('intens','v',aj.intens);marcaSeg('gen','g',aj.gen);marcaSeg('tom','i',aj.tom);marcaSeg('kit','i',aj.kit);if(cena)veste();marcaSeg('hora','h',aj.hora);if(cena)marcaSeg('graf','q',cena.leGraf());$('mx').textContent=pct(aj.max);guarda()}
 const seg=(id,k,f)=>$(id).onclick=e=>{const v=e.target.dataset?.[k];if(v!==undefined){f(v);pintaAj()}};
 seg('intens','v',v=>aj.intens=+v);seg('gen','g',v=>{aj.gen=v;cena.genero(v)});seg('hora','h',v=>{aj.hora=v;cena.hora(v)});seg('graf','q',v=>{aj.hi=v==='ultra'?v:v==='true';cena.graficos(aj.hi)});
+$('tom').innerHTML=TONS.map((c,i)=>`<button data-i="${i}" style="--c:${c}" aria-label="Tom ${i+1}"></button>`).join('');$('kit').innerHTML=KITS.map((k,i)=>`<button data-i="${i}" style="--c:${k[1]}" aria-label="${k[0]}"></button>`).join('');seg('tom','i',v=>aj.tom=+v);seg('kit','i',v=>aj.kit=+v);
+$('i-num').value=aj.num;$('i-num').oninput=()=>{aj.num=$('i-num').value.replace(/\D/g,'').slice(0,4);guarda();veste()};$('i-bone').value=aj.bone?'1':'0';$('i-bone').onchange=()=>{aj.bone=$('i-bone').value==='1';guarda();veste()};
 $('mx-').onclick=()=>{aj.max=Math.max(1,aj.max-1);pintaAj()};$('mxm').onclick=()=>{aj.max=Math.min(20,aj.max+1);pintaAj()};
 $('i-uf').innerHTML='<option value="">Sem bandeira</option>'+Object.entries(UFN).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-for(const[i,k]of[['i-nome','nome'],['i-sobre','sobre'],['i-uf','uf']]){$(i).value=aj[k];$(i).oninput=()=>{aj[k]=$(i).value;guarda()}}
+for(const[i,k]of[['i-nome','nome'],['i-sobre','sobre'],['i-uf','uf']]){$(i).value=aj[k];$(i).oninput=()=>{aj[k]=$(i).value;guarda();veste()}}
 $('b-copia').onclick=async()=>{const b=$('b-copia');try{await navigator.clipboard.writeText(regs.join('\n'));b.textContent='Copiado'}catch{const s=getSelection(),r=document.createRange();r.selectNodeContents($('log'));s.removeAllRanges();s.addRange(r);b.textContent='Texto selecionado: copie'}setTimeout(()=>b.textContent='Copiar registro',2500)};
 
 /* ---------- Telas ---------- */
@@ -345,4 +350,4 @@ addEventListener('resize',()=>{if(telaA==='hud')enquadra();else cena.tam([0,inne
 /* ---------- Início ---------- */
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('movel');
 $('loadp').textContent='Preparando pista, arenas e árvores…';log('Bluetooth '+(navigator.bluetooth?'disponível':'indisponível')+' | '+navigator.userAgent);
-setTimeout(()=>{cena=Parque.cria();cena.aoBaixar=()=>{if(telaA==='ind')pintaAj()};if(aj.hi!==null)cena.graficos(aj.hi);if(aj.hora==='tarde')cena.hora('tarde');tela_('menu');window.ready3d=true;cena.quadro(menuD,9.8,.05,.01);$('load').remove();requestAnimationFrame(quadro)},60);
+setTimeout(()=>{cena=Parque.cria();veste();cena.genero(aj.gen);cena.aoBaixar=()=>{if(telaA==='ind')pintaAj()};if(aj.hi!==null)cena.graficos(aj.hi);if(aj.hora==='tarde')cena.hora('tarde');tela_('menu');window.ready3d=true;cena.quadro(menuD,9.8,.05,.01);$('load').remove();requestAnimationFrame(quadro)},60);

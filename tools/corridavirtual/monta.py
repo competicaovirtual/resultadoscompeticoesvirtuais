@@ -2,7 +2,7 @@
 # Uso: npm install (em src/) e python3 monta.py <repositório> <pasta de saída>
 import subprocess,shutil,pathlib,sys,hashlib
 A=pathlib.Path(__file__).resolve().parent;R=pathlib.Path(sys.argv[1]);O=pathlib.Path(sys.argv[2]);O.mkdir(parents=True,exist_ok=True)
-for f in('corpo.js','gente.js','ceu.js','bandeiras.js','pele-m-clara.jpg','pele-f-clara.jpg'):shutil.copy(R/'raiavirtual'/f,A/'src'/f)
+for f in('corpo.js','gente.js','ceu.js','bandeiras.js','pele-m-clara.jpg','pele-f-clara.jpg','pele-m-escura.jpg','pele-f-escura.jpg'):shutil.copy(R/'raiavirtual'/f,A/'src'/f)
 subprocess.run([sys.executable,'src/extrai.py',str(R)],check=True,cwd=A)
 (A/'src/entrada.js').write_text("import {criaCena} from './cena.js';import P from '../parque.js';import B from './bandeiras.js';window.Parque={cria:criaCena,z:P.z,q:P.q,bandeiras:B};")
 subprocess.run(['src/node_modules/.bin/esbuild','src/entrada.js','--bundle','--minify','--format=iife','--loader:.jpg=dataurl','--outfile='+str(O/'cena.js'),'--log-level=error','--legal-comments=none'],check=True,cwd=A)
