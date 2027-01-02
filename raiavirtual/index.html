@@ -425,7 +425,7 @@ import CORPO from './corpo.js?v=2612301900';
 import * as Arte from './arte.js?v=2612313600';
 import GENTE from './gente.js?v=2612302130';
 import BAND from './bandeiras.js?v=2612301600';
-import {temBluetooth,Remo,RemoSimulado,MAIS,maisSim,remador,ritmo,nParc,WATT} from './remo.js?v=2612313600';
+import {temBluetooth,Remo,RemoSimulado,MAIS,maisSim,remador,ritmo,nParc,WATT} from './remo.js?v=2701021300';
 import {bancoArte,ehAdmin,entraAdmin,saiAdmin,baterias,posiciona,gravaTempos,comps,gravaComp,apagaComp,leAtletas,escreveAtletas,montaBaterias,bateriasDe,online,novoCodigo,novoId,abreSala} from './rede.js?v=2612313600';
 
 import qrcode from './qr.js?v=2612313600';
@@ -1699,7 +1699,7 @@ function pintaAq(){const p=modo==='cmp'&&E&&conf?atl():null,m=p&&minha(),on=!!p&
 function comRemo(r){remo=r;r.quando('estado',()=>{pintaRemo();avisaVivo()}).quando('dados',d=>{pintaVals();
     const aid=minhaAid();if(!aid)return;if(race.state==='run')recebeTel([[aid,d.d,d.t,d.pace,d.rate,d.watts,emMais(d)]]);
     if(race.state==='ready'&&go&&d.d>1&&!queimei){queimei=true;sala?.manda('queima',{aid});avisa(modo==='ind'?'Largada antecipada. Pare e espere a buzina.':'Você largou antes da buzina. Pare e espere o organizador.')}})
-  .quando('fim',f=>{const aid=minhaAid();if(!aid||race.state!=='run')return;meuFin={aid,...f,fonte:r.tipo};recebeFin(meuFin);sala?.manda('fin',meuFin)});pintaRemo();avisaVivo()}
+  .quando('fim',f=>{const aid=minhaAid();if(!aid||race.state!=='run')return;meuFin={aid,...f,fonte:r.virtual?'SIM':r.tipo};recebeFin(meuFin);sala?.manda('fin',meuFin)});pintaRemo();avisaVivo()}
 /* um botão só: a lista mostra os ergômetros conhecidos; se nada for escolhido, o próximo toque mostra todos os aparelhos por perto */
 let verTudo=false;
 $('b-con').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Conectando…';try{const r=await Remo.conectar({tudo:verTudo});verTudo=false;comRemo(r)}catch(x){const nada=x.name==='NotFoundError';if(nada)verTudo=!verTudo;
