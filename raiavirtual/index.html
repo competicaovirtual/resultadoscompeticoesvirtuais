@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>Raia virtual</title>
+<!--OG-START-->
+<meta name="description" content="Provas virtuais de remo e canoagem em 3D, com ergômetros ligados por Bluetooth.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Raia Virtual">
+<meta property="og:title" content="Raia Virtual">
+<meta property="og:description" content="Provas virtuais de remo e canoagem em 3D, com ergômetros ligados por Bluetooth.">
+<meta property="og:url" content="https://virtualsportsresults.com/raiavirtual/">
+<meta property="og:image" content="https://virtualsportsresults.com/og/raiavirtual.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Marca da Raia Virtual e barcos a remo na Lagoa Rodrigo de Freitas em 3D">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://virtualsportsresults.com/og/raiavirtual.jpg">
+<!--OG-END-->
 <meta name="claude:search" content="Simulador 3D de provas indoor de remo e de canoagem velocidade (caiaque K1 e canoa C1, 200, 500 e 1000 m) com até seis barcos na Lagoa Rodrigo de Freitas, no Rio. No menu, a pessoa escolhe o esporte e entra como organizador (cria sala com código, define raias e larga), como competidor (conecta PM5, KayakPro ou outro ergômetro por Bluetooth) ou vê uma demonstração. Regata virtual, corrida de ergômetro.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0d">
@@ -391,7 +407,7 @@ import CORPO from './corpo.js?v=2612301900';
 import * as Arte from './arte.js?v=2701010100';
 import GENTE from './gente.js?v=2612302130';
 import BAND from './bandeiras.js?v=2612301600';
-import {temBluetooth,Remo,RemoSimulado,MAIS,maisSim,remador,ritmo,nParc,WATT} from './remo.js?v=2701010100';
+import {temBluetooth,Remo,RemoSimulado,MAIS,maisSim,remador,ritmo,nParc,WATT} from './remo.js?v=2701021300';
 import {gestor} from './competicao.js?v=2701010100';
 import {bancoArte,ehAdmin,entraAdmin,saiAdmin,baterias,posiciona,gravaTempos,gravaComp,atualizaComp,bateriasDe,online,novoCodigo,novoId,abreSala} from './rede.js?v=2701010100';
 
@@ -1545,7 +1561,7 @@ async function abreComps(id='',aba){telaDe('menu');vo('menu',false);vo('comps',t
 const doSite=()=>{const u=new URLSearchParams(location.search),id=u.get('evento'),v=u.get('ver');if(!id||doSite.ja)return abreComps();doSite.ja=true;return abreComps(id,v==='arte'?'arte':'dados').then(()=>{const c=GC.atual;if(v==='sala'&&c?.id===id&&c.soft==='RV')salaDe(c)})};
 function salaDe(c){usaComp(c);abreOrg(c)}
 /* o resultado entra sozinho na competição */
-function guardaRes(){const b=COMP.baterias.find(x=>`${COMP.id}_${x.id}_`===ORG.bat.id);if(!b)return;const lb=lista.find(x=>x.id===ORG.bat.id);ORG.bat.atletas.forEach((o,i)=>{const a=b.atletas.find(x=>x.id===o.rid),w=race.ath.find(x=>x.aid===aidDe(ORG.bat,o,i));if(!a||!w||w.sim)return;a.tempo=w.fin!==null&&!w.nc&&!w.dsq?mil(w.fin):null;a.nc=!a.tempo;if(a.tempo)delete a.st;else a.st=w.dsq?'DSQ':'DNF';a.sim=w.fonte==='SIM';if(lb&&lb.atletas[i])lb.atletas[i].tempo=a.tempo});if(lb)lb.feita=b.atletas.every(a=>a.tempo||a.nc);
+function guardaRes(){const b=COMP.baterias.find(x=>`${COMP.id}_${x.id}_`===ORG.bat.id);if(!b)return;const lb=lista.find(x=>x.id===ORG.bat.id);ORG.bat.atletas.forEach((o,i)=>{const a=b.atletas.find(x=>x.id===o.rid),w=race.ath.find(x=>x.aid===aidDe(ORG.bat,o,i));if(!a||!w||w.sim||COMP.publica&&w.fonte==='SIM')return;/* evento publicado: tempo de ergômetro virtual ou simulado não vai ao público */a.tempo=w.fin!==null&&!w.nc&&!w.dsq?mil(w.fin):null;a.nc=!a.tempo;if(a.tempo)delete a.st;else a.st=w.dsq?'DSQ':'DNF';a.sim=w.fonte==='SIM';if(lb&&lb.atletas[i])lb.atletas[i].tempo=a.tempo});if(lb)lb.feita=b.atletas.every(a=>a.tempo||a.nc);
   gravaComp(COMP).then(()=>$('resav').textContent='Tempos guardados na competição.',e=>$('resav').textContent='Os tempos não foram guardados: '+e.message)}
 let UFMEM={},CLUBE={};try{CLUBE=JSON.parse(localStorage.getItem('raia-clubes')||'{}')}catch{}
 const proxima=()=>{const i=lista.findIndex(b=>b.id===ORG.bat?.id);return i>=0?lista[i+1]||null:null};
@@ -1644,7 +1660,7 @@ function pintaAq(){const p=modo==='cmp'&&E&&conf?atl():null,m=p&&minha(),on=!!p&
 function comRemo(r){remo=r;r.quando('estado',()=>{pintaRemo();avisaVivo()}).quando('dados',d=>{pintaVals();
     const aid=minhaAid();if(!aid)return;if(race.state==='run')recebeTel([[aid,d.d,d.t,d.pace,d.rate,d.watts,emMais(d)]]);
     if(race.state==='ready'&&go&&d.d>1&&!queimei){queimei=true;sala?.manda('queima',{aid});avisa(modo==='ind'?'Largada antecipada. Pare e espere a buzina.':'Você largou antes da buzina. Pare e espere o organizador.')}})
-  .quando('fim',f=>{const aid=minhaAid();if(!aid||race.state!=='run')return;meuFin={aid,...f,fonte:r.tipo};recebeFin(meuFin);sala?.manda('fin',meuFin)});pintaRemo();avisaVivo()}
+  .quando('fim',f=>{const aid=minhaAid();if(!aid||race.state!=='run')return;meuFin={aid,...f,fonte:r.virtual?'SIM':r.tipo};recebeFin(meuFin);sala?.manda('fin',meuFin)});pintaRemo();avisaVivo()}
 /* um botão só: a lista mostra os ergômetros conhecidos; se nada for escolhido, o próximo toque mostra todos os aparelhos por perto */
 let verTudo=false;
 $('b-con').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Conectando…';try{const r=await Remo.conectar({tudo:verTudo});verTudo=false;comRemo(r)}catch(x){const nada=x.name==='NotFoundError';if(nada)verTudo=!verTudo;

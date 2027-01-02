@@ -134,6 +134,7 @@ export class Remo extends Base {
     try { const i = await g.getPrimaryService(S_INFO), c = await i.getCharacteristic(c2('12')); this.serie = new TextDecoder().decode(await c.readValue()).replace(/[^0-9A-Za-z]/g, ''); }
     catch { this.serie = (this.dev.name || '').match(/\d{6,}/)?.[0] || ''; }
     this.nome = 'PM5 ' + (this.serie || '');
+    this.virtual = /^VIRT/.test(this.serie);   // PM5 virtual de testes (tools/pm5-virtual): os tempos não vão para o virtualsports
     const ctrl = await g.getPrimaryService(S_CTRL); this.tx = await ctrl.getCharacteristic(c2('21'));
     try { const c = await s.getCharacteristic(c2('34')); await c.writeValue(Uint8Array.of(2)); } catch { }   // amostra a cada 250 ms
     await this.ouve(s, c2('31'), v => this.geral(lerPM5[31](v)));

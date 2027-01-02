@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- PM5 virtual para Windows 10 e 11.  Gerar: dotnet publish -c Release -o <pasta> -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>PM5-Virtual</AssemblyName>
+    <RootNamespace>Pm5Virtual</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>PM5 Virtual</Product>
+    <AssemblyTitle>PM5 Virtual</AssemblyTitle>
+    <ApplicationIcon>icone.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+    <EmbeddedResource Include="../app/app.html" LogicalName="app.html" />
+    <EmbeddedResource Include="../app/pm5.js" LogicalName="pm5.js" />
+  </ItemGroup>
+</Project>
