@@ -24,7 +24,7 @@
       const z = n => new Array(n).fill(0);
       return [
         { u: uuid('00'), c: [] },
-        { u: uuid('10'), c: [['11', 'r', texto('PM5', 16)], ['12', 'r', texto(this.serie, 9)], ['13', 'r', texto('634', 3)], ['14', 'r', texto('VIRTUAL 1.1', 20)], ['15', 'r', texto('PM5 Virtual', 16)], ['16', 'r', [0]]] },
+        { u: uuid('10'), c: [['11', 'r', texto('PM5', 16)], ['12', 'r', texto(this.serie, 9)], ['13', 'r', texto('634', 3)], ['14', 'r', texto('VIRTUAL 1.2', 20)], ['15', 'r', texto('PM5 Virtual', 16)], ['16', 'r', [0]]] },
         { u: uuid('20'), c: [['21', 'w', []], ['22', 'rn', []]] },
         { u: uuid('30'), c: [['31', 'rn', this.p31()], ['32', 'rn', this.p32()], ['33', 'rn', this.p33()], ['34', 'rw', [1]], ['35', 'rn', z(20)], ['36', 'rn', z(15)], ['37', 'rn', z(18)], ['38', 'rn', z(19)], ['39', 'rn', z(20)], ['3a', 'rn', z(19)]] },
       ].map(s => ({ u: s.u, c: s.c.map(([c, p, v]) => ({ c, u: uuid(c), p, v })) }));
@@ -32,10 +32,10 @@
 
     /* ---- programação ---- */
     limpa() {
-      Object.assign(this, { i: 0, descanso: 0, totT: 0, totD: 0, totK: 0, barras: [], estado: ESPERA, t: 0, d: 0, v: 0, fase: 0, puxando: false, remadas: 0, rate: 0, pace: 0, watts: 0, kcal: 0, joules: 0, volta: null, vogas: [], iVoga: 0, parc: [], tUlt: 0, dUlt: 0, alvoV: 0, relogio: 0, fimEm: 0, ult: { curso: 0, puxada: 0, volta: 0, m: 0, pico: 0, media: 0, j: 0 } });
+      Object.assign(this, { i: 0, descanso: 0, fcs: [], totT: 0, totD: 0, totK: 0, barras: [], estado: ESPERA, t: 0, d: 0, v: 0, fase: 0, puxando: false, remadas: 0, rate: 0, pace: 0, watts: 0, kcal: 0, joules: 0, volta: null, vogas: [], iVoga: 0, parc: [], tUlt: 0, dUlt: 0, alvoV: 0, relogio: 0, fimEm: 0, ult: { curso: 0, puxada: 0, volta: 0, m: 0, pico: 0, media: 0, j: 0 } });
     }
     livre() { this.treino = null; this.limpa(); this.falta = null; }
-    /* treino: { itens: [{ k: 'd' | 't' | 'c', n, rest }], split, rep, barco }.  Um item só é treino simples; rep repete o intervalo até apertar Menu */
+    /* treino: { itens: [{ k: 'd' | 't' | 'c', n, rest, barco }], split, rep, barco }; rest -1 é descanso indefinido, até apertar Continue.  Um item só é treino simples; rep repete o intervalo até apertar Menu */
     get item() { return this.treino ? this.treino.itens[this.treino.rep ? 0 : this.i] : null; }
     get simples() { return !!this.treino && !this.treino.rep && this.treino.itens.length === 1; }
     get ativo() { return this.estado >= REMANDO && this.estado < FIM; }
@@ -112,7 +112,7 @@
         case 0xa3: return [c, 2, ...n2(this.kcal)];
         case 0xa6: return [c, 3, ...n2(this.pace), 0x39];
         case 0xa7: return [c, 3, ...n2(this.rate), 0x54];
-        case 0xb0: return [c, 1, this.fc];
+        case 0xb0: return [c, 1, Math.round(this.fc)];
         case 0xb4: return [c, 3, ...n2(this.watts), 0x58];
         default: return [c, 0];
       }
@@ -129,11 +129,13 @@
       if (this.falta !== null) { this.falta -= seg; if (this.falta <= 0) { this.falta = null; this.rema(true); } }
       if (this.fimEm > 0 && (this.fimEm -= seg) <= 0) this.depois();
       for (let r = Math.min(seg, 30); r > 1e-9; r -= PASSO) this.passo(Math.min(PASSO, r));
+      // cinta cardíaca de mentira: sobe com a potência e volta devagar
+      const fc = !this.cinta ? 0 : this.remando || this.v > 1 ? 100 + Math.min(92, this.watts * .32) : 72; this.fc = !fc ? 0 : this.fc ? this.fc + (fc - this.fc) * (1 - Math.exp(-seg / 25)) : 72; if (this.fc && this.ativo) this.fcs.push(this.fc);
       this.relogio += seg; if (this.relogio >= this.amostra - 1e-6) { this.relogio %= this.amostra; this.gerais(); }
     }
     passo(dt) {
       if (this.estado >= FIM) return;
-      if (this.estado === DESCANSO && (this.descanso -= dt) <= 0) this.proximo();
+      if (this.estado === DESCANSO) { if (this.item.rest >= 0) { if ((this.descanso -= dt) <= 0) this.proximo(); } else if ((this.descanso += dt) >= 600) this.proximo(); }
       if (this.estado === ESPERA) { if (!this.remando) return; this.comeca(); this.iniVolta(); this.alvoV = 500 / this.ritmo; }
       const T = 60 / this.voga, puxa = lim(.28 + .006 * this.voga, .3, .5);                     // fração da puxada cresce com a voga
       if (this.remando || this.puxando) {
@@ -154,6 +156,9 @@
       }
     }
     comeca() { this.estado = this.simples || !this.treino ? REMANDO : this.item.k === 'd' ? 5 : 4; }
+    continua() { if (this.estado === DESCANSO && this.item.rest < 0) this.proximo(); }
+    /* biatlo: a volta de penalidade entra antes do próximo intervalo */
+    penalidade(m) { if (m > 0) this.treino.itens.splice(this.i + 1, 0, { k: 'd', n: m, rest: 0, pen: true }); this.continua(); }
     proximo() { this.i++; Object.assign(this, { t: 0, d: 0, kcal: 0, tUlt: 0, dUlt: 0, descanso: 0 }); this.comeca(); this.iniVolta(); }
     iniVolta() { this.volta = this.estado === DESCANSO ? null : { t: this.t, d: this.d, j: this.joules }; }
     fimVolta(puxa, T) {
@@ -167,7 +172,7 @@
     linha(t, d) {
       const dt = t - this.tUlt, dm = d - this.dUlt, int = this.treino && !this.simples, n = this.parc.length + 1, pace = dm ? 500 * dt / dm : 0, w = 2.8 * (dm / dt) ** 3, voga = this.vogaMedia(this.iVoga);
       this.iVoga = this.vogas.length;
-      this.parc.push({ m: d, t, dt, dm, voga, rest: int ? this.item.rest : 0 }); this.tUlt = t; this.dUlt = d;
+      this.parc.push({ m: d, t, dt, dm, voga, rest: int ? Math.max(0, this.item.rest) : 0, fc: Math.round(this.fc) }); this.tUlt = t; this.dUlt = d;
       this.emite('37', [...n3(t * 100), ...n3(d * 10), ...n3(dt * 10), ...n3(dm), ...n2(int ? this.item.rest : 0), 0, 0, this.item?.k === 't' || !this.item ? 0 : 1, ...n1(n)]);
       this.emite('38', [...n3(t * 100), ...n1(voga), ...n1(this.fc), 0, ...n2(pace * 10), ...n2(this.kcal), ...n2(w * 3.44 + 300), ...n2(dm / dt * 1000), ...n2(w), 120, ...n1(n), 0]);
     }
@@ -176,7 +181,7 @@
       const acabou = this.simples || !this.treino.rep && this.i >= this.treino.itens.length - 1 || this.parc.length >= 50;
       if (!acabou) {
         this.totT += this.t; this.totD += this.d; this.totK += this.kcal; const r = this.item.rest; this.volta = null;
-        if (r > 0) { this.estado = DESCANSO; this.descanso = r; this.gerais(); } else this.proximo(); return;
+        if (r) { this.estado = DESCANSO; this.descanso = Math.max(0, r); this.gerais(); } else this.proximo(); return;
       }
       const r = this.res = this.resultado(); this.estado = FIM; this.v = 0; this.remando = this.puxando = false; this.fimEm = .5; this.gerais(); this.avisa('fim', r);
     }
@@ -186,13 +191,13 @@
     }
     get tipo() {
       const w = this.treino; if (!w) return 1; const k = w.itens[0].k;
-      if (this.simples) return k === 'd' ? 3 : k === 't' ? 5 : 10; return !w.rep ? 8 : k === 'd' ? 7 : k === 't' ? 6 : 12;
+      if (this.simples) return k === 'd' ? 3 : k === 't' ? 5 : 10; return w.itens.some(x => x.rest < 0) ? 9 : !w.rep ? 8 : k === 'd' ? 7 : k === 't' ? 6 : 12;
     }
     depois() {
       if (this.estado === ENCERRADO) { this.livre(); return this.gerais(); }
       if (this.estado !== FIM) return;
       const a = new Date(), dia = a.getMonth() + 1 | a.getDate() << 4 | a.getFullYear() - 2000 << 9, hora = a.getMinutes() | a.getHours() << 8, R = this.res, v = R.d / R.t, w = 2.8 * v ** 3, sp = this.treino ? this.treino.split || this.treino.itens[0].n : 300;
-      this.emite('39', [...n2(dia), ...n2(hora), ...n3(Math.round(R.t * 100)), ...n3(Math.round(R.d * 10)), ...n1(this.vogaMedia()), ...n1(this.fc), ...n1(this.fc), ...n1(this.fc), ...n1(this.fc), 120, 0, this.tipo, ...n2(500 / v * 10)]);
+      this.emite('39', [...n2(dia), ...n2(hora), ...n3(Math.round(R.t * 100)), ...n3(Math.round(R.d * 10)), ...n1(this.vogaMedia()), ...n1(this.fc), ...n1(this.fcs.length ? this.fcs.reduce((a, b) => a + b, 0) / this.fcs.length : 0), ...n1(this.fcs.reduce((a, b) => Math.min(a, b), this.fc)), ...n1(this.fcs.reduce((a, b) => Math.max(a, b), 0)), 120, 0, this.tipo, ...n2(500 / v * 10)]);
       this.emite('3a', [...n2(dia), ...n2(hora), this.item?.k === 'd' ? 1 : 0, ...n2(sp), ...n1(this.parc.length), ...n2(R.kcal), ...n2(w), 0, 0, 0, 0, 0, ...n2(w * 3.44 + 300)]);
       this.estado = GUARDADO; this.gerais();
     }
@@ -204,7 +209,7 @@
       const mexe = this.ativo && (this.remando || this.v > 0), x = this.item, alvo = !x ? [0, 0, 0, 0] : x.k === 'd' ? [...n3(x.n), 0x80] : x.k === 't' ? [...n3(x.n * 100), 0] : [...n3(x.n), 0x40];
       return [...n3(Math.round(this.t * 100)), ...n3(Math.floor(this.d * 10 + 1e-6)), x || this.ativo ? this.tipo : 0, !x ? 255 : this.estado === DESCANSO ? 2 : x.k === 'd' ? 1 : 0, this.estado, mexe ? 1 : 0, !mexe ? 0 : this.puxando ? 2 : 4, ...n3(this.totD + this.d), ...alvo, this.estado === ESPERA && !x ? 0 : 120];
     }
-    p32() { return [...n3(this.t * 100), ...n2(this.v * 1000), ...n1(this.rate), this.fc || 255, ...n2(this.pace * 100), ...n2(this.d ? 500 * this.t / this.d * 100 : 0), 0, 0, 0, 0, 0, 0, 0]; }
+    p32() { return [...n3(this.t * 100), ...n2(this.v * 1000), ...n1(this.rate), this.fc ? Math.round(this.fc) : 255, ...n2(this.pace * 100), ...n2(this.d ? 500 * this.t / this.d * 100 : 0), 0, 0, 0, 0, 0, 0, 0]; }
     p33() {
       const u = this.parc.at(-1), med = this.t ? 2.8 * (this.d / this.t) ** 3 : 0, dt = this.t - this.tUlt, dm = this.d - this.dUlt, w = dt > 0 ? 2.8 * (dm / dt) ** 3 : 0;
       return [...n3(this.t * 100), ...n1(this.parc.length), ...n2(med), ...n2(this.kcal), ...n2(dm > 0 ? 500 * dt / dm * 100 : 0), ...n2(w), ...n2(w ? w * 3.44 + 300 : 0), ...n3(u ? u.dt * 10 : 0), ...n3(u ? u.dm : 0)];

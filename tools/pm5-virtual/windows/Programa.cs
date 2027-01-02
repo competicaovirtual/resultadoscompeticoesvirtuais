@@ -54,8 +54,8 @@ class Janela : Form
         c.WebResourceRequested += (_, e) =>
         {
             var nome = new Uri(e.Request.Uri).AbsolutePath.TrimStart('/');
-            var s = nome is "app.html" or "pm5.js" or "painel.js" ? typeof(Janela).Assembly.GetManifestResourceStream(nome) : null;
-            e.Response = s is null ? c.Environment.CreateWebResourceResponse(null, 404, "Not Found", "") : c.Environment.CreateWebResourceResponse(s, 200, "OK", "Content-Type: " + (nome.EndsWith(".js") ? "text/javascript" : "text/html") + "; charset=utf-8");
+            var s = nome is "app.html" or "pm5.js" or "painel.js" or "letras.css" ? typeof(Janela).Assembly.GetManifestResourceStream(nome) : null;
+            e.Response = s is null ? c.Environment.CreateWebResourceResponse(null, 404, "Not Found", "") : c.Environment.CreateWebResourceResponse(s, 200, "OK", "Content-Type: " + (nome.EndsWith(".js") ? "text/javascript" : nome.EndsWith(".css") ? "text/css" : "text/html") + "; charset=utf-8");
         };
         c.WebMessageReceived += async (_, e) => await DaTela(e.TryGetWebMessageAsString());
         if (teste is not null) c.NavigationCompleted += async (_, _) => await Confere();

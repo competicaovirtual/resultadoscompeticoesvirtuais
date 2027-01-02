@@ -10,7 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>PM5-Virtual</AssemblyName>
     <RootNamespace>Pm5Virtual</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>PM5 Virtual</Product>
     <AssemblyTitle>PM5 Virtual</AssemblyTitle>
     <ApplicationIcon>icone.ico</ApplicationIcon>
@@ -28,5 +28,6 @@
     <EmbeddedResource Include="../app/app.html" LogicalName="app.html" />
     <EmbeddedResource Include="../app/pm5.js" LogicalName="pm5.js" />
     <EmbeddedResource Include="../app/painel.js" LogicalName="painel.js" />
+    <EmbeddedResource Include="../app/letras.css" LogicalName="letras.css" />
   </ItemGroup>
 </Project>
