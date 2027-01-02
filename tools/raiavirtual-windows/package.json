@@ -1,7 +1,7 @@
 {
   "name": "raia-virtual",
   "productName": "Raia Virtual",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Provas virtuais de remo e canoagem",
   "author": "Virtual Sports Results",
   "main": "main.js",
