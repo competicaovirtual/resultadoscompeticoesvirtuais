@@ -84,12 +84,13 @@ details summary{cursor:pointer;min-height:32px}#log{margin:8px 0 0;padding:0;lis
   $('auto').onchange = e => { cfg.auto = pm.auto = +e.target.value; if (!pm.auto) pm.falta = null; guarda(); };
   addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && !/^(BUTTON|SELECT|SUMMARY)$/.test(e.target.tagName)) { e.preventDefault(); $('rema').click(); } });
 
+  const poe = (id, x) => { x = String(x); if ($(id).textContent !== x) $(id).textContent = x; };   // só mexe na tela quando muda
   function tela() {
     const p = pm, acabou = p.estado === 10 || p.estado === 12;
-    $('t').textContent = seg(p.t); $('d').textContent = p.D && !acabou ? Math.max(0, Math.ceil(p.D - p.d)) : Math.floor(p.d); $('voga').textContent = p.rate; $('pace').textContent = seg(p.pace, 0); $('w').textContent = Math.round(p.watts); $('med').textContent = p.d > 1 ? seg(500 * p.t / p.d) : '0:00.0';
-    $('treino').textContent = p.D ? `${p.D} m, parciais de ${p.parcial} m` : 'Treino livre';
-    $('faixa').textContent = acabou ? `Prova terminada: ${seg(p.t, 2)}` : p.falta !== null ? `Vai remar sozinho em ${Math.ceil(p.falta)} s` : p.D && !p.estado ? 'Prova programada, pronto para remar' : '';
-    const on = p.remando; $('rema').textContent = on ? 'PARAR' : 'REMAR'; $('rema').classList.toggle('on', on); $('rema').setAttribute('aria-pressed', on);
+    poe('t', seg(p.t)); poe('d', p.D && !acabou ? Math.max(0, Math.ceil(p.D - p.d)) : Math.floor(p.d)); poe('voga', p.rate); poe('pace', seg(p.pace, 0)); poe('w', Math.round(p.watts)); poe('med', p.d > 1 ? seg(500 * p.t / p.d) : '0:00.0');
+    poe('treino', p.D ? `${p.D} m, parciais de ${p.parcial} m` : 'Treino livre');
+    poe('faixa', acabou ? `Prova terminada: ${seg(p.t, 2)}` : p.falta !== null ? `Vai remar sozinho em ${Math.ceil(p.falta)} s` : p.D && !p.estado ? 'Prova programada, pronto para remar' : '');
+    const on = p.remando; poe('rema', on ? 'PARAR' : 'REMAR'); $('rema').classList.toggle('on', on); if ($('rema').getAttribute('aria-pressed') !== String(on)) $('rema').setAttribute('aria-pressed', on);
   }
   let antes = performance.now(); setInterval(() => { const a = performance.now(); pm.anda((a - antes) / 1000); antes = a; tela(); }, 50);
   valores(); tela(); pinta(ponte ? '' : 'Esta página é só a tela. Para aparecer no Bluetooth, use o aplicativo do tablet ou do Windows.'); if (!ponte) $('liga').disabled = true;
