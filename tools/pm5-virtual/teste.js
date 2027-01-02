@@ -20,7 +20,7 @@ const RAIZ = path.join(__dirname, '../..'), fotos = process.argv[2];
     const gatt = { async connect() { vivo(); nativo({ t: 'conexao', n: 1 }); return this; }, disconnect() { }, async getPrimaryService(u) { vivo(); const S = R.tab[u]; if (!S) throw new Error('sem serviço'); return { async getCharacteristic(c) { if (!S[c]) throw new Error('sem característica ' + c); return S[c]; } }; } };
     Object.defineProperty(navigator, 'bluetooth', { value: { async requestDevice({ filters }) { if (!filters.some(f => f.services?.some(x => R.tab[x]))) throw new Error('não aparece na lista'); return R.dev = Object.assign(new EventTarget(), { name: pm.nome, gatt }); } } });
   });
-  await p.goto(B + '/tools/pm5-virtual/app/app.html'); await p.click('#liga'); await p.waitForFunction(() => R.no);
+  await p.goto(B + '/tools/pm5-virtual/app/app.html'); await p.waitForFunction(() => R.no);
   if (fotos) await p.screenshot({ path: path.join(fotos, 'pronto.png') });
   const r = await p.evaluate(async () => {
     const { Remo } = await import('/raiavirtual/remo.js'), o = {}, dorme = ms => new Promise(r => setTimeout(r, ms)), fins = [];
@@ -47,6 +47,21 @@ const RAIZ = path.join(__dirname, '../..'), fotos = process.argv[2];
   // largada sozinho, parcial proibida e quadro corrompido
   const g = await p.evaluate(async () => { const m = await import('/raiavirtual/remo.js'); pm.auto = 5; await q.programar(500); const a = pm.falta > 0 && !pm.remando; pm.anda(5.2); const b = pm.remando; pm.encerra(); pm.anda(1); pm.recebe(m.quadroDistancia(500, 50)); const c = pm.D; const k = m.quadroDistancia(500, 125); k[8] ^= 1; pm.recebe(k); return { a, b, c, d: pm.D, dist: (pm.recebe(m.quadroDistancia(500, 125)), pm.D) }; });
   assert.deepEqual(g, { a: true, b: true, c: 0, d: 0, dist: 500 });
+  // os menus, os treinos e a memória, só pelos botões do painel
+  const ap = (...l) => p.evaluate(l => { for (const b of l) document.querySelector(`[data-b="${b}"]`).click(); }, l), lcd = () => p.evaluate(() => { painel.pinta(); return document.querySelector('.vidro').textContent; }), anda = s => p.evaluate(s => { pm.anda(s % 30); for (let i = 0; i < Math.floor(s / 30); i++) pm.anda(30); painel.pinta(); }, s);
+  const foto = async n => { if (fotos) { await p.evaluate(() => painel.pinta()); await p.locator('#pm').screenshot({ path: path.join(fotos, n + '.png') }); } };
+  await p.evaluate(() => { pm.auto = 0; pm.encerra(); pm.anda(1); painel.menuPrincipal(); }); await foto('menu'); assert.match(await lcd(), /Main MenuJust RowSelect WorkoutConnectMemoryMore Options/);
+  await ap(1); await foto('menu2'); await ap(0); assert.match(await lcd(), /2000m5000m10000m30:00500m\/1:00r/); await ap(3); let e = await p.evaluate(() => pm.treino); assert.equal(e.itens[0].n, 1800); assert.equal(e.split, 360);
+  await p.evaluate(() => pm.rema(true)); await anda(600.5); for (let i = 0; i < 5; i++) { await ap(i); await foto('dados' + i); } await ap('un'); await ap(0); await foto('watts'); assert.match(await lcd(), /watt/); await ap('un'); assert.match(await lcd(), /cal\/hr/); await ap('un');
+  await anda(1210); e = await p.evaluate(() => ({ t: pm.t, n: pm.parc.length, fim: pm.estado >= 10 })); assert.deepEqual(e, { t: 1800, n: 5, fim: true }); await ap('menu'); await foto('resultado'); assert.match(await lcd(), /30:00.*6:00\.0/); await ap('menu'); assert.match(await lcd(), /Main Menu/);
+  // intervalos de 500 m com 1:00 de descanso, encerrados pelo Menu no terceiro
+  await ap(1, 0, 4); await p.evaluate(() => pm.rema(true)); await anda(125); assert.equal(await p.evaluate(() => pm.estado), 3); await foto('descanso'); await anda(60); assert.equal(await p.evaluate(() => pm.estado), 5); await anda(180); await ap('menu'); e = await p.evaluate(() => ({ r: painel.memoria[0] })); assert(e.r.parc.length >= 2 && e.r.d >= 1000 && e.r.d < 1400, 'intervalos'); assert.equal(Math.round(e.r.parc[0].dm), 500); await ap('menu');
+  // treino novo de 3000 m pelo ajuste, com barco de ritmo, e lista de memória
+  await ap(1, 2, 0, 3, 0); await foto('ajuste'); await p.evaluate(() => { const a = painel.atual; a.c = 2; a.i = 0; }); await ap(0, 0); await ap(4); e = await p.evaluate(() => pm.treino); assert.equal(e.itens[0].n, 3000); assert.equal(e.split, 600); assert.equal(e.barco, 120);
+  await p.evaluate(() => pm.rema(true)); await anda(120); await ap(2); await foto('barco'); await ap('menu', 'menu'); await ap(3, 0); await foto('memoria'); await ap(0); assert.match(await lcd(), /3000m/); await p.evaluate(() => painel.menuPrincipal()); await ap(2); assert.match(await lcd(), /PM5 VIRT\d{5}/);
+  // programação por tempo vinda do aplicativo
+  await p.evaluate(async () => { const m = await import('/raiavirtual/remo.js'); pm.recebe(m.quadro([0x76, 24, 1, 1, 5, 3, 5, 0, 0, 0, 0xea, 0x60, 5, 5, 0, 0, 0, 0x2e, 0xe0, 0x14, 1, 1, 0x13, 2, 1, 1])); }); e = await p.evaluate(() => pm.treino); assert.equal(e.itens[0].n, 600); assert.equal(e.split, 120);
+  if (fotos) await p.screenshot({ path: path.join(fotos, 'tablet.png') });
   if (fotos) { await p.setViewportSize({ width: 412, height: 915 }); await p.screenshot({ path: path.join(fotos, 'celular.png'), fullPage: true }); }
   assert.deepEqual(erros, []); console.log('tudo certo'); await nav.close(); s.close();
 })().catch(e => { console.error(e); process.exit(1); });
