@@ -1,67 +1,70 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>PM5 Virtual</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="letras.css">
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:#0A0F0D;color:#E9F0EC;font:16px/1.35 system-ui,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px;-webkit-user-select:none;user-select:none;overflow:auto}
-[hidden]{display:none!important}
-button,select{font:inherit;color:inherit;border:0;border-radius:10px;min-height:48px;padding:0 16px;background:#ffffff1f;cursor:pointer}
-select{background:#1d2824;width:100%}button:disabled{opacity:.45;cursor:default}
+body{background:#0A0F0D;color:#E9F0EC;font:16px/1.35 system-ui,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:16px;padding:16px;-webkit-user-select:none;user-select:none;overflow:auto;touch-action:manipulation}
+[hidden]{display:none!important}button,select{font:inherit;color:inherit;border:0;cursor:pointer}button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #C3B422;outline-offset:2px}
-.pm{background:#23292b;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:440px}
-.pm h1{margin:0;font-size:17px;font-weight:600;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;color:#c9d2ce}
-.lcd{background:#c9d3cb;color:#0c110f;border-radius:8px;flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;padding:6px 16px;font-variant-numeric:tabular-nums;min-height:0}
-.lcd>div{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid #0c110f33;padding:4px 0;min-width:0;align-content:center}
-.lcd>div:nth-last-child(-n+2){border:0}
-.lcd b{font-size:clamp(28px,5.2vw,68px);line-height:1;font-weight:700;letter-spacing:-.02em}.lcd small{font-size:17px;font-weight:600}
-.lcd>div{align-items:center}
-.faixa{min-height:30px;text-align:center;font-size:19px;font-weight:600;color:#C3B422}
-.lado{display:flex;flex-direction:column;gap:12px;min-width:0}
-.cx{background:#121A17;border-radius:14px;padding:14px}
-.bt{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}.bt b{font-size:19px}.bt p{grid-column:1/-1;margin:0;color:#b9c6c0}
+/* o painel: medidas em relação ao corpo, tiradas de uma foto do PM5 */
+#pm{display:grid;place-items:center;min-height:0;min-width:0;container-type:size}
+.corpo{--u:min(1cqw,.968cqh);position:relative;width:calc(100*var(--u));height:calc(103.2*var(--u));border-radius:calc(5*var(--u));background:radial-gradient(120% 90% at 50% 20%,#303132,#232425 70%,#1d1e1f);box-shadow:inset 0 0 calc(.6*var(--u)) #6b6c6d,inset 0 calc(-.5*var(--u)) calc(.8*var(--u)) #0008,0 calc(1*var(--u)) calc(3*var(--u)) #0009;color:#d4d6d7;font-family:"Helvetica Neue",Arial,Roboto,sans-serif}
+.marca,.pm5{position:absolute;top:calc(6.4*var(--u));line-height:1;font-size:calc(5*var(--u))}.marca{left:calc(6.5*var(--u));font-style:italic;font-weight:700;color:#aebb2c}.pm5{right:calc(6.7*var(--u))}
+.lcd{position:absolute;left:11.7%;top:16.7%;width:65.3%;height:63.4%;background:linear-gradient(170deg,#3d6975,#44717d 60%,#467783);image-rendering:pixelated;box-shadow:0 0 0 calc(.25*var(--u)) #0e0f10,0 calc(.45*var(--u)) 0 calc(.1*var(--u)) #8d9192}
+.bp{position:absolute;left:82.4%;width:11.6%;height:6.9%;padding:0;border-radius:calc(3.6*var(--u));background:linear-gradient(#7b7c7d,#6b6c6d 50%,#636465);box-shadow:0 0 0 calc(.45*var(--u)) #0c0c0d,inset 0 calc(.3*var(--u)) calc(.3*var(--u)) #a3a4a5,inset 0 calc(-.3*var(--u)) calc(.4*var(--u)) #4a4b4c;color:#f0f1f1;font-size:calc(3.9*var(--u));-webkit-tap-highlight-color:transparent}
+.bp::after{content:"";position:absolute;inset:-22% -18%}.bp.b{top:84.8%;width:17.4%;height:10.3%;border-radius:calc(5.4*var(--u))}.bp.b::after{inset:-8% -8%}.bp:active{transform:scale(.96);filter:brightness(.82)}
+/* controles de teste */
+.lado{display:flex;flex-direction:column;gap:12px;min-width:0}.lado h1{margin:0;font-size:15px;font-weight:600;color:#b9c6c0}
+.lado button,.lado select{border-radius:10px;min-height:48px;padding:0 14px;background:#ffffff1f}.lado select{background:#1d2824;width:100%}
+.cx{background:#121A17;border-radius:14px;padding:12px 14px}
+.bt{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}.bt b{font-size:17px}.bt p{grid-column:1/-1;margin:0;color:#b9c6c0;font-size:15px}
 .bt b::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:9px;background:#77837d}
 .bt.anunciando b::before{background:#C3B422}.bt.conectado b::before{background:#0DB278}.bt.erro b::before{background:#D2423B}
-#rema{width:100%;min-height:104px;font-size:38px;font-weight:700;background:#009E69;color:#fff}#rema.on{background:#C3B422;color:#0A0F0D}
-label{display:block}label+label{margin-top:12px}label span{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}label span b{font-size:19px;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:36px;accent-color:#0DB278;margin:0}
-.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-details summary{cursor:pointer;min-height:32px}#log{margin:8px 0 0;padding:0;list-style:none;font-size:14px;max-height:180px;overflow:auto;user-select:text;-webkit-user-select:text}#log li{padding:4px 0;border-top:1px solid #ffffff1a}#log .erro{color:#ff9a92}
-@media(max-width:820px){body{display:block}.pm{min-height:0;margin-bottom:12px}.lcd>div{min-height:72px}.lcd b{font-size:clamp(26px,8.6vw,68px)}.lcd{padding:6px 12px}.lcd small{font-size:14px}}
+.lado #rema{width:100%;min-height:96px;font-size:36px;font-weight:700;background:#009E69;color:#fff}.lado #rema.on{background:#C3B422;color:#0A0F0D}
+#faixa{color:#C3B422;font-weight:600}
+label{display:block}label+label{margin-top:8px}label span{display:flex;justify-content:space-between;gap:10px;margin-bottom:2px}label span b{font-size:18px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:34px;accent-color:#0DB278;margin:0}
+.chs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chs label{display:flex;align-items:center;gap:8px;margin:0;min-height:36px;font-size:15px}.chs input{width:20px;height:20px;accent-color:#0DB278}
+details summary{cursor:pointer;min-height:28px}#log{margin:8px 0 0;padding:0;list-style:none;font-size:14px;max-height:180px;overflow:auto;user-select:text;-webkit-user-select:text}#log li{padding:4px 0;border-top:1px solid #ffffff1a}#log .erro{color:#ff9a92}
+@media(max-width:820px){body{display:block}#pm{height:96vw;margin-bottom:12px}}
 </style></head><body>
-<section class="pm"><h1><span id="nome"></span><span id="treino"></span></h1>
-  <div class="lcd"><div><b id="t">0:00.0</b></div><div><b id="voga">0</b><small>rem/min</small></div><div><b id="pace">0:00</b><small>/500 m</small></div><div><b id="d">0</b><small>m</small></div><div><b id="w">0</b><small>watts</small></div><div><b id="med">0:00.0</b><small>média</small></div></div>
-  <div class="faixa" id="faixa" role="status"></div></section>
-<section class="lado">
-  <div class="cx bt" id="bt"><b id="bte">Bluetooth desligado</b><button id="liga">Ligar</button><p id="btm"></p></div>
-  <button id="rema" aria-pressed="false">REMAR</button>
+<section id="pm" aria-label="Painel PM5"></section>
+<section class="lado"><h1>Controles de teste</h1>
+  <button id="rema" aria-pressed="false">REMAR</button><div id="faixa" role="status" hidden></div>
   <div class="cx">
     <label><span>Ritmo por 500 m <b id="rv"></b></span><input type="range" id="ritmo" min="80" max="180" step="1"></label>
     <label><span>Voga, remadas por minuto <b id="vv"></b></span><input type="range" id="vg" min="16" max="48" step="1"></label>
-    <label><span>Depois que o app programar a prova</span><select id="auto"><option value="0">Eu aperto REMAR</option><option value="5">Remar sozinho após 5 s</option><option value="10">Remar sozinho após 10 s</option><option value="20">Remar sozinho após 20 s</option><option value="30">Remar sozinho após 30 s</option><option value="60">Remar sozinho após 1 min</option><option value="120">Remar sozinho após 2 min</option></select></label>
+    <label><span>Depois de programar a prova</span><select id="auto"><option value="0">Eu aperto REMAR</option><option value="5">Remar sozinho após 5 s</option><option value="10">Remar sozinho após 10 s</option><option value="20">Remar sozinho após 20 s</option><option value="30">Remar sozinho após 30 s</option><option value="60">Remar sozinho após 1 min</option><option value="120">Remar sozinho após 2 min</option></select></label>
   </div>
-  <div class="dois"><button id="zera">Zerar o painel</button><button id="cai">Simular queda</button></div>
+  <div class="cx bt" id="bt"><b id="bte">Bluetooth desligado</b><button id="liga">Ligar</button><p id="btm"></p></div>
+  <div class="cx chs"><label><input type="checkbox" id="cinta"> Cinta cardíaca</label><label><input type="checkbox" id="usb"> Pen drive no painel</label></div>
+  <button id="cai">Simular queda de conexão</button>
   <details class="cx"><summary>Comandos recebidos</summary><ul id="log"></ul></details>
 </section>
-<script src="pm5.js"></script>
+<script src="pm5.js"></script><script src="painel.js"></script>
 <script>
 (() => {
-  const $ = id => document.getElementById(id), hex = l => l.map(b => b.toString(16).padStart(2, '0')).join(''), bytes = h => (h.match(/../g) || []).map(x => parseInt(x, 16));
+  const $ = id => document.getElementById(id), hex = l => l.map(b => b.toString(16).padStart(2, '0')).join(''), bytes = h => (h.match(/../g) || []).map(x => parseInt(x, 16)), T = Formato.t;
   const ponte = window.Ponte ? o => Ponte.manda(JSON.stringify(o)) : window.chrome?.webview ? o => chrome.webview.postMessage(JSON.stringify(o)) : null;
-  let cfg = {}; try { cfg = JSON.parse(localStorage.pm5 || '{}'); } catch { }
-  const num = (v, a, b, p) => v >= a && v <= b ? +v : p;
+  const le = (k, p) => { try { return JSON.parse(localStorage[k]) || p; } catch { return p; } }, poeL = (k, v) => { try { localStorage[k] = JSON.stringify(v); } catch { } };
+  let cfg = le('pm5', {}); const num = (v, a, b, p) => v >= a && v <= b ? +v : p;
   cfg = { serie: /^VIRT\d{5}$/.test(cfg.serie) ? cfg.serie : 'VIRT' + String(Math.floor(Math.random() * 1e5)).padStart(5, '0'), ritmo: num(cfg.ritmo, 80, 180, 115), voga: num(cfg.voga, 16, 48, 28), auto: num(cfg.auto, 0, 120, 0) };
-  const guarda = () => { try { localStorage.pm5 = JSON.stringify(cfg); } catch { } }; guarda();
-  let bt = 'desligado', n = 0, volta = 0, comoNome = '';
-  const seg = (s, c = 1) => { const f = 10 ** c, x = Math.floor(s * f + 1e-6); return Math.floor(x / f / 60) + ':' + (Math.floor(x / f) % 60).toString().padStart(2, '0') + (c ? '.' + String(x % f).padStart(c, '0') : ''); };
+  const guarda = () => poeL('pm5', cfg); guarda();
+  let bt = 'desligado', n = 0, volta = 0, comoNome = '', painel;
   const anota = (tipo, tx) => { const li = document.createElement('li'); li.className = tipo; li.textContent = new Date().toLocaleTimeString('pt-BR') + '  ' + tx; $('log').prepend(li); while ($('log').children.length > 60) $('log').lastChild.remove(); };
-  const pm = window.pm = new PM5({ serie: cfg.serie, emite: (c, b) => { if (ponte && bt !== 'desligado') ponte({ t: 'avisa', c, h: hex(b) }); }, avisa: (tipo, x) => { if (tipo === 'fim') anota('comando', `prova de ${x.D} m terminada em ${seg(x.t, 2)}`); else anota(tipo, x); } });
+  const pm = window.pm = new PM5({ serie: cfg.serie, emite: (c, b) => { if (ponte && bt !== 'desligado') ponte({ t: 'avisa', c, h: hex(b) }); }, avisa: (tipo, x) => {
+    if (tipo === 'fim') { painel.terminou(x); anota('comando', `${Formato.treino(x.treino)}: ${Math.round(x.d)} m em ${T(x.t, 2)}`); } else if (tipo === 'programado') painel.programado(x); else if (tipo === 'encerrado') painel.encerrado(); else anota(tipo, x);
+  } });
   pm.ritmo = cfg.ritmo; pm.voga = cfg.voga; pm.auto = cfg.auto;
-  $('nome').textContent = pm.nome; $('ritmo').value = 260 - cfg.ritmo; $('vg').value = cfg.voga; $('auto').value = String(cfg.auto);
+  painel = window.painel = new Painel($('pm'), pm, { dados: { memoria: le('pm5mem', []), ...le('pm5painel', {}) }, guarda: x => poeL('pm5painel', x), energia, bluetooth: () => bt !== 'anunciando' ? 'Bluetooth off' : n ? 'Connected' : 'Ready to connect' });
+  $('cinta').onchange = e => { pm.cinta = e.target.checked; }; $('usb').onchange = e => painel.poeUsb(e.target.checked);
+  $('ritmo').value = 260 - cfg.ritmo; $('vg').value = cfg.voga; $('auto').value = String(cfg.auto);
 
   const liga = () => { clearTimeout(volta); volta = 0; estado('ligando'); ponte({ t: 'liga', nome: pm.nome, servicos: pm.servicos().map(s => ({ u: s.u, c: s.c.map(c => ({ ...c, v: hex(c.v) })) })) }); };
-  function estado(e, msg) {
-    bt = e; if (e !== 'anunciando') n = 0; pinta(msg);
-  }
+  /* o painel dorme depois de 4 minutos parado, como o real, e leva o Bluetooth junto */
+  let dormiu = false; function energia(on) { if (!ponte) return; if (!on && bt === 'anunciando') { dormiu = true; ponte({ t: 'desliga' }); estado('desligado', 'O painel dormiu depois de 4 minutos parado. Aperte qualquer botão dele para acordar.'); } else if (on && dormiu) { dormiu = false; liga(); } }
+  function estado(e, msg) { bt = e; if (e !== 'anunciando') n = 0; pinta(msg); }
   function pinta(msg) {
     const con = bt === 'anunciando' && n > 0; $('bt').className = 'cx bt ' + (con ? 'conectado' : bt);
     $('bte').textContent = { desligado: 'Bluetooth desligado', ligando: 'Ligando…', anunciando: con ? 'Aplicativo conectado' : 'Pronto para conectar', erro: 'Não funcionou' }[bt];
@@ -70,30 +73,27 @@ details summary{cursor:pointer;min-height:32px}#log{margin:8px 0 0;padding:0;lis
   }
   window.nativo = ev => {
     if (typeof ev === 'string') ev = JSON.parse(ev);
-    if (ev.t === 'estado') { if (ev.nome) comoNome = ev.nome; if (ev.e === 'desligado' && volta) return pinta(); estado(ev.e, ev.msg); }
+    if (ev.t === 'estado') { if (ev.nome) comoNome = ev.nome; if (ev.e === 'desligado' && (volta || dormiu)) return volta ? pinta() : undefined; estado(ev.e, ev.msg); }
     else if (ev.t === 'conexao') { n = ev.n; pinta(); }
     else if (ev.t === 'escrita') { const b = bytes(ev.h); if (ev.c === '21') pm.recebe(b); else if (ev.c === '34') pm.escreve34(b[0]); }
   };
-  $('liga').onclick = () => { if (!ponte) return; if (bt === 'anunciando' || bt === 'ligando' || volta) { clearTimeout(volta); volta = 0; ponte({ t: 'desliga' }); estado('desligado'); } else liga(); };
+  $('liga').onclick = () => { if (!ponte) return; dormiu = false; if (bt === 'anunciando' || bt === 'ligando' || volta) { clearTimeout(volta); volta = 0; ponte({ t: 'desliga' }); estado('desligado'); } else liga(); };
   $('cai').onclick = () => { ponte({ t: 'desliga' }); anota('erro', 'queda de conexão simulada'); volta = setTimeout(liga, 6000); estado('desligado'); };
-  $('rema').onclick = () => { pm.rema(!pm.remando); tela(); };
-  $('zera').onclick = () => { pm.rema(false); pm.livre(); pm.gerais(); anota('comando', 'painel zerado aqui'); tela(); };
-  const valores = () => { $('rv').textContent = seg(cfg.ritmo, 0); $('vv').textContent = cfg.voga; };
+  $('rema').onclick = () => { painel.acorda(); pm.rema(!pm.remando && pm.estado < 10); tela(); };
+  const valores = () => { $('rv').textContent = T(cfg.ritmo, 0); $('vv').textContent = cfg.voga; };
   $('ritmo').oninput = e => { cfg.ritmo = pm.ritmo = 260 - e.target.value; valores(); guarda(); };
   $('vg').oninput = e => { cfg.voga = pm.voga = +e.target.value; valores(); guarda(); };
   $('auto').onchange = e => { cfg.auto = pm.auto = +e.target.value; if (!pm.auto) pm.falta = null; guarda(); };
   addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && !/^(BUTTON|SELECT|SUMMARY)$/.test(e.target.tagName)) { e.preventDefault(); $('rema').click(); } });
 
-  const poe = (id, x) => { x = String(x); if ($(id).textContent !== x) $(id).textContent = x; };   // só mexe na tela quando muda
+  const poe = (id, x) => { if ($(id).textContent !== x) $(id).textContent = x; };   // só mexe na tela quando muda
   function tela() {
-    const p = pm, acabou = p.estado === 10 || p.estado === 12;
-    poe('t', seg(p.t)); poe('d', p.D && !acabou ? Math.max(0, Math.ceil(p.D - p.d)) : Math.floor(p.d)); poe('voga', p.rate); poe('pace', seg(p.pace, 0)); poe('w', Math.round(p.watts)); poe('med', p.d > 1 ? seg(500 * p.t / p.d) : '0:00.0');
-    poe('treino', p.D ? `${p.D} m, parciais de ${p.parcial} m` : 'Treino livre');
-    poe('faixa', acabou ? `Prova terminada: ${seg(p.t, 2)}` : p.falta !== null ? `Vai remar sozinho em ${Math.ceil(p.falta)} s` : p.D && !p.estado ? 'Prova programada, pronto para remar' : '');
-    const on = p.remando; poe('rema', on ? 'PARAR' : 'REMAR'); $('rema').classList.toggle('on', on); if ($('rema').getAttribute('aria-pressed') !== String(on)) $('rema').setAttribute('aria-pressed', on);
+    painel.pinta(); const on = pm.remando, aviso = pm.falta !== null ? `Vai remar sozinho em ${Math.ceil(pm.falta)} s` : pm.estado >= 10 ? 'Terminado. Aperte Menu no painel para remar de novo.' : '';
+    poe('faixa', aviso); $('faixa').hidden = !aviso; poe('rema', on ? 'PARAR' : 'REMAR');
+    if ($('rema').getAttribute('aria-pressed') !== String(on)) { $('rema').classList.toggle('on', on); $('rema').setAttribute('aria-pressed', on); }
   }
-  let antes = performance.now(); setInterval(() => { const a = performance.now(); pm.anda((a - antes) / 1000); antes = a; tela(); }, 50);
-  valores(); tela(); pinta(ponte ? '' : 'Esta página é só a tela. Para aparecer no Bluetooth, use o aplicativo do tablet ou do Windows.'); if (!ponte) $('liga').disabled = true;
-  ponte?.({ t: 'pronto' });
+  let antes = performance.now(); setInterval(() => { const a = performance.now(); const dt = (a - antes) / 1000; pm.anda(dt); painel.passa(dt, n > 0); antes = a; tela(); }, 50);
+  valores(); tela(); pinta(ponte ? '' : 'Esta página é só a tela. Para aparecer no Bluetooth, use o aplicativo do tablet ou do Windows.');
+  if (ponte) { ponte({ t: 'pronto' }); liga(); } else $('liga').disabled = true;   // como no PM5, o Bluetooth já começa ligado
 })();
 </script></body></html>

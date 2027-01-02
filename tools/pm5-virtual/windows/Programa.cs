@@ -10,7 +10,7 @@ static class Programa
     static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        // --teste <arquivo>: abre, toca em Ligar, grava o que a tela mostra e fecha (usado para conferir o programa pronto)
+        // --teste <arquivo>: abre, espera o Bluetooth, rema, grava o que a tela mostra e fecha (usado para conferir o programa pronto)
         Application.Run(new Janela(args is ["--teste", var arq] ? arq : null));
     }
 }
@@ -26,7 +26,7 @@ class Janela : Form
     public Janela(string? teste)
     {
         this.teste = teste;
-        Text = "PM5 Virtual"; ClientSize = new Size(1120, 720); MinimumSize = new Size(480, 560); StartPosition = FormStartPosition.CenterScreen;
+        Text = "PM5 Virtual"; ClientSize = new Size(1180, 740); MinimumSize = new Size(480, 560); StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(10, 15, 13); Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
         Controls.Add(web);
         painel = new Painel(ParaTela);
@@ -54,8 +54,8 @@ class Janela : Form
         c.WebResourceRequested += (_, e) =>
         {
             var nome = new Uri(e.Request.Uri).AbsolutePath.TrimStart('/');
-            var s = nome is "app.html" or "pm5.js" ? typeof(Janela).Assembly.GetManifestResourceStream(nome) : null;
-            e.Response = s is null ? c.Environment.CreateWebResourceResponse(null, 404, "Not Found", "") : c.Environment.CreateWebResourceResponse(s, 200, "OK", "Content-Type: " + (nome.EndsWith(".js") ? "text/javascript" : "text/html") + "; charset=utf-8");
+            var s = nome is "app.html" or "pm5.js" or "painel.js" or "letras.css" ? typeof(Janela).Assembly.GetManifestResourceStream(nome) : null;
+            e.Response = s is null ? c.Environment.CreateWebResourceResponse(null, 404, "Not Found", "") : c.Environment.CreateWebResourceResponse(s, 200, "OK", "Content-Type: " + (nome.EndsWith(".js") ? "text/javascript" : nome.EndsWith(".css") ? "text/css" : "text/html") + "; charset=utf-8");
         };
         c.WebMessageReceived += async (_, e) => await DaTela(e.TryGetWebMessageAsString());
         if (teste is not null) c.NavigationCompleted += async (_, _) => await Confere();
@@ -82,9 +82,9 @@ class Janela : Form
 
     async Task Confere()
     {
-        await web.CoreWebView2.ExecuteScriptAsync("document.getElementById('liga').click();document.getElementById('rema').click()");
+        await web.CoreWebView2.ExecuteScriptAsync("document.getElementById('rema').click()");
         await Task.Delay(6000);
-        var r = await web.CoreWebView2.ExecuteScriptAsync("({nome:document.getElementById('nome').textContent,bluetooth:document.getElementById('bte').textContent,aviso:document.getElementById('btm').textContent,metros:+document.getElementById('d').textContent,guardado:!!localStorage.pm5})");
+        var r = await web.CoreWebView2.ExecuteScriptAsync("({nome:pm.nome,bluetooth:document.getElementById('bte').textContent,aviso:document.getElementById('btm').textContent,metros:Math.floor(pm.d),guardado:!!localStorage.pm5})");
         File.WriteAllText(teste!, r); Close();
     }
 }
