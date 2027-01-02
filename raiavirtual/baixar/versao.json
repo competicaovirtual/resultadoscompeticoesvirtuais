@@ -1,14 +1,14 @@
 {
- "versao": "0.7.1",
- "nome": "Raia-Virtual-Instalador-0.7.1.exe",
- "bytes": 111619599,
- "sha256": "7a6b87788d7c5a2f149ab51b7490349ddd122ae2f6eb4cb67f50175c3a034885",
+ "versao": "0.7.2",
+ "nome": "Raia-Virtual-Instalador-0.7.2.exe",
+ "bytes": 111620522,
+ "sha256": "ac722e6d31d841fff61a309daf03f0f98d3b2f711a2569c87b49b29559965c4e",
  "partes": [
-  "raia-virtual-0.7.1.1.bin",
-  "raia-virtual-0.7.1.2.bin",
-  "raia-virtual-0.7.1.3.bin",
-  "raia-virtual-0.7.1.4.bin",
-  "raia-virtual-0.7.1.5.bin",
-  "raia-virtual-0.7.1.6.bin"
+  "raia-virtual-0.7.2.1.bin",
+  "raia-virtual-0.7.2.2.bin",
+  "raia-virtual-0.7.2.3.bin",
+  "raia-virtual-0.7.2.4.bin",
+  "raia-virtual-0.7.2.5.bin",
+  "raia-virtual-0.7.2.6.bin"
  ]
 }
