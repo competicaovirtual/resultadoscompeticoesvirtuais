@@ -4,9 +4,12 @@ set -euo pipefail
 S=$ANDROID_HOME; PATH=$S/cmdline-tools/latest/bin:$S/platform-tools:$S/emulator:$PATH; IMG='system-images;android-34;google_apis;x86_64'; APP=com.virtualsportsresults.pm5virtual
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 { yes || true; } | sdkmanager --install "$IMG" emulator platform-tools >/dev/null
+export ANDROID_AVD_HOME=$HOME/avd; mkdir -p "$ANDROID_AVD_HOME"   # sem isto, os dois programas procuram em pastas diferentes
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_tablet --force >/dev/null
 emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emulador.log 2>&1 &
-timeout 400 adb wait-for-device; timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+E=$!; pronto() { [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
+for _ in $(seq 60); do pronto && break; kill -0 $E 2>/dev/null || break; sleep 3; done
+pronto || { echo "::error::o emulador não abriu: $(grep -E 'ERROR|FATAL|PANIC|WARNING' /tmp/emulador.log | tail -5 | tr '\n' '|')"; tail -30 /tmp/emulador.log; exit 1; }
 adb install -r "$(dirname "$0")/app/build/outputs/apk/debug/app-debug.apk"
 for p in BLUETOOTH_ADVERTISE BLUETOOTH_CONNECT; do adb shell pm grant $APP android.permission.$p; done
 adb shell cmd bluetooth_manager enable || true; adb logcat -c; adb shell am start -W -n $APP/.Tela
