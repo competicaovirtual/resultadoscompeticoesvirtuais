@@ -1,0 +1,14 @@
+// PM5 virtual para tablet Android.  Gerar: ANDROID_HOME=<sdk> gradle assembleRelease   (a chave fica fora do repositório, em chave.properties)
+plugins { id 'com.android.application' }
+def chave = new Properties(), arq = rootProject.file('chave.properties')
+if (arq.exists()) arq.withInputStream { chave.load(it) }
+android {
+    namespace 'com.virtualsportsresults.pm5virtual'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig { applicationId 'com.virtualsportsresults.pm5virtual'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0.0' }
+    sourceSets { main { assets.srcDirs = ['../../app'] } }   // a mesma tela e o mesmo cérebro do programa Windows
+    signingConfigs { if (arq.exists()) propria { storeFile file(chave.arquivo); storePassword chave.senha; keyAlias chave.nome; keyPassword chave.senha } }
+    buildTypes { release { if (arq.exists()) signingConfig signingConfigs.propria } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
