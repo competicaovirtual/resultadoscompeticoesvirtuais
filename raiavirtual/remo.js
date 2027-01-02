@@ -97,12 +97,11 @@ class Base extends EventTarget {
   constructor() { super(); this.dados = { d: 0, t: 0, pace: 0, rate: 0, watts: 0, remadas: 0 }; this.D = 0; this.parciais = []; this.acabou = false; }
   avisa(tipo, dado) { this.dispatchEvent(Object.assign(new Event(tipo), { dado })); }
   quando(tipo, fn) { this.addEventListener(tipo, e => fn(e.dado)); return this; }
-  zera(D) { this.t0 = 0; this.atr = null; this.D = D; this.parciais = []; this.acabou = false; this.dados = { d: 0, t: 0, pace: 0, rate: 0, watts: 0, remadas: 0 }; }
+  zera(D) { this.D = D; this.parciais = []; this.acabou = false; this.dados = { d: 0, t: 0, pace: 0, rate: 0, watts: 0, remadas: 0 }; }
   fecha(tempo, voga, exato) {
     if (this.acabou) return; this.acabou = true; const n = nParc(this.D) - 1; let p = this.parciais.slice(0, n);
     if (p.length < n) p = [];
-    const atraso = this.atraso || 0, mais = t => Math.round((t + atraso) * 1000) / 1000;
-    this.avisa('fim', { tempo: mais(tempo), voga, parciais: p.length ? [...p, tempo].map(mais) : [], exato, atraso });
+    this.avisa('fim', { tempo: Math.round(tempo * 1000) / 1000, voga, parciais: p.length ? [...p, tempo] : [], exato });
   }
 }
 
@@ -140,20 +139,16 @@ export class Remo extends Base {
     try { const c = await s.getCharacteristic(c2('34')); await c.writeValue(Uint8Array.of(2)); } catch { }   // amostra a cada 250 ms
     await this.ouve(s, c2('31'), v => this.geral(lerPM5[31](v)));
     await this.ouve(s, c2('32'), v => Object.assign(this.dados, lerPM5[32](v)));
-    try { await this.ouve(s, c2('36'), v => { const x = lerPM5[36](v); if (x.proj) x.proj += Math.round(this.atraso); Object.assign(this.dados, x); }); } catch { }
+    try { await this.ouve(s, c2('36'), v => Object.assign(this.dados, lerPM5[36](v))); } catch { }
     for (const k of [33, 35]) try { await this.ouve(s, c2(k), v => Object.assign(this.dados, lerPM5[k](v))); } catch { }
     try { await this.ouve(s, c2('37'), v => { if (this.D && !this.acabou) { const p = lerPM5[37](v); this.parciais.push((this.parciais.at(-1) || 0) + p.parcial); } }); } catch { }
     await this.ouve(s, c2('39'), v => { const p = lerPM5[39](v); if (this.D && p.dist >= this.D - .5) this.fecha(p.tempo, p.voga, true); });
   }
-  /* o relógio do PM5 só começa quando o volante gira. Aqui se mede quanto tempo passou da buzina até esse início:
-     o menor valor visto é o que teve menos atraso de rádio. Se um dia o painel largar junto com a buzina, dá zero e nada é somado */
-  get atraso() { return this.tipo === 'PM5' && this.atr > .12 ? Math.round(this.atr * 100) / 100 : 0; }
   geral(p) {
-    if (this.tipo === 'PM5' && this.t0 && p.t > 0 && !this.acabou) this.atr = Math.min(this.atr ?? Infinity, (performance.now() - this.t0) / 1000 - p.t);
     this.alvo = p.tipoAlvo === 0x80 ? p.alvo : 0; this.treino = p.treino;
-    this.tPainel = p.t; this.dados.t = p.t ? p.t + this.atraso : 0; this.dados.d = p.d; this.dados.drag = p.drag; this.avisa('dados', this.dados);
+    this.dados.t = p.t; this.dados.d = p.d; this.dados.drag = p.drag; this.avisa('dados', this.dados);
     // o resumo final do PM5 é a fonte do tempo; este é o caminho de reserva se ele não chegar
-    if (this.D && !this.acabou && p.d >= this.D && !this.reserva) this.reserva = setTimeout(() => { this.reserva = 0; this.fecha(this.tPainel, this.dados.rate, true); }, 3500);
+    if (this.D && !this.acabou && p.d >= this.D && !this.reserva) this.reserva = setTimeout(() => { this.reserva = 0; this.fecha(this.dados.t, this.dados.rate, true); }, 3500);
   }
   async abreRP3(s) {
     this.tipo = 'RP3'; this.nome = this.dev.name; this.serie = ''; this.vol ??= new Volante(); this.rel = null; this.t0 ??= 0; this.visto = 0;
@@ -201,7 +196,7 @@ export class Remo extends Base {
   }
   /* no início da contagem: o zero da prova passa a ser o que o console mostra agora */
   arma() { if (this.tipo === 'RP3') this.dados.d = 0; if (this.tipo === 'FTMS') { this.d0 = this.bruto || 0; this.dados.d = 0; this.am = []; } }
-  larga(atraso = 0) { if (this.tipo === 'PM5') { this.t0 = performance.now() - atraso * 1000; this.atr = null; } if (this.tipo === 'RP3') this.t0 = performance.now() / 1000 - atraso; if (this.tipo === 'FTMS') { this.t0 = performance.now() - atraso * 1000; this.am = []; } }
+  larga(atraso = 0) { if (this.tipo === 'RP3') this.t0 = performance.now() / 1000 - atraso; if (this.tipo === 'FTMS') { this.t0 = performance.now() - atraso * 1000; this.am = []; } }
   async escreve(q) { for (let i = 0; i < q.length; i += 20) await this.tx.writeValue(q.slice(i, i + 20)); }
   /* programa a distância no painel e confere se ele aceitou */
   async programar(D) {

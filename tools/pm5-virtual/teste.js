@@ -44,13 +44,6 @@ const RAIZ = path.join(__dirname, '../..'), fotos = process.argv[2];
   await p.evaluate(() => { while (pm.estado === 1) pm.anda(.1); }); await p.waitForFunction(() => fins.length, null, { timeout: 3000 });
   const f = await p.evaluate(() => ({ f: fins[0], t: pm.t, parc: pm.parc.map(x => x.t) })); console.log(f);
   assert(Math.abs(f.f.tempo - f.t) < .011); assert(f.f.exato); assert.equal(f.f.parciais.length, 4); f.f.parciais.forEach((x, i) => assert(Math.abs(x - f.parc[i]) < .25)); assert(f.t > 225 && f.t < 245, 'ritmo perto de 1:55');
-  // quem sai atrasado: o relógio do painel começa na primeira remada, e o app soma o tempo perdido desde a buzina
-  const h = await p.evaluate(async () => {
-    const dorme = ms => new Promise(r => setTimeout(r, ms)), r = [], agora = performance.now.bind(performance); let salto = 0; performance.now = () => agora() + salto;   // ao acelerar o painel, acelera o relógio junto
-    for (const espera of [300, 2500]) { fins.length = 0; await q.programar(200); pm.ritmo = 100; q.larga(0); const t0 = performance.now(); await dorme(espera); pm.rema(true); const real = (performance.now() - t0) / 1000; await dorme(2500); const t = q.dados.t, vivo = (performance.now() - t0) / 1000; for (let i = 0; i < 4000 && pm.estado < 10; i++) { salto += 10; pm.anda(.01); } await dorme(600); r.push({ real, atraso: fins[0].atraso, soma: fins[0].tempo - pm.t, parc: fins[0].parciais, vivo: vivo - t }); }
-    return r;
-  }); console.log(h);
-  for (const x of h) { assert(Math.abs(x.atraso - x.real) < .12, 'atraso medido'); assert(Math.abs(x.soma - x.atraso) < .011); assert(x.parc.length === 2 && x.parc[0] > x.atraso); }
   // largada sozinho, parcial proibida e quadro corrompido
   const g = await p.evaluate(async () => { const m = await import('/raiavirtual/remo.js'); pm.auto = 5; await q.programar(500); const a = pm.falta > 0 && !pm.remando; pm.anda(5.2); const b = pm.remando; pm.encerra(); pm.anda(1); pm.recebe(m.quadroDistancia(500, 50)); const c = pm.D; const k = m.quadroDistancia(500, 125); k[8] ^= 1; pm.recebe(k); return { a, b, c, d: pm.D, dist: (pm.recebe(m.quadroDistancia(500, 125)), pm.D) }; });
   assert.deepEqual(g, { a: true, b: true, c: 0, d: 0, dist: 500 });
