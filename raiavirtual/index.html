@@ -125,7 +125,7 @@ body.tv:not(.mexe) #cams:not(:has(:focus-visible)),body.tv:not(.mexe) #ctl:not(:
 body.tv:not(.mexe) #gl{cursor:none}
 body.rep #cams,body.rep #ctl,body.rep #board,body.rep #rel{visibility:hidden}
 #tvt{display:flex;align-items:baseline;gap:12px;font:600 17px/1.25 Barlow,sans-serif;border-left:2px solid #ffffff4d;padding-left:20px}#tvt[hidden]{display:none}#tvt b{font:700 21px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
-#tvl{left:calc(14px + var(--sa-l));bottom:calc(16px + var(--sa-b));display:grid;grid-template-columns:auto minmax(0,1fr);max-width:min(600px,calc(100% - 28px));border-radius:6px;overflow:hidden;background:#0a0f0dd9;transition:transform .35s,opacity .35s}
+#tvl{left:calc(14px + var(--sa-l));bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr);max-width:min(600px,calc(100% - 28px));border-radius:6px;overflow:hidden;background:#0a0f0dd9;transition:transform .35s,opacity .35s}
 #tvl.sai{transform:translateX(-24px);opacity:0}
 #tvl .num{display:grid;place-items:center;min-width:72px;padding:0 12px;font-size:46px;line-height:1}#tvl .num:empty{min-width:14px;padding:0}
 #tvl .tx{padding:8px 18px 9px}#tvl strong{display:flex;align-items:center;gap:10px;font:700 34px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}#tvl small{display:block;font:600 18px/1.3 Barlow,sans-serif;font-variant-numeric:tabular-nums}
@@ -134,7 +134,7 @@ body.rep #cams,body.rep #ctl,body.rep #board,body.rep #rel{visibility:hidden}
 #tvl .fl{width:36px;height:25.2px;background-size:612px 428.4px}
 body.tv.mexe #tvl{bottom:calc(122px + var(--sa-b))}
 /* tarja com os dados do PM5: menor e junto ao rodapé, para não cobrir o barco */
-@media(min-width:760px){#tvl:has(.dpm){zoom:.7;left:calc(12px + var(--sa-l)/.7);bottom:calc(6px + var(--sa-b)/.7)}#tvl .dpm{gap:2px 22px;margin-top:3px}#tvl .dpm i{font-size:14px;line-height:1.15}#tvl:has(.dpm) .tx{padding:6px 18px 7px}body.tv.mexe #tvl:has(.dpm){bottom:calc(174px + var(--sa-b)/.7)}}
+@media(min-width:760px){#tvl:has(.dpm){zoom:.7;left:calc(12px + var(--sa-l)/.7);bottom:calc(12px + env(safe-area-inset-bottom)/.7)}#tvl .dpm{gap:2px 22px;margin-top:3px}#tvl .dpm i{font-size:14px;line-height:1.15}#tvl:has(.dpm) .tx{padding:6px 18px 7px}body.tv.mexe #tvl:has(.dpm){bottom:calc(174px + var(--sa-b)/.7)}}@media(min-width:1500px){body.tv.mexe #tvl:has(.dpm){bottom:calc(88px + var(--sa-b)/.7)}}
 #tvr{top:calc(14px + var(--sa-t));right:calc(14px + var(--sa-r));display:flex;align-items:center;gap:12px;pointer-events:auto}#tvr b{background:var(--go);border-radius:6px;font:700 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;padding:9px 16px}#tvr span{font-size:30px;padding:5px 14px;border-radius:6px}#tvr button{background:#0a0f0da6;color:#fff}
 #corte{position:fixed;inset:-10% -60%;z-index:4;pointer-events:none;background:linear-gradient(100deg,#0000 0 30%,#c3b422 30% 34%,#0a0f0d 34% 66%,#009e69 66% 70%,#0000 70%);transform:translateX(-100%)}
 #corte.vai{animation:corte .7s cubic-bezier(.5,0,.4,1)}@keyframes corte{to{transform:translateX(100%)}}
@@ -404,7 +404,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import CEU from './ceu.js?v=2612301600';
 import CORPO from './corpo.js?v=2612301900';
-import * as Arte from './arte.js?v=2701010100';
+import * as Arte from './arte.js?v=2701021420';
 import GENTE from './gente.js?v=2612302130';
 import BAND from './bandeiras.js?v=2612301600';
 import {temBluetooth,Remo,RemoSimulado,MAIS,maisSim,remador,ritmo,nParc,WATT} from './remo.js?v=2701021440';
@@ -588,7 +588,7 @@ const mesh=(g,m,p,x=0,y=0,z=0)=>{const k=new T.Mesh(g,m);k.position.set(x,y,z);k
 const box=(p,m,x,y,z,a,b,c)=>mesh(new T.BoxGeometry(a,b,c),m,p,x,y,z);
 /* texturas que aceitam a arte do evento: uma por item, redesenhada quando a imagem muda */
 const ATEX=new Map();
-function arteTex(k,texto=''){const id=k+texto;if(!ATEX.has(id)){const i=Arte.ITENS.find(x=>x.k===k),c=document.createElement('canvas');c.width=i.w*(i.col||i.vezes||1);c.height=i.h*(i.pos&&!i.fila?Math.ceil(i.pos/i.col):1);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.userData={k,texto};ATEX.set(id,t);repinta(t)}return ATEX.get(id)}
+function arteTex(k,texto=''){const id=k+texto;if(!ATEX.has(id)){const i=Arte.ITENS.find(x=>x.k===k),c=document.createElement('canvas');c.width=i.w*(i.col||i.vezes||1);c.height=i.h*(i.pos&&!i.fila?Math.ceil(i.pos/i.col):1);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;t.userData={k,texto};ATEX.set(id,t);repinta(t)}return ATEX.get(id)}
 function repinta(t){const c=t.image;Arte.pinta(c.getContext('2d'),t.userData.k,c.width,c.height,t.userData.texto);t.needsUpdate=true}
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
@@ -1238,7 +1238,7 @@ const rotDeck=p=>{const e=Arte.naPos('deck',p);if(e&&e.b!=='auto')return e.b==='
 function listaArte(){pintaArn();const i=Arte.ITENS.find(x=>x.k===arPag);$('a-ok').textContent=i?'Pronto':'Sair da personalização';vo('ar-dica',!i);vo('arn',!i);vo('ad-sai',!i);
   $('arte').classList.toggle('grade',!i);$('lg-arte').classList.toggle('on',i?.k==='logo');
   if(!i){$('arl').className='menu';$('arl').innerHTML=Arte.ITENS.map(i=>{const v=Arte.visto(i.k);return`<article data-k="${i.k}" class="${v?'':'fora'}"><button class="item" data-f="abre"><canvas data-ft="${i.k}" width="640" height="360"></canvas><b>${i.n}</b><small>${esc(resumo(i))}</small></button><button data-f="fora" class="lig" aria-pressed="${v}" aria-label="${v?'Retirar':'Adicionar'}: ${i.n}">${v?'Retirar':'Adicionar'}</button></article>`}).join('');return poeFotos($('arl'))}
-  if(i.lista){const P=Arte.patros(i.k);$('arl').className='';$('arl').innerHTML=`<article data-k="${i.k}" class="vis"><h3>${i.n}</h3><p>${i.fila?`${i.onde}. Com mais de um patrocinador, as marcas aparecem lado a lado e a sequência se repete.`:'Um patrocinador em cada placa, em rodízio por todo o percurso.'} Tamanho ideal: ${i.w} x ${i.h}${i.fila?' para uma imagem só; para várias, a logomarca de cada um':''}.</p>${i.fila?`<div class="mini">${telinha(i)}</div>`:''}${P.map((a,p)=>`<div class="patro" data-p="${p}"><canvas data-p="${p}" width="360" height="60"></canvas><b>Patrocinador ${p+1}</b><small>${esc(a.arq||'Imagem enviada')}</small>${i.fila&&P.length>1?'':`<div class="seg">${Arte.MODOS.map(([m,n])=>`<button data-f="modo" data-m="${m}" aria-pressed="${a.modo===m}">${n}</button>`).join('')}</div>`}<div class="bt"><button data-f="envia">Trocar</button><button data-f="tira">Remover</button></div></div>`).join('')||'<p>Nenhum patrocinador: aparece o visual padrão.</p>'}${i.fila?`<div class="fu"><label for="ar-cor">Cor de fundo</label><input type="color" id="ar-cor" value="${Arte.fundoDe(i.k)}">${Arte.artes[i.k]?.fundo?'<button data-f="corp">Cor padrão</button>':''}</div>`:''}${P.length<i.pos?`<button class="go" data-f="mais">Adicionar patrocinador</button>`:`<p>Limite de ${i.pos} patrocinadores.</p>`}<button data-f="fora" style="width:100%;margin-top:8px">${Arte.visto(i.k)?i.fila?'Retirar a faixa inteira da raia':'Retirar as placas da raia':'Adicionar à raia'}</button></article>`;return minisArte()}
+  if(i.lista){const P=Arte.patros(i.k);$('arl').className='';$('arl').innerHTML=`<article data-k="${i.k}" class="vis"><h3>${i.n}</h3><p>${i.fila?`${i.onde}. Com mais de um patrocinador, as marcas aparecem lado a lado e a sequência se repete.`:'Um patrocinador em cada placa, em rodízio por todo o percurso.'} Tamanho ideal: ${i.w} x ${i.h}${i.fila?' para uma imagem só; para várias, a logomarca de cada um':''}.</p>${i.fila?`<div class="mini">${telinha(i)}</div>`:''}${P.map((a,p)=>`<div class="patro" data-p="${p}"><canvas data-p="${p}" width="360" height="60"></canvas><b>Patrocinador ${p+1}</b><small>${esc(a.arq||'Imagem enviada')}</small><div class="seg" role="group" aria-label="Encaixe">${Arte.MODOS.map(([m,n])=>`<button data-f="modo" data-m="${m}" aria-pressed="${a.modo===m}">${n}</button>`).join('')}</div><div class="bt"><button data-f="envia">Trocar</button><button data-f="tira">Remover</button></div></div>`).join('')||'<p>Nenhum patrocinador: aparece o visual padrão.</p>'}${i.fila?`<div class="fu"><label for="ar-cor">Cor de fundo</label><input type="color" id="ar-cor" value="${Arte.fundoDe(i.k)}">${Arte.artes[i.k]?.fundo?'<button data-f="corp">Cor padrão</button>':''}</div>`:''}${P.length<i.pos?`<button class="go" data-f="mais">Adicionar patrocinador</button>`:`<p>Limite de ${i.pos} patrocinadores.</p>`}<button data-f="fora" style="width:100%;margin-top:8px">${Arte.visto(i.k)?i.fila?'Retirar a faixa inteira da raia':'Retirar as placas da raia':'Adicionar à raia'}</button></article>`;return minisArte()}
   const t=Arte.artes[i.k],a=!i.pos?t:arPos===null?t?.todas:t?.pos[arPos],tem=i.pos&&arPos===null?!!t:!!a,cod=a?.b||'';$('arl').className='';
   const ops=(l,v)=>l.map(([c,n])=>`<option value="${c}"${c===v?' selected':''}>${esc(n)}</option>`).join('');
   $('arl').innerHTML=`<article data-k="${i.k}" class="vis"><h3>${i.n}</h3><p>${i.onde}. Tamanho ideal: ${i.w} x ${i.h}.</p>`+(i.pos?
@@ -1382,7 +1382,7 @@ $('enc').onclick=()=>{race.ath.forEach(a=>{if(a.fin===null)a.nc=true})};
 let parc=1,avisoP=null,mexeu=0,mandaT=0;
 function pintaTV(){const on=tv(),c=document.body.classList;c.toggle('tv',on);c.toggle('rep',!!repl);vo('b-tv',!minhaAid());vo('b-t2',!!fio&&!minhaAid());$('b-tv').setAttribute('aria-pressed',on);vo('b-fs',!!document.fullscreenEnabled);
   if(on&&tela2)c.add('mexe');vo('tvt',on);vo('tvl',on);vo('tvr',!!repl);const bat=modo==='org'?ORG.bat?.rotulo:modo==='cmp'?E?.bat:'';$('tvt').innerHTML=`<b>${esc(nomeProva())} ${race.D} m</b>${bat?esc(bat):modo==='demo'?'Demonstração':''}`;}
-const mexe=()=>{mexeu=performance.now();if(document.body.classList.contains('tv'))document.body.classList.add('mexe')};
+const mexe=()=>{if(ehTV)return;mexeu=performance.now();if(document.body.classList.contains('tv'))document.body.classList.add('mexe')};
 for(const e of ['pointermove','pointerdown'])addEventListener(e,mexe,{passive:true});   // os atalhos do teclado não trazem os botões de volta para a imagem
 function tarja(h){const e=$('tvl');if(!h){e.classList.add('sai');return}if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}e.classList.remove('sai')}
 const kmh=v=>seg1(v*3.6);
@@ -1771,10 +1771,10 @@ class CenaUltra extends Pass{
   render(r,wb){const at=r.toneMapping;r.toneMapping=T.NoToneMapping;r.setRenderTarget(this.a);r.clear();r.render(scene,cam);r.toneMapping=at;for(const q of [this.ao,this.f])q.material.uniforms.pi_.value.copy(cam.projectionMatrixInverse);this.ao.material.uniforms.esc.value=cam.projectionMatrix.elements[5]*.5;
     r.setRenderTarget(this.o);this.ao.render(r);r.setRenderTarget(this.renderToScreen?null:wb);this.f.render(r)}
   dispose(){this.a.dispose();this.o.dispose();this.ao.dispose();this.f.dispose()}}
-/* foco de câmera: nos planos fechados o fundo desfoca; a sombra acompanha o enquadramento */
+/* sem desfoque de câmera: placas e fundo ficam nítidos em todas as visões; a sombra acompanha o enquadramento */
 let sombra=0;
-function foco(){const d=povB?14:cPos.distanceTo(cTar),k=view==='auto'?auto.k:view,perto=!povB&&race.state!=='setup'&&$('final').hidden&&(repl||race.state==='ready'&&tv()&&ap.i<99&&view==='auto'||k==='lider'||k==='atleta')?.72:k==='duelo'&&race.state==='run'?.4:0;
-  if(comp?.cena){const u=comp.cena.f.material.uniforms;u.foco.value=d;u.am.value=perto*clamp(26/d,.3,1.3)*innerHeight*pr/900}
+function foco(){const d=povB?14:cPos.distanceTo(cTar);
+  if(comp?.cena){const u=comp.cena.f.material.uniforms;u.foco.value=d;u.am.value=0}
   const q=clamp(d*1.15,16,62);if(Math.abs(q-sombra)>sombra*.18){sombra=q;const c=sun.shadow.camera;c.left=c.bottom=-q;c.right=c.top=q;c.updateProjectionMatrix();sun.shadow.normalBias=.012+q*.0006}}
 function desenha(){if(comp&&hq())comp.render();else R.render(scene,cam);R.autoClear=false;R.render(rotulos,cam);R.autoClear=true}
 function montaComp(w,h){comp?.cena?.dispose();comp?.dispose();comp=new EffectComposer(R,new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:hq()==='ultra'?0:4}));const ul=hq()==='ultra';
