@@ -77,10 +77,12 @@ const HEX = /^#[0-9a-f]{6}$/, escura = c => { const v = parseInt(c.slice(1), 16)
 const comFundo = k => { const i = item(k), f = artes[k]?.fundo; return f ? { ...i, bg: f, fu: f, fg: escura(f) ? '#ffffff' : '#0a0f0d' } : i; };
 export const fundoDe = k => artes[k]?.fundo || item(k).bg;
 export function fundo(k, c) { const r = { ...minhas }; if (c && HEX.test(c)) r[k] = { pos: {}, ...r[k], fundo: c }; else if (r[k]) { const { fundo: _, ...v } = r[k]; if (Object.keys(v.pos).length) r[k] = v; else delete r[k]; } minhas = artes = r; guarda(); avisa(k); }
-/* patrocinadores lado a lado: cada um ocupa o espaço da sua marca, e a sequência se repete até encher a faixa */
+/* patrocinadores lado a lado: cada um ocupa o espaço da sua marca, e a sequência se repete até encher a faixa.
+   Inteira: a marca uma vez, com respiro; Preencher: a imagem toda, sem margem; Repetir: a marca três vezes seguidas */
 function emFila(g, i, l, x, y, w, h) {
-  const L = l.map(a => a.r[2] / a.r[3] * h * .8 + h * .5), t = L.reduce((s, v) => s + v, 0), n = Math.max(1, Math.floor(w / t)), e = w / (n * t); let p = x;
-  for (let v = 0; v < n; v++) l.forEach((a, j) => { const f = p + L[j] * e, x0 = Math.round(p), W = Math.round(f) - x0; g.fillStyle = i.fu || a.cor || contraste(i.bg, a); g.fillRect(x0, y, W, h); encaixa(g, { ...a, modo: 'inteira' }, x0, y, W, h); p = f; });
+  const P = l.flatMap(a => a.modo === 'cheia' ? [[a, a.im.width / a.im.height * h]] : Array(a.modo === 'repete' ? 3 : 1).fill([{ ...a, modo: 'inteira' }, a.r[2] / a.r[3] * h * .8 + h * .5]));
+  const t = P.reduce((s, v) => s + v[1], 0), n = Math.max(1, Math.floor(w / t)), e = w / (n * t); let p = x;
+  for (let v = 0; v < n; v++) for (const [a, L] of P) { const f = p + L * e, x0 = Math.round(p), W = Math.round(f) - x0; g.fillStyle = i.fu || a.cor || contraste(i.bg, a); g.fillRect(x0, y, W, h); encaixa(g, a, x0, y, W, h); p = f; }
 }
 /* desenha um item no tamanho pedido, com a arte enviada ou com o visual padrão */
 export function pinta(g, k, w, h, texto) {
@@ -109,7 +111,7 @@ async function manda() { clearTimeout(tS); const p = pend; pend = null; if (!p |
 let guardou = () => { }; export const aoGuardar = f => guardou = f;
 const umLimpo = v => v.b ? { b: v.b } : { src: v.src, modo: v.modo, ...(v.arq ? { arq: v.arq } : {}) };
 const cada = (v, f) => v.src || v.b ? f(v) : { ...(v.todas ? { todas: f(v.todas) } : {}), ...(v.fundo ? { fundo: v.fundo } : {}), pos: Object.fromEntries(Object.entries(v.pos || {}).map(([p, x]) => [p, f(x)])) };
-export const limpa = (a, f = fora) => ({ ...Object.fromEntries(Object.entries(a).map(([k, v]) => [k, cada(v, umLimpo)])), _fora: [...f], _v: 2 });
+export const limpa = (a, f = fora) => ({ ...Object.fromEntries(Object.entries(a).map(([k, v]) => [k, cada(v, umLimpo)])), _fora: [...f], _v: 3 });
 let avisa = () => { }; export const aoMudar = f => avisa = f;
 async function um(k, x) {
   if (item(k).pos && typeof x?.b === 'string') return existe(x.b) || x.b === 'auto' && k === 'deck' ? { b: x.b } : null;
@@ -123,6 +125,7 @@ async function monta(v) {
     if (i.lista && x.src) x = { pos: { 0: x } };      // até a 0.6, uma imagem só por faixa
     const g = { pos: {} }, t = i.lista ? null : await um(i.k, x.src ? x : x.todas); if (t) g.todas = t;      // antes havia uma imagem só para todas
     for (let p = 0; p < i.pos; p++) { const a = await um(i.k, x.pos?.[p]); if (a) g.pos[p] = a; }
+    if (i.fila && !(v._v > 2) && Object.keys(g.pos).length > 1) for (const p in g.pos) g.pos[p].modo = 'inteira';      // até a 0.7.1, faixa com vários mostrava cada marca inteira
     if (i.fila && HEX.test(x.fundo)) g.fundo = x.fundo;
     if (g.todas || g.fundo || Object.keys(g.pos).length) r[i.k] = g;
   } return r;
@@ -139,11 +142,11 @@ export function abre(id) {
 }
 export const carrega = () => abre(null);
 export async function apaga(id) { const k = 'c:' + id; if (pend?.k === k) pend = null; await poeBD(k, null); try { await site?.apaga(id); } catch { } }
-/* p: posição da bandeira; null troca todas de uma vez */
+/* p: posição da bandeira; null troca todas de uma vez. Na faixa, o segundo patrocinador entra ao lado do primeiro, um de cada */
 function grava(k, v, p = null) {
   const r = { ...minhas };
   if (!item(k).pos) { if (v) r[k] = v; else delete r[k]; }
-  else if (item(k).lista) { const l = patros(k).slice(); if (v) l[Math.min(p ?? l.length, l.length)] = v; else l.splice(p, 1); const f = r[k]?.fundo; if (l.length || f) r[k] = { pos: { ...l }, ...(f ? { fundo: f } : {}) }; else delete r[k]; }
+  else if (item(k).lista) { const l = patros(k).slice(); if (v) { const q = Math.min(p ?? l.length, l.length); if (item(k).fila && q && q === l.length) { v = { ...v, modo: 'inteira' }; if (q === 1 && l[0].modo === 'repete') l[0] = { ...l[0], modo: 'inteira' }; } l[q] = v; } else l.splice(p, 1); const f = r[k]?.fundo; if (l.length || f) r[k] = { pos: { ...l }, ...(f ? { fundo: f } : {}) }; else delete r[k]; }
   else if (p === null) { if (v) r[k] = { todas: v, pos: {} }; else delete r[k]; }
   else { const pos = { ...r[k]?.pos }; if (v) pos[p] = v; else delete pos[p]; r[k] = { ...r[k], pos }; if (!r[k].todas && !Object.keys(pos).length) delete r[k]; }
   minhas = r; artes = minhas; guarda(); avisa(k);
@@ -168,4 +171,4 @@ let vez = 0; export async function usa(v) { const n = ++vez, a = v ? await monta
 const PED = 48000; let pac = null;
 const marca = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
 export function pacote() { const ks = Object.keys(minhas).sort(); if (!ks.length && !minhaFora.size) return null; const id = marca([...minhaFora].join() + JSON.stringify(ks.map(k => [k, cada(minhas[k], a => a.b || a.modo + a.src.length + a.src.slice(-60))])));
-  if (pac?.id !== id) { const t = JSON.stringify({ _v: 2, _fora: [...minhaFora], ...Object.fromEntries(ks.map(k => { const mx = item(k).pos && !item(k).fila ? 512 : 1000; return [k, cada(minhas[k], a => a.b ? { b: a.b } : { modo: a.modo, src: a.im.width > mx || a.src.length > 9e4 ? reduz(a.im, a.im.width, a.im.height, mx, .8) : a.src })]; })) }); pac = { id, ps: Array.from({ length: Math.ceil(t.length / PED) }, (_, i) => t.slice(i * PED, (i + 1) * PED)) }; } return pac; }
+  if (pac?.id !== id) { const t = JSON.stringify({ _v: 3, _fora: [...minhaFora], ...Object.fromEntries(ks.map(k => { const mx = item(k).pos && !item(k).fila ? 512 : 1000; return [k, cada(minhas[k], a => a.b ? { b: a.b } : { modo: a.modo, src: a.im.width > mx || a.src.length > 9e4 ? reduz(a.im, a.im.width, a.im.height, mx, .8) : a.src })]; })) }); pac = { id, ps: Array.from({ length: Math.ceil(t.length / PED) }, (_, i) => t.slice(i * PED, (i + 1) * PED)) }; } return pac; }
