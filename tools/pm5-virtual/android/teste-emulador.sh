@@ -3,7 +3,7 @@
 set -euo pipefail
 S=$ANDROID_HOME; PATH=$S/cmdline-tools/latest/bin:$S/platform-tools:$S/emulator:$PATH; IMG='system-images;android-34;google_apis;x86_64'; APP=com.virtualsportsresults.pm5virtual
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-yes | sdkmanager --install "$IMG" emulator platform-tools >/dev/null
+{ yes || true; } | sdkmanager --install "$IMG" emulator platform-tools >/dev/null
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_tablet --force >/dev/null
 emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emulador.log 2>&1 &
 timeout 400 adb wait-for-device; timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
